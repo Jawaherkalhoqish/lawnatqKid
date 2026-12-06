@@ -2,7 +2,7 @@ import { Image } from "@/components/ui/image";
 import { ASSETS } from "@/lib/assets";
 import { useI18n } from "@/lib/i18n";
 import { PillLink } from "@/components/site/SectionHeading";
-import { Globe2 } from "lucide-react";
+import { Globe2, HeartHandshake, Palette, ShieldCheck } from "lucide-react";
 
 export function Hero() {
   const { t } = useI18n();
@@ -17,7 +17,6 @@ export function Hero() {
             {t("hero.global")}
           </span>
           <h1 className="flex justify-center lg:justify-start">
-            <span className="sr-only">لونُطق | LAWNATQ</span>
             <Image
               src={ASSETS.logo3d}
               alt="لونُطق | LAWNATQ"
@@ -28,13 +27,26 @@ export function Hero() {
           <p className="mt-3 font-display text-[clamp(1.15rem,2.4vw,1.6rem)] font-bold leading-snug text-ink/85">
             {t("hero.tagline")}
           </p>
-          <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-ink/65 lg:mx-0">{t("hero.intro")}</p>
-
           <div className="mt-7 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-center lg:justify-start">
             <PillLink to="/register">{t("hero.ctaStart")}</PillLink>
             <PillLink to="/about" variant="outline">
               {t("hero.ctaExplore")}
             </PillLink>
+          </div>
+
+          <div className="mt-7 flex flex-wrap items-center justify-center gap-2 lg:justify-start">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-grape/20 bg-grape/10 px-3 py-1.5 text-xs font-bold text-ink/75">
+              <Palette className="h-3.5 w-3.5 text-grape" />
+              {t("act.draw")}
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-mint/30 bg-mint/10 px-3 py-1.5 text-xs font-bold text-ink/75">
+              <HeartHandshake className="h-3.5 w-3.5 text-mint" />
+              {t("sec.parentsTitle")}
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-sky/30 bg-sky/10 px-3 py-1.5 text-xs font-bold text-ink/75">
+              <ShieldCheck className="h-3.5 w-3.5 text-sky" />
+              {t("hero.badgeNonDiag")}
+            </span>
           </div>
         </div>
 
