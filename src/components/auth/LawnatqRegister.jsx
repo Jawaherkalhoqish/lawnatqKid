@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Check, Loader2, ShieldCheck, Stethoscope, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
@@ -33,6 +33,7 @@ const EMPTY = {
 
 export function LawnatqRegister({ returnTo = "/portal", initialType = null }) {
   const { t, lang, isRTL } = useI18n();
+  const navigate = useNavigate();
   const Arrow = isRTL ? ArrowLeft : ArrowRight;
   const [type, setType] = useState(initialType);
   const [step, setStep] = useState(initialType ? "form" : "type");
@@ -209,11 +210,22 @@ export function LawnatqRegister({ returnTo = "/portal", initialType = null }) {
           {[
             { key: "parent", icon: UserRound, title: t("auth.parent"), desc: t("auth.parentDesc"), tone: "from-[#F3E9FF] to-[#FFF0F4]" },
             { key: "specialist", icon: Stethoscope, title: t("auth.specialist"), desc: t("auth.specialistDesc"), tone: "from-[#EAF6FF] to-[#EAFBF6]" },
+            {
+              key: "admin",
+              icon: ShieldCheck,
+              title: lang === "ar" ? "الإدارة" : "Admin",
+              desc: lang === "ar" ? "دخول مخصص لإدارة لونُطق بالبريد الإلكتروني وكلمة المرور." : "Reserved admin sign-in with email and password.",
+              tone: "from-[#F1EEFF] to-[#F7F1FF]",
+            },
           ].map((option) => (
             <button
               key={option.key}
               type="button"
               onClick={() => {
+                if (option.key === "admin") {
+                  navigate({ to: "/login", search: { type: "admin" } });
+                  return;
+                }
                 setType(option.key);
                 setStep("form");
               }}

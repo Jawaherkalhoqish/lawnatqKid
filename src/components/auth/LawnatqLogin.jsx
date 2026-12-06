@@ -37,10 +37,10 @@ function adminError(raw, lang) {
   return raw || (ar ? "تعذّر تسجيل الدخول، حاول مرة أخرى." : "Could not sign in, please try again.");
 }
 
-export function LawnatqLogin() {
+export function LawnatqLogin({ initialType = null }) {
   const { t, lang } = useI18n();
   const navigate = useNavigate();
-  const [accountType, setAccountType] = useState("parent");
+  const [accountType, setAccountType] = useState(initialType || "parent");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(true);

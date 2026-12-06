@@ -1,113 +1,72 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { platformReports } from "@/lib/platform-fns";
-import { useI18n, formatDate } from "@/lib/i18n";
+import { ClipboardList, ShieldCheck, ShieldX, Stethoscope, Users, UsersRound } from "lucide-react";
+import { adminWeeklyStats, platformStats } from "@/lib/platform-fns";
+import { useI18n } from "@/lib/i18n";
+import { StatCard } from "@/components/dashboard/Panels";
 import { LoadingRow } from "@/components/admin/AdminTable";
+import UserGrowthChart from "@/components/admin/UserGrowthChart";
+import ActivityChart from "@/components/admin/ActivityChart";
 
 export const Route = createFileRoute("/_authed/admin/reports")({
   ssr: false,
   component: AdminReports,
 });
 
+const EMPTY = { parents: 0, children: 0, specialists: 0, pending: 0, approved: 0, rejected: 0, months: [] };
+
 function AdminReports() {
   const { lang } = useI18n();
-  const fetchReports = useServerFn(platformReports);
-  const [data, setData] = useState(null);
+  const fetchStats = useServerFn(platformStats);
+  const fetchWeekly = useServerFn(adminWeeklyStats);
+  const [stats, setStats] = useState(null);
+  const [weekly, setWeekly] = useState(null);
   const L = (ar, en) => (lang === "ar" ? ar : en);
 
   const load = useCallback(async () => {
     try {
-      setData(await fetchReports());
+      const [statsData, weeklyData] = await Promise.all([fetchStats(), fetchWeekly()]);
+      setStats(statsData);
+      setWeekly(weeklyData);
     } catch {
-      setData({ activityByType: [], moods: [], subscriptions: [], drawingsWeek: 0, storiesWeek: 0, recent: [] });
+      setStats(EMPTY);
     }
-  }, [fetchReports]);
+  }, [fetchStats, fetchWeekly]);
 
   useEffect(() => {
-    load();
+    load().catch(() => null);
   }, [load]);
 
-  if (!data) return <LoadingRow text={L("جارٍ تحميل التقارير", "Loading reports")} />;
+  if (!stats) return <LoadingRow text={L("جارٍ تحميل التقارير", "Loading reports")} />;
 
-  const chartData = (rows, key) =>
-    rows.map((row) => ({ name: row[key] || "—", count: row.count ?? 0 }));
+  const cards = [
+    { icon: UsersRound, label: L("أولياء الأمور", "Parents"), value: stats.parents, tone: "bg-grape/10 text-grape" },
+    { icon: Users, label: L("الأطفال المسجلون", "Registered children"), value: stats.children, tone: "bg-sky/15 text-sky" },
+    { icon: Stethoscope, label: L("المختصون", "Specialists"), value: stats.specialists, tone: "bg-mint/15 text-[#0d7a5c]" },
+    { icon: ClipboardList, label: L("طلبات معلقة", "Pending requests"), value: stats.pending, tone: "bg-sun/20 text-[#8a6400]" },
+    { icon: ShieldCheck, label: L("طلبات مقبولة", "Approved requests"), value: stats.approved, tone: "bg-mint/15 text-[#0d7a5c]" },
+    { icon: ShieldX, label: L("طلبات مرفوضة", "Rejected requests"), value: stats.rejected, tone: "bg-destructive/10 text-destructive" },
+  ];
 
   return (
-    <div className="space-y-4">
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className="lq-card p-4">
-          <p className="text-[11px] font-bold text-ink/45">{L("رسومات هذا الأسبوع", "Drawings this week")}</p>
-          <p className="text-2xl font-black text-ink">{data.drawingsWeek}</p>
-        </div>
-        <div className="lq-card p-4">
-          <p className="text-[11px] font-bold text-ink/45">{L("قصص هذا الأسبوع", "Stories this week")}</p>
-          <p className="text-2xl font-black text-ink">{data.storiesWeek}</p>
-        </div>
+    <div className="space-y-5">
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+        {cards.map((card) => (
+          <StatCard key={card.label} icon={card.icon} label={card.label} value={card.value ?? 0} tone={card.tone} />
+        ))}
       </div>
 
       <div className="lq-card p-4">
-        <p className="mb-3 text-sm font-black text-ink">{L("الأنشطة حسب النوع", "Activities by type")}</p>
-        <div className="h-64 w-full" dir="ltr">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={chartData(data.activityByType, "activity_type")}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#EEE7FA" />
-              <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-              <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-              <Tooltip />
-              <Bar dataKey="count" fill="#8A4FFF" radius={[8, 8, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </div>
-      </div>
-
-      <div className="grid gap-3 lg:grid-cols-2">
-        <div className="lq-card p-4">
-          <p className="mb-3 text-sm font-black text-ink">{L("المشاعر المسجلة", "Recorded moods")}</p>
-          <div className="h-56 w-full" dir="ltr">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartData(data.moods, "mood")}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#EEE7FA" />
-                <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Bar dataKey="count" fill="#FF6B8B" radius={[8, 8, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        <div className="lq-card p-4">
-          <p className="mb-3 text-sm font-black text-ink">{L("الاشتراكات حسب الباقة", "Subscriptions by plan")}</p>
-          <div className="h-56 w-full" dir="ltr">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={chartData(data.subscriptions, "plan")}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#EEE7FA" />
-                <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Bar dataKey="count" fill="#00C896" radius={[8, 8, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
+        <p className="mb-1 text-sm font-black text-ink">{L("نمو المستخدمين", "User growth")}</p>
+        <p className="mb-3 text-xs font-bold text-ink/45">{L("التسجيلات الجديدة خلال آخر ٦ أشهر", "New registrations over the last 6 months")}</p>
+        <UserGrowthChart months={stats.months} lang={lang} />
       </div>
 
       <div className="lq-card p-4">
-        <p className="mb-2 text-sm font-black text-ink">{L("أحدث الأنشطة على المنصة", "Latest platform activity")}</p>
-        {data.recent.length === 0 ? (
-          <p className="py-4 text-center text-xs font-bold text-ink/45">{L("لا يوجد نشاط بعد.", "No activity yet.")}</p>
-        ) : (
-          <ul className="divide-y divide-border/70">
-            {data.recent.map((row) => (
-              <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
-                <span className="text-xs font-black text-ink/75">{row.title || row.activity_type}</span>
-                <span className="text-[10px] font-bold text-ink/40">{formatDate(row.created_date, lang)}</span>
-              </li>
-            ))}
-          </ul>
-        )}
+        <p className="mb-1 text-sm font-black text-ink">{L("نشاط المنصة", "Platform activity")}</p>
+        <p className="mb-3 text-xs font-bold text-ink/45">{L("الأنشطة المكتملة خلال آخر ٧ أيام", "Completed activities over the last 7 days")}</p>
+        <ActivityChart days={weekly?.days ?? []} />
       </div>
     </div>
   );

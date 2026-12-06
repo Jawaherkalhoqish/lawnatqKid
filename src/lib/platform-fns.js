@@ -512,3 +512,49 @@ export const setUserRole = createServerFn({ method: "POST" })
     await s.entities.User.update(user.id, { role: data.role });
     return { ok: true };
   });
+
+/* ------------------------------------------------------------------ */
+/* Admin reports: real totals + user growth                             */
+/* ------------------------------------------------------------------ */
+
+export const platformStats = createServerFn({ method: "GET" })
+  .middleware([requireAdmin])
+  .handler(async ({ context }) => {
+    const s = context.getBase44().asServiceRole;
+    const P = s.entities.SpecialistProfile;
+    const count = (query, entity) => s.entities[entity].count(query).catch(() => 0);
+
+    const now = new Date();
+    const months = Array.from({ length: 6 }, (_, index) => {
+      const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - (5 - index), 1));
+      const end = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 1));
+      return { key: start.toISOString().slice(0, 7), from: start.toISOString(), to: end.toISOString() };
+    });
+
+    const [parents, children, specialists, pending, approved, rejected] = await Promise.all([
+      count({}, "ParentProfile"),
+      count({}, "Child"),
+      P.count({}).catch(() => 0),
+      P.count({ status: "pending" }).catch(() => 0),
+      P.count({ status: "approved" }).catch(() => 0),
+      P.count({ status: "rejected" }).catch(() => 0),
+    ]);
+
+    const growth = await Promise.all(
+      months.map(async (month) => {
+        const [monthParents, monthChildren, monthSpecialists] = await Promise.all([
+          count({ created_date: { $gte: month.from, $lt: month.to } }, "ParentProfile"),
+          count({ created_date: { $gte: month.from, $lt: month.to } }, "Child"),
+          P.count({ created_date: { $gte: month.from, $lt: month.to } }).catch(() => 0),
+        ]);
+        return {
+          key: month.key,
+          parents: monthParents,
+          children: monthChildren,
+          specialists: monthSpecialists,
+        };
+      }),
+    );
+
+    return { parents, children, specialists, pending, approved, rejected, months: growth };
+  });

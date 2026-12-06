@@ -1,20 +1,5 @@
 import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
-import {
-  BarChart3,
-  Bell,
-  CalendarDays,
-  ClipboardList,
-  CreditCard,
-  LayoutDashboard,
-  Loader2,
-  MessageSquare,
-  Palette,
-  Settings,
-  ShieldAlert,
-  ShieldCheck,
-  Users,
-  UsersRound,
-} from "lucide-react";
+import { BarChart3, ClipboardList, Loader2, ShieldAlert, Users, UsersRound } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { useI18n } from "@/lib/i18n";
 import { ADMIN_ONLY_MESSAGE, isAdminUser } from "@/lib/adminAccess";
@@ -71,18 +56,10 @@ function AdminLayout() {
   }
 
   const nav = [
-    { to: "/admin", label: lang === "ar" ? "نظرة عامة" : "Overview", icon: LayoutDashboard },
     { to: "/admin/reports", label: lang === "ar" ? "التقارير والإحصائيات" : "Reports & statistics", icon: BarChart3 },
-    { to: "/admin/parents", label: lang === "ar" ? "أولياء الأمور والأطفال" : "Parents & children", icon: UsersRound },
     { to: "/admin/requests", label: lang === "ar" ? "طلبات المختصين" : "Specialist requests", icon: ClipboardList },
+    { to: "/admin/parents", label: lang === "ar" ? "أولياء الأمور والأطفال" : "Parents & children", icon: UsersRound },
     { to: "/admin/specialists", label: lang === "ar" ? "المختصون المعتمدون" : "Approved specialists", icon: Users },
-    { to: "/admin/content", label: lang === "ar" ? "المحتوى الإبداعي" : "Creative content", icon: Palette },
-    { to: "/admin/appointments", label: lang === "ar" ? "المواعيد والحجوزات" : "Appointments", icon: CalendarDays },
-    { to: "/admin/subscriptions", label: lang === "ar" ? "الاشتراكات والباقات" : "Subscriptions", icon: CreditCard },
-    { to: "/admin/messages", label: lang === "ar" ? "رسائل التواصل" : "Contact messages", icon: MessageSquare },
-    { to: "/admin/notifications", label: lang === "ar" ? "الإشعارات" : "Notifications", icon: Bell },
-    { to: "/admin/site", label: lang === "ar" ? "إعدادات الموقع" : "Site settings", icon: Settings },
-    { to: "/admin/access", label: lang === "ar" ? "الصلاحيات والوصول" : "Access & permissions", icon: ShieldCheck },
   ];
 
   const current = [...nav].reverse().find((item) => pathname === item.to || pathname.startsWith(`${item.to}/`));
