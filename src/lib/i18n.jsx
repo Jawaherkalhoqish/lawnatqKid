@@ -28,6 +28,7 @@ const T = {
   "hero.ctaStart": ["ابدأ الرحلة", "Start the journey"],
   "hero.ctaExplore": ["اكتشف لونُطق", "Discover LAWNATQ"],
   "hero.global": ["لأسر حول العالم", "For families worldwide"],
+ "hero.badgeNonDiag": ["منصة غير تشخيصية", "Non-diagnostic platform"],
 
   "sec.visionMission": ["الرؤية والرسالة", "Vision & mission"],
   "sec.visionTitle": ["رؤيتنا", "Our vision"],
