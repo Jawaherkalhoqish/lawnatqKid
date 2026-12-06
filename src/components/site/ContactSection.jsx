@@ -16,10 +16,10 @@ export function ContactSection({ showForm = true, titleAs = "h2" }) {
     <section id="contact" className="relative overflow-hidden py-14">
       <div className="lq-aura opacity-25" aria-hidden="true" />
       <div className="lq-section relative">
-        <div className="mx-auto max-w-5xl rounded-2xl border border-border bg-white p-8 text-center shadow-[0_30px_64px_-44px_rgba(138,79,255,0.6)] sm:p-10 md:text-start">
-          <div className="flex flex-col items-center gap-8 md:flex-row md:items-center md:justify-between">
-            <div className="md:max-w-md">
-              <span className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-grape/10 text-grape md:mx-0">
+        <div className="mx-auto max-w-5xl rounded-2xl border border-border bg-white p-6 text-center shadow-[0_30px_64px_-44px_rgba(138,79,255,0.6)] sm:p-8 md:text-start">
+          <div className="grid gap-6 md:grid-cols-[1.5fr_1fr] md:items-stretch">
+            <div className="flex flex-col items-center justify-center md:items-start">
+              <span className="grid h-16 w-16 place-items-center rounded-2xl bg-grape/10 text-grape">
                 <Mail className="h-8 w-8" strokeWidth={1.7} />
               </span>
 
@@ -27,12 +27,12 @@ export function ContactSection({ showForm = true, titleAs = "h2" }) {
                 {t("sec.contactTitle")}
               </Tag>
               <p className="mt-2 text-lg font-black text-grape">{t("sec.contactText")}</p>
-              <p className="mx-auto mt-3 max-w-md text-base font-medium leading-loose text-ink/65 md:mx-0">
+              <p className="mt-3 max-w-md text-base font-medium leading-loose text-ink/65">
                 {t("contact.intro")}
               </p>
             </div>
 
-            <div className="w-full md:w-auto md:min-w-[260px] md:text-center">
+            <div className="flex flex-col items-center justify-center rounded-2xl bg-muted/60 p-6 text-center">
               <p className="text-sm font-black text-ink/70">{t("contact.cardTitle")}</p>
               <a
                 href={`mailto:${email}`}
@@ -41,16 +41,13 @@ export function ContactSection({ showForm = true, titleAs = "h2" }) {
               >
                 {email}
               </a>
-
-              <div className="mt-6">
-                <a
-                  href={`mailto:${email}`}
-                  className="inline-flex h-12 items-center gap-2 rounded-full bg-grape px-7 text-base font-black text-white shadow-[0_18px_34px_-16px_rgba(138,79,255,0.95)] transition hover:bg-[#7a3ef0]"
-                >
-                  {t("contact.cta")}
-                  <Arrow className="h-4 w-4" />
-                </a>
-              </div>
+              <a
+                href={`mailto:${email}`}
+                className="mt-5 inline-flex h-12 items-center gap-2 rounded-full bg-grape px-7 text-base font-black text-white shadow-[0_18px_34px_-16px_rgba(138,79,255,0.95)] transition hover:bg-[#7a3ef0]"
+              >
+                {t("contact.cta")}
+                <Arrow className="h-4 w-4" />
+              </a>
             </div>
           </div>
         </div>
