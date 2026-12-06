@@ -26,12 +26,12 @@ function HomePage() {
   return (
     <>
       <Hero />
-      <ValueSections />
       <HowItWorks />
       <WorldsGrid />
       <ParentsFeatures />
       <SpecialistsSection />
       <PricingSection />
+      <ValueSections />
       <ContactSection showForm={false} />
     </>
   );

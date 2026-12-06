@@ -8,6 +8,8 @@ export const ASSETS = {
   family: `${BASE}7b852567ffe83e78452ae3de124aef91_png_style_cutout_transparent_background_of_a_wa.png`,
   welcome: `${BASE}fa9c94d850faed75a156e074ac706abd_Lawnatq_welcome.png`,
   celebrate: `${BASE}5ca2f0e824d425e6c2e6c25c87fb1128_lawnatq_celebrate.png`,
+  familyTablet: `${UPLOADS}ec29ae4c22265cc18327cbe28c5e920f_FamilyTabletTimewithaColourfulMascot.png`,
+  creativeLearning: `${UPLOADS}381e4d353cfe9784f26e273dd51461ae_CreativeLearningTogether.png`,
   drawing: `${UPLOADS}b9bbe0825e2e3c5c57a8fb517250daa6_lawnatq_drawing.png`,
   freeDrawing: `${UPLOADS}99588c391168703fd027ec9c1ffce1c6_lawnatq_free_drawing.png`,
   completeDrawing: `${UPLOADS}4578691a1c7ff5a3598f0ac8f7b59143_lawnatq_complete_drawing.png`,

@@ -10,23 +10,10 @@ export function ParentsFeatures() {
     <section className="relative overflow-hidden py-14">
       <div className="lq-aura opacity-25" aria-hidden="true" />
       <div className="lq-section relative">
-        <div className="lq-card relative overflow-hidden bg-gradient-to-br from-[#F6EEFF] via-white to-[#EDF7FF] p-7 sm:p-10">
-          <div className="lq-blob -top-10 end-10 h-28 w-28 bg-grape/25" aria-hidden="true" />
-          <div className="lq-blob -bottom-12 start-10 h-32 w-32 bg-sky/25" aria-hidden="true" />
+        <div className="lq-card relative overflow-hidden bg-gradient-to-br from-[#F6EEFF] via-white to-[#EDF7FF] p-6 sm:p-8">
+          <div className="lq-blob -top-10 start-10 h-28 w-28 bg-grape/20" aria-hidden="true" />
 
-          <div className="relative grid items-center gap-8 md:grid-cols-[0.75fr_1.25fr]">
-            <div className="flex justify-center">
-              <div className="grid place-items-center rounded-[34px] border border-white/80 bg-white/70 p-5 shadow-[0_24px_50px_-34px_rgba(138,79,255,0.85)]">
-                <Image
-                  src={ASSETS.celebrate}
-                  alt=""
-                  fittingType="fit"
-                  aria-hidden="true"
-                  className="lq-float h-28 w-28 object-contain sm:h-32 sm:w-32"
-                />
-              </div>
-            </div>
-
+          <div className="relative grid items-center gap-7 md:grid-cols-2">
             <div className="text-center md:text-start">
               <span className="mb-3 inline-flex items-center rounded-full bg-grape/10 px-4 py-1.5 text-xs font-black text-grape">
                 {t("nav.parents")}
@@ -40,6 +27,14 @@ export function ParentsFeatures() {
               <div className="mt-6 flex justify-center md:justify-start">
                 <PillLink to="/parents">{t("parents.cta")}</PillLink>
               </div>
+            </div>
+
+            <div className="overflow-hidden rounded-[28px] border border-white/80 bg-white p-2 shadow-[0_28px_58px_-36px_rgba(138,79,255,0.75)]">
+              <Image
+                src={ASSETS.familyTablet}
+                alt={t("nav.parents")}
+                className="h-[220px] w-full rounded-[22px] object-cover sm:h-[290px]"
+              />
             </div>
           </div>
         </div>
