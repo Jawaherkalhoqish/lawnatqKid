@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Bell, LogOut, Menu, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { useI18n } from "@/lib/i18n";
+import { isPrimaryAdmin } from "@/lib/adminAccess";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Wordmark } from "@/components/site/Wordmark";
@@ -81,7 +82,7 @@ export function DashboardShell({ nav, title, subtitle, roleLabel, actions, child
 
             <div className="flex items-center gap-2">
               {actions}
-              {user?.role === "admin" && (
+              {isPrimaryAdmin(user) && (
                 <Link to="/admin" className="hidden sm:block">
                   <Button variant="outline" className="h-11 rounded-2xl px-3 text-xs font-black text-grape">
                     <ShieldCheck className="me-1.5 h-4 w-4" />

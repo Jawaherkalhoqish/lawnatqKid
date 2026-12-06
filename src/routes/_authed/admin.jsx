@@ -1,9 +1,10 @@
-import { createFileRoute, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
-import { useEffect } from "react";
-import { ClipboardList, LayoutDashboard, Loader2, Users } from "lucide-react";
+import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
+import { ClipboardList, LayoutDashboard, Loader2, ShieldAlert, Users } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { useI18n } from "@/lib/i18n";
+import { ADMIN_ONLY_MESSAGE, isPrimaryAdmin } from "@/lib/adminAccess";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authed/admin")({
   ssr: false,
@@ -11,28 +12,43 @@ export const Route = createFileRoute("/_authed/admin")({
 });
 
 function AdminLayout() {
-  const { user, isLoadingAuth } = useAuth();
+  const { user, isLoadingAuth, logout } = useAuth();
   const { t, lang } = useI18n();
-  const navigate = useNavigate();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const isAdmin = user?.role === "admin";
+  const allowed = isPrimaryAdmin(user);
 
-  useEffect(() => {
-    if (!isLoadingAuth && !isAdmin) navigate({ to: "/portal", replace: true });
-  }, [isLoadingAuth, isAdmin, navigate]);
-
-  if (isLoadingAuth || !isAdmin) {
+  if (isLoadingAuth) {
     return (
       <div className="grid min-h-screen place-items-center bg-cream px-4">
         <div className="lq-card max-w-sm p-6 text-center">
           <Loader2 className="mx-auto h-6 w-6 animate-spin text-grape" />
-          <p className="mt-3 text-sm font-bold text-ink/60">
-            {isLoadingAuth
-              ? t("common.loading")
-              : lang === "ar"
-                ? "هذه الصفحة مخصصة لإدارة لونُطق فقط."
-                : "This page is for the LAWNQT team only."}
+          <p className="mt-3 text-sm font-bold text-ink/60">{t("common.loading")}</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!allowed) {
+    return (
+      <div className="grid min-h-screen place-items-center bg-cream px-4">
+        <div className="lq-card w-full max-w-md p-7 text-center">
+          <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-destructive/10 text-destructive">
+            <ShieldAlert className="h-7 w-7" />
+          </span>
+          <h1 className="mt-4 text-lg font-black text-ink">
+            {lang === "ar" ? "دخول غير مصرح" : "Access denied"}
+          </h1>
+          <p className="mt-2 text-sm font-bold leading-relaxed text-ink/60">
+            {lang === "ar" ? ADMIN_ONLY_MESSAGE.ar : ADMIN_ONLY_MESSAGE.en}
           </p>
+          <div className="mt-5 flex flex-col gap-2">
+            <Button asChild className="h-11 rounded-full font-black">
+              <Link to="/">{lang === "ar" ? "العودة للمنصة" : "Back to the app"}</Link>
+            </Button>
+            <Button variant="outline" className="h-11 rounded-full font-black" onClick={() => logout()}>
+              {lang === "ar" ? "تسجيل الدخول بحساب آخر" : "Sign in with another account"}
+            </Button>
+          </div>
         </div>
       </div>
     );

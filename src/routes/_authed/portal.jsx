@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { base44 } from "@/api/base44Client";
 import { useI18n } from "@/lib/i18n";
+import { resolveHomePath } from "@/lib/roleHome";
 
 export const Route = createFileRoute("/_authed/portal")({
   component: PortalRoute,
@@ -15,21 +15,9 @@ function PortalRoute() {
   useEffect(() => {
     let alive = true;
     (async () => {
-      const [specialists, parents] = await Promise.all([
-        base44.entities.SpecialistProfile.list(),
-        base44.entities.ParentProfile.list(),
-      ]);
+      const home = await resolveHomePath();
       if (!alive) return;
-      if (specialists.length > 0) {
-        navigate({ to: "/specialist", replace: true });
-        return;
-      }
-      if (parents.length > 0) {
-        navigate({ to: "/parent", replace: true });
-        return;
-      }
-      setMessage(t("common.loading"));
-      navigate({ to: "/parent", replace: true });
+      navigate({ to: home === "/portal" ? "/parent" : home, replace: true });
     })().catch(() => navigate({ to: "/parent", replace: true }));
     return () => {
       alive = false;

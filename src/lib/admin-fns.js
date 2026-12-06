@@ -4,6 +4,8 @@ import { requireAdmin } from "@/lib/auth-middleware";
 
 const APP_URL = "https://lawnatq-kids-art.base44.app";
 const LOGIN_URL = `${APP_URL}/login`;
+const CONTACT_EMAIL = "lonotq@gmail.com";
+const SENDER_NAME = "فريق لونُطق";
 
 const DECISION_STATUS = {
   approve: "approved",
@@ -29,7 +31,9 @@ function messageFor(decision, profile, note) {
       title: "تم اعتماد حسابك في لونُطق",
       body:
         `مرحبًا ${name},\n\n` +
-        "يسعدنا إبلاغك بأنه تمت مراجعة طلب انضمامك إلى منصة لونُطق واعتماده بنجاح. نرحب بك ضمن مجتمع المختصين، ويمكنك الآن تسجيل الدخول إلى حسابك واستكمال إعداد ملفك المهني والبدء باستخدام لوحة المختص.\n\n" +
+        "يسعدنا إبلاغك بأنه تمت مراجعة طلب انضمامك إلى منصة لونُطق واعتماده بنجاح.\n\n" +
+        "نرحب بك ضمن مجتمع المختصين، ويمكنك الآن تسجيل الدخول إلى حسابك والوصول إلى لوحة المختص لاستكمال إعداد ملفك المهني.\n\n" +
+        "شكرًا لثقتك بلونُطق، ونتطلع إلى أن تكون جزءًا من رحلتنا.\n\n" +
         `رابط تسجيل الدخول: ${LOGIN_URL}\n\nفريق لونُطق`,
     };
   }
@@ -39,8 +43,9 @@ function messageFor(decision, profile, note) {
       title: "تم رفض طلب الانضمام",
       body:
         `مرحبًا ${name},\n\n` +
-        "نشكرك على اهتمامك بالانضمام إلى منصة لونُطق. بعد مراجعة طلبك، نعتذر عن عدم قبول طلب الانضمام في الوقت الحالي. نقدر اهتمامك ونتمنى لك التوفيق." +
-        (note ? `\n\nملاحظات المراجعة: ${note}` : "") +
+        "نشكرك على اهتمامك بالانضمام إلى منصة لونُطق. بعد مراجعة طلبك، نعتذر عن عدم قبول طلب الانضمام في الوقت الحالي." +
+        (note ? `\n\nسبب الرفض: ${note}` : "") +
+        `\n\nللاستفسار، يمكنك التواصل مع فريق لونُطق عبر البريد الإلكتروني: ${CONTACT_EMAIL}` +
         "\n\nفريق لونُطق",
     };
   }
@@ -52,7 +57,8 @@ function messageFor(decision, profile, note) {
         `مرحبًا ${name},\n\n` +
         "نراجع طلب انضمامك إلى لونُطق، ونحتاج إلى استكمال البيانات أو المستندات التالية:\n\n" +
         `${note}\n\n` +
-        `يمكنك تعديل بياناتك وإعادة إرسال الطلب من صفحة حالة الطلب بعد تسجيل الدخول: ${APP_URL}/specialist/status\n\nفريق لونُطق`,
+        `يمكنك تعديل بياناتك وإعادة إرسال الطلب من صفحة حالة الطلب بعد تسجيل الدخول: ${APP_URL}/specialist/status\n\n` +
+        `للاستفسار، يمكنك التواصل مع فريق لونُطق عبر البريد الإلكتروني: ${CONTACT_EMAIL}\n\nفريق لونُطق`,
     };
   }
   return {
@@ -72,8 +78,10 @@ async function deliver(service, profile, message) {
   try {
     const result = await service.integrations.Core.SendEmail({
       to: profile.email,
+      from_name: SENDER_NAME,
       subject: message.subject,
       body: message.body,
+      category: "transactional",
     });
     if (result && result.success === false) {
       return { status: "failed", error: result.reason || result.message || "send_failed" };

@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { LawnatqLogin } from "@/components/auth/LawnatqLogin";
-import { safeReturnTo } from "@/lib/authReturnTo";
 
 export const Route = createFileRoute("/login")({
   ssr: false,
@@ -9,6 +8,5 @@ export const Route = createFileRoute("/login")({
 });
 
 function LoginRoute() {
-  const returnTo = safeReturnTo(typeof window === "undefined" ? "" : window.location.search) || "/portal";
-  return <LawnatqLogin returnTo={returnTo} />;
+  return <LawnatqLogin />;
 }

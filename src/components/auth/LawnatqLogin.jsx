@@ -13,8 +13,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useI18n } from "@/lib/i18n";
 import { isValidEmail } from "@/lib/validation";
+import { resolveHomePath } from "@/lib/roleHome";
 
-export function LawnatqLogin({ returnTo = "/portal" }) {
+export function LawnatqLogin() {
   const { t } = useI18n();
   const navigate = useNavigate();
   const [accountType, setAccountType] = useState("parent");
@@ -41,7 +42,7 @@ export function LawnatqLogin({ returnTo = "/portal" }) {
         return;
       }
       if (remember) window.localStorage.setItem("lawnatq_last_email", email);
-      window.location.href = returnTo || "/portal";
+      window.location.href = await resolveHomePath();
     } catch (err) {
       setError(err?.message || t("common.error"));
       setBusy(false);
@@ -51,7 +52,7 @@ export function LawnatqLogin({ returnTo = "/portal" }) {
   if (mfaChallenge) {
     return (
       <MfaScreen>
-        <MfaFlow challenge={mfaChallenge} returnTo={returnTo || "/portal"} />
+        <MfaFlow challenge={mfaChallenge} returnTo="/portal" />
       </MfaScreen>
     );
   }
