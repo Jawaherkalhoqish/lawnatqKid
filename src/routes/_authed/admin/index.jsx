@@ -18,9 +18,10 @@ import {
   UsersRound,
 } from "lucide-react";
 import { adminOverview } from "@/lib/admin-fns";
-import { platformOverview } from "@/lib/platform-fns";
+import { adminWeeklyStats, platformOverview } from "@/lib/platform-fns";
 import { useI18n } from "@/lib/i18n";
 import { StatCard } from "@/components/dashboard/Panels";
+import WeeklyStatsPanel from "@/components/admin/WeeklyStatsPanel";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authed/admin/")({
@@ -32,21 +33,28 @@ function AdminOverview() {
   const { lang } = useI18n();
   const fetchPlatform = useServerFn(platformOverview);
   const fetchSpecialists = useServerFn(adminOverview);
+  const fetchWeekly = useServerFn(adminWeeklyStats);
   const [platform, setPlatform] = useState(null);
   const [specialists, setSpecialists] = useState(null);
+  const [weekly, setWeekly] = useState(null);
   const [busy, setBusy] = useState(false);
   const L = (ar, en) => (lang === "ar" ? ar : en);
 
   const load = useCallback(async () => {
     setBusy(true);
     try {
-      const [platformData, specialistData] = await Promise.all([fetchPlatform(), fetchSpecialists()]);
+      const [platformData, specialistData, weeklyData] = await Promise.all([
+        fetchPlatform(),
+        fetchSpecialists(),
+        fetchWeekly(),
+      ]);
       setPlatform(platformData);
       setSpecialists(specialistData);
+      setWeekly(weeklyData);
     } finally {
       setBusy(false);
     }
-  }, [fetchPlatform, fetchSpecialists]);
+  }, [fetchPlatform, fetchSpecialists, fetchWeekly]);
 
   useEffect(() => {
     load().catch(() => null);
@@ -103,6 +111,8 @@ function AdminOverview() {
           {L("تحديث", "Refresh")}
         </Button>
       </div>
+
+      <WeeklyStatsPanel data={weekly} lang={lang} />
 
       <Section title={L("حسابات المنصة", "Platform accounts")}>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">

@@ -45,6 +45,67 @@ export const platformOverview = createServerFn({ method: "GET" })
     };
   });
 
+export const adminWeeklyStats = createServerFn({ method: "GET" })
+  .middleware([requireAdmin])
+  .handler(async ({ context }) => {
+    const s = context.getBase44().asServiceRole;
+    const now = Date.now();
+    const weekAgo = new Date(now - 7 * DAY).toISOString();
+    const safeCount = (query, entity) => s.entities[entity].count(query).catch(() => 0);
+
+    const days = Array.from({ length: 7 }, (_, index) => {
+      const start = new Date(now - (6 - index) * DAY);
+      start.setHours(0, 0, 0, 0);
+      return {
+        key: start.toISOString().slice(0, 10),
+        from: start.toISOString(),
+        to: new Date(start.getTime() + DAY).toISOString(),
+      };
+    });
+
+    const [
+      approvedSpecialists,
+      bookedAppointments,
+      newAppointments,
+      activitiesWeek,
+      drawingsWeek,
+      storiesWeek,
+      moodsWeek,
+      activeRows,
+    ] = await Promise.all([
+      safeCount({ status: "approved" }, "SpecialistProfile"),
+      safeCount({ status: { $in: ["pending", "confirmed", "reschedule_requested"] } }, "Appointment"),
+      safeCount({ created_date: { $gte: weekAgo } }, "Appointment"),
+      safeCount({ created_date: { $gte: weekAgo } }, "ActivityLog"),
+      safeCount({ created_date: { $gte: weekAgo } }, "Drawing"),
+      safeCount({ created_date: { $gte: weekAgo } }, "Story"),
+      safeCount({ created_date: { $gte: weekAgo } }, "MoodLog"),
+      s.entities.ActivityLog
+        .aggregate({ query: { created_date: { $gte: weekAgo } }, groupBy: "child_id" })
+        .catch(() => ({ rows: [] })),
+    ]);
+
+    const perDay = await Promise.all(
+      days.map((day) =>
+        s.entities.ActivityLog
+          .count({ created_date: { $gte: day.from, $lt: day.to } })
+          .catch(() => 0),
+      ),
+    );
+
+    return {
+      approvedSpecialists,
+      bookedAppointments,
+      newAppointments,
+      activeChildren: (activeRows?.rows ?? []).length,
+      activitiesWeek,
+      drawingsWeek,
+      storiesWeek,
+      moodsWeek,
+      days: days.map((day, index) => ({ key: day.key, count: perDay[index] })),
+    };
+  });
+
 export const platformReports = createServerFn({ method: "GET" })
   .middleware([requireAdmin])
   .handler(async ({ context }) => {
