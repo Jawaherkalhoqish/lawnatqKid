@@ -2,37 +2,51 @@ import { Eye, Heart, Info } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { SectionHeading } from "@/components/site/SectionHeading";
 
+const CARDS = [
+  {
+    icon: Eye,
+    titleKey: "sec.visionTitle",
+    textKey: "sec.visionText",
+    tone: "from-[#F6EEFF] via-white to-[#FFF1F6]",
+    iconTone: "bg-grape/12 text-grape",
+  },
+  {
+    icon: Heart,
+    titleKey: "sec.missionTitle",
+    textKey: "sec.missionText",
+    tone: "from-[#EDFAF5] via-white to-[#EDF6FF]",
+    iconTone: "bg-mint/15 text-[#0f9b78]",
+  },
+  {
+    icon: Info,
+    titleKey: "sec.aboutTitle",
+    textKey: "sec.aboutText",
+    tone: "from-[#FFF8E8] via-white to-[#FFF1F4]",
+    iconTone: "bg-sun/20 text-[#a97a00]",
+  },
+];
+
 export function ValueSections() {
   const { t } = useI18n();
+
   return (
-    <section className="relative py-10">
+    <section className="relative py-12">
       <div className="lq-section">
         <SectionHeading eyebrow="LAWNATQ" title={t("sec.visionMission")} />
-        <div className="grid gap-5 lg:grid-cols-2">
-          <article className="lq-card lq-card-hover relative overflow-hidden bg-gradient-to-br from-[#F4EBFF] to-[#FFF0F4] p-7">
-            <span className="mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-grape text-white">
-              <Eye className="h-6 w-6" />
-            </span>
-            <h3 className="mb-2 text-xl font-black text-ink">{t("sec.visionTitle")}</h3>
-            <p className="text-[15px] leading-loose text-ink/70">{t("sec.visionText")}</p>
-          </article>
-          <article className="lq-card lq-card-hover relative overflow-hidden bg-gradient-to-br from-[#E9FBF6] to-[#EAF6FF] p-7">
-            <span className="mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-mint text-white">
-              <Heart className="h-6 w-6" />
-            </span>
-            <h3 className="mb-2 text-xl font-black text-ink">{t("sec.missionTitle")}</h3>
-            <p className="text-[15px] leading-loose text-ink/70">{t("sec.missionText")}</p>
-          </article>
+        <div className="grid items-stretch gap-5 md:grid-cols-3">
+          {CARDS.map((card) => (
+            <article
+              key={card.titleKey}
+              className={`lq-card lq-card-hover flex h-full flex-col bg-gradient-to-br ${card.tone} p-6 sm:p-7`}
+            >
+              <span className={`mb-4 grid h-12 w-12 place-items-center rounded-2xl ${card.iconTone}`}>
+                <card.icon className="h-6 w-6" />
+              </span>
+              <h3 className="mb-2 text-xl font-black text-ink">{t(card.titleKey)}</h3>
+              <p className="text-[15px] leading-loose text-ink/70">{t(card.textKey)}</p>
+            </article>
+          ))}
         </div>
-        <article className="lq-card mt-5 flex flex-col gap-4 bg-gradient-to-l from-[#FFF8E5] via-white to-[#FFF3F6] p-7 sm:flex-row sm:items-center">
-          <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-sun text-white">
-            <Info className="h-6 w-6" />
-          </span>
-          <div>
-            <h3 className="mb-1 text-lg font-black text-ink">{t("sec.aboutTitle")}</h3>
-            <p className="text-[15px] leading-loose text-ink/70">{t("sec.aboutText")}</p>
-          </div>
-        </article>
       </div>
     </section>
   );

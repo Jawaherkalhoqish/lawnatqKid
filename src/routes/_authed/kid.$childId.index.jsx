@@ -1,6 +1,6 @@
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { BookOpen, Library, Palette, Wand2 } from "lucide-react";
+import { BookOpen, Library, Palette } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useI18n } from "@/lib/i18n";
 import { ASSETS } from "@/lib/assets";
@@ -37,10 +37,22 @@ function KidHome() {
   }
 
   const worlds = [
-    { to: "/kid/$childId/draw", icon: Palette, label: t("kid.draw"), img: ASSETS.drawing, tone: "from-[#F3E9FF] to-[#FFE9F1]" },
-    { to: "/kid/$childId/mystory", icon: Wand2, label: t("kid.myStory"), img: ASSETS.myStory, tone: "from-[#EAF6FF] to-[#F3E9FF]" },
-    { to: "/kid/$childId/completestory", icon: BookOpen, label: t("kid.completeStory"), img: ASSETS.completeStory, tone: "from-[#EAFBF6] to-[#FFF8E5]" },
-    { to: "/kid/$childId/library", icon: Library, label: t("kid.library"), img: ASSETS.stories, tone: "from-[#FFF8E5] to-[#FFF0F4]" },
+    {
+      to: "/kid/$childId/draw",
+      icon: Palette,
+      label: t("act.draw"),
+      desc: t("act.drawDesc"),
+      img: ASSETS.drawing,
+      tone: "from-[#F3E9FF] to-[#FFE9F1]",
+    },
+    {
+      to: "/kid/$childId/stories",
+      icon: BookOpen,
+      label: t("act.stories"),
+      desc: t("act.storiesDesc"),
+      img: ASSETS.stories,
+      tone: "from-[#EAF6FF] to-[#EAFBF6]",
+    },
   ];
 
   return (
@@ -59,18 +71,26 @@ function KidHome() {
             key={world.to}
             to={world.to}
             params={{ childId }}
-            className={`lq-card lq-card-hover flex items-center gap-3 bg-gradient-to-br ${world.tone} p-4`}
+            className={`lq-card lq-card-hover flex flex-col items-center gap-2 bg-gradient-to-br ${world.tone} p-5 text-center`}
           >
-            <Image src={world.img} alt={world.label} fittingType="fit" className="h-24 w-24 shrink-0" />
-            <div className="min-w-0">
-              <span className="mb-1 grid h-9 w-9 place-items-center rounded-2xl bg-white text-grape">
-                <world.icon className="h-4 w-4" />
-              </span>
-              <p className="text-lg font-black text-ink">{world.label}</p>
-            </div>
+            <Image src={world.img} alt={world.label} fittingType="fit" className="h-28 w-28 shrink-0" />
+            <span className="grid h-9 w-9 place-items-center rounded-2xl bg-white text-grape">
+              <world.icon className="h-4 w-4" />
+            </span>
+            <p className="text-xl font-black text-ink">{world.label}</p>
+            <p className="text-xs font-bold leading-relaxed text-ink/55">{world.desc}</p>
           </Link>
         ))}
       </div>
+
+      <Link
+        to="/kid/$childId/library"
+        params={{ childId }}
+        className="lq-card lq-card-hover flex items-center justify-center gap-2 bg-white/80 p-4 text-sm font-black text-grape"
+      >
+        <Library className="h-4 w-4" />
+        {t("kid.library")}
+      </Link>
 
       {!moodDone ? (
         <div className="lq-card p-5">

@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { Loader2, Stethoscope, UserRound } from "lucide-react";
+import { CalendarCheck, Loader2, Stethoscope, UserRound } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useI18n } from "@/lib/i18n";
 import { SectionHeading } from "@/components/site/SectionHeading";
@@ -138,6 +138,12 @@ function SpecialistsPage() {
                     </div>
                   )}
                 </dl>
+                <Button asChild variant="outline" className="mt-5 h-11 w-full rounded-full font-black">
+                  <Link to="/parent/specialists">
+                    <CalendarCheck className="me-2 h-4 w-4" />
+                    {t("spec.book")}
+                  </Link>
+                </Button>
               </article>
             ))}
           </div>
