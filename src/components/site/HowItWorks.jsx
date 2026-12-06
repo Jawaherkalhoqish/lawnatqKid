@@ -16,8 +16,11 @@ const STEPS = [
 export function HowItWorks() {
   const { t } = useI18n();
   const sectionRef = useRef(null);
+  const cardRefs = useRef([]);
+  const autoScrollRef = useRef(false);
   const [shown, setShown] = useState(false);
   const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
     const node = sectionRef.current;
@@ -38,6 +41,26 @@ export function HowItWorks() {
     return () => observer.disconnect();
   }, []);
 
+  // Gentle auto-play: the steps glide one by one, and stop while the visitor is interacting.
+  useEffect(() => {
+    if (!shown || paused) return;
+    if (typeof window === "undefined") return;
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return;
+
+    const timer = setInterval(() => {
+      autoScrollRef.current = true;
+      setActive((prev) => (prev + 1) % STEPS.length);
+    }, 2800);
+    return () => clearInterval(timer);
+  }, [shown, paused]);
+
+  useEffect(() => {
+    if (!autoScrollRef.current) return;
+    const card = cardRefs.current[active];
+    if (!card) return;
+    card.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+  }, [active]);
+
   return (
     <section id="how" ref={sectionRef} className="relative overflow-hidden py-14">
       <div className="lq-aura opacity-25" aria-hidden="true" />
@@ -50,12 +73,21 @@ export function HowItWorks() {
             className="pointer-events-none absolute inset-x-10 top-[86px] hidden h-px bg-gradient-to-r from-transparent via-grape/30 to-transparent lg:block"
           />
 
-          <div className="lq-no-scrollbar -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 sm:mx-0 sm:px-0">
+          <div
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={() => setPaused(false)}
+            onTouchStart={() => setPaused(true)}
+            onTouchEnd={() => setPaused(false)}
+            className="lq-no-scrollbar -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 sm:mx-0 sm:px-0"
+          >
             {STEPS.map((step, index) => {
               const isActive = active === index;
               return (
                 <article
                   key={step.n}
+                  ref={(node) => {
+                    cardRefs.current[index] = node;
+                  }}
                   onMouseEnter={() => setActive(index)}
                   onClick={() => setActive(index)}
                   style={{
