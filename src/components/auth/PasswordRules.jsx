@@ -1,7 +1,5 @@
-import { Check, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { PASSWORD_RULES } from "@/lib/password";
-import { cn } from "@/lib/utils";
 
 export function PasswordRules({ value }) {
   const { lang } = useI18n();
@@ -21,14 +19,10 @@ export function PasswordRules({ value }) {
             >
               ✓
             </span>
-            {lang(rule)}
+            {lang === "en" ? rule.en : rule.ar}
           </li>
         );
       })}
     </ul>
   );
-}
-
-function lang(rule) {
-  return typeof document !== "undefined" && document.documentElement.lang === "en" ? rule.en : rule.ar;
 }
