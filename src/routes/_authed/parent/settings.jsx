@@ -109,8 +109,8 @@ function SettingsPage() {
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="ar">العربية (RTL)</SelectItem>
-            <SelectItem value="en">English (LTR)</SelectItem>
+            <SelectItem value="ar">العربية</SelectItem>
+            <SelectItem value="en">English</SelectItem>
           </SelectContent>
         </Select>
       </section>
