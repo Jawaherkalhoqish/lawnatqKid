@@ -1,10 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { CalendarPlus, Check, CheckCircle2, X } from "lucide-react";
 import { toast } from "sonner";
-import { base44 } from "@/api/base44Client";
-import { syncAppointmentToGoogle } from "@/lib/server-fns";
-import { useRecords } from "@/hooks/useRecords";
+import { useServerFn } from "@tanstack/react-start";
+import { listMyAppointments, syncAppointmentToGoogle, updateMyAppointment } from "@/lib/server-fns";
 import { useI18n, formatDate } from "@/lib/i18n";
 import { EmptyState } from "@/components/dashboard/Panels";
 import { Button } from "@/components/ui/button";
@@ -27,8 +26,22 @@ const TONE = {
 function SpecialistAppointments() {
   const { t, lang } = useI18n();
   const [tab, setTab] = useState("upcoming");
-  const { items, reload } = useRecords("Appointment", {}, { sort: "date" });
+  const fetchAppointments = useServerFn(listMyAppointments);
+  const saveAppointment = useServerFn(updateMyAppointment);
+  const [items, setItems] = useState([]);
   const [noteDraft, setNoteDraft] = useState({});
+
+  const reload = useCallback(async () => {
+    try {
+      setItems(await fetchAppointments());
+    } catch {
+      setItems([]);
+    }
+  }, [fetchAppointments]);
+
+  useEffect(() => {
+    reload().catch(() => null);
+  }, [reload]);
 
   const today = new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString().slice(0, 10);
   const upcoming = items.filter((item) => item.date >= today && item.status !== "cancelled");
@@ -36,9 +49,17 @@ function SpecialistAppointments() {
   const list = tab === "upcoming" ? upcoming : past;
 
   async function setStatus(appointment, status) {
-    await base44.entities.Appointment.update(appointment.id, { status });
-    toast.success(t("common.saved"));
-    reload();
+    try {
+      const result = await saveAppointment({ data: { id: appointment.id, status } });
+      if (!result?.ok) {
+        toast.error(t("common.error"));
+        return;
+      }
+      toast.success(t("common.saved"));
+      await reload();
+    } catch (error) {
+      toast.error(error?.message || t("common.error"));
+    }
   }
 
   async function pushToGoogle(appointment) {
@@ -64,10 +85,18 @@ function SpecialistAppointments() {
   async function saveNote(appointment) {
     const content = (noteDraft[appointment.id] || "").trim();
     if (!content) return;
-    await base44.entities.Appointment.update(appointment.id, { specialist_note: content });
-    setNoteDraft((prev) => ({ ...prev, [appointment.id]: "" }));
-    toast.success(t("common.saved"));
-    reload();
+    try {
+      const result = await saveAppointment({ data: { id: appointment.id, specialist_note: content } });
+      if (!result?.ok) {
+        toast.error(t("common.error"));
+        return;
+      }
+      setNoteDraft((prev) => ({ ...prev, [appointment.id]: "" }));
+      toast.success(t("common.saved"));
+      await reload();
+    } catch (error) {
+      toast.error(error?.message || t("common.error"));
+    }
   }
 
   return (

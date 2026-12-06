@@ -300,6 +300,64 @@ export const runReminderScan = createServerFn({ method: "POST" })
     return { checked, sent, skipped, failed };
   });
 
+// A specialist's own appointments: resolved by profile, so the specialist sees
+// exactly the bookings made with their profile (never another specialist's).
+export const listMyAppointments = createServerFn({ method: "GET" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    const service = context.getBase44().asServiceRole;
+    const profiles = await service.entities.SpecialistProfile.filter({ created_by_id: context.user.id });
+    const profile = Array.isArray(profiles) ? profiles[0] : profiles?.items?.[0];
+    if (!profile) return [];
+    const page = await service.entities.Appointment.filter(
+      { specialist_id: profile.id },
+      { sort: "date", limit: 200 },
+    );
+    return Array.isArray(page) ? page : page?.items ?? [];
+  });
+
+export const updateMyAppointment = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(
+    z.object({
+      id: z.string().min(1),
+      status: z.enum(["pending", "confirmed", "completed", "cancelled", "reschedule_requested"]).optional(),
+      specialist_note: z.string().max(1000).optional(),
+    }),
+  )
+  .handler(async ({ context, data }) => {
+    const service = context.getBase44().asServiceRole;
+    const appointment = await service.entities.Appointment.get(data.id).catch(() => null);
+    if (!appointment) return { ok: false, reason: "not_found" };
+
+    const profiles = await service.entities.SpecialistProfile.filter({ created_by_id: context.user.id });
+    const profile = Array.isArray(profiles) ? profiles[0] : profiles?.items?.[0];
+    if (!profile || appointment.specialist_id !== profile.id) return { ok: false, reason: "forbidden" };
+
+    const patch = {};
+    if (data.status) patch.status = data.status;
+    if (data.specialist_note !== undefined) patch.specialist_note = data.specialist_note;
+    if (Object.keys(patch).length === 0) return { ok: false, reason: "empty" };
+
+    const updated = await service.entities.Appointment.update(appointment.id, patch);
+
+    if (data.status && data.status !== appointment.status) {
+      try {
+        await service.entities.Notification.create({
+          user_id: appointment.parent_id,
+          title: "تحديث حالة الموعد",
+          body: `موعد ${appointment.child_name} بتاريخ ${appointment.date} الساعة ${appointment.time} أصبح: ${data.status}.`,
+          kind: "appointment",
+          link: "/parent/appointments",
+        });
+      } catch {
+        // the status change stands without the notification
+      }
+    }
+
+    return { ok: true, appointment: updated };
+  });
+
 /* ------------------------------------------------------------------ */
 /* Shared reports (parent consent required)                             */
 /* ------------------------------------------------------------------ */

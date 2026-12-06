@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
@@ -18,11 +18,22 @@ export const Route = createFileRoute("/_authed/specialist/availability")({
 
 function AvailabilityPage() {
   const { t, lang } = useI18n();
-  const { items, reload } = useRecords("Availability", {}, { sort: "weekday" });
+  const { items: allSlots, reload } = useRecords("Availability", {}, { sort: "weekday" });
+  const [meId, setMeId] = useState("");
   const [weekday, setWeekday] = useState("0");
   const [start, setStart] = useState("09:00");
   const [end, setEnd] = useState("12:00");
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    base44.auth
+      .me()
+      .then((user) => setMeId(user?.id || ""))
+      .catch(() => null);
+  }, []);
+
+  // The directory is publicly readable, so the specialist sees only their own windows.
+  const items = allSlots.filter((slot) => !meId || slot.created_by_id === meId || slot.specialist_id === meId);
 
   async function add(event) {
     event.preventDefault();
@@ -45,9 +56,13 @@ function AvailabilityPage() {
   }
 
   async function remove(slot) {
-    await base44.entities.Availability.delete(slot.id);
-    toast.success(t("common.saved"));
-    reload();
+    try {
+      await base44.entities.Availability.delete(slot.id);
+      toast.success(t("common.saved"));
+      reload();
+    } catch (err) {
+      toast.error(err?.message || t("common.error"));
+    }
   }
 
   return (

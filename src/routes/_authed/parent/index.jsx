@@ -6,7 +6,7 @@ import { useRecords } from "@/hooks/useRecords";
 import { useI18n, formatDate } from "@/lib/i18n";
 import { StatCard, Panel, EmptyState } from "@/components/dashboard/Panels";
 import { Button } from "@/components/ui/button";
-import { Image } from "@/components/ui/image";
+import { PrivateImage } from "@/components/media/PrivateImage";
 
 export const Route = createFileRoute("/_authed/parent/")({
   component: ParentOverview,
@@ -56,7 +56,7 @@ function ParentOverview() {
             <div className="grid grid-cols-2 gap-3">
               {drawings.items.map((drawing) => (
                 <Link key={drawing.id} to="/parent/drawings" className="group overflow-hidden rounded-2xl border border-border">
-                  <Image src={drawing.image_url} alt={drawing.title || ""} className="h-24 w-full" />
+                  <PrivateImage fileUri={drawing.image_url} alt={drawing.title || ""} className="h-24 w-full" />
                   <p className="truncate px-2 py-1.5 text-xs font-bold text-ink/70">{drawing.title || "—"}</p>
                 </Link>
               ))}

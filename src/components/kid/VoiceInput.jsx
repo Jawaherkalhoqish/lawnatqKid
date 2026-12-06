@@ -9,6 +9,11 @@ export function VoiceInput({ onText }) {
   const [supported, setSupported] = useState(false);
   const [listening, setListening] = useState(false);
   const recognitionRef = useRef(null);
+  const onTextRef = useRef(onText);
+
+  useEffect(() => {
+    onTextRef.current = onText;
+  }, [onText]);
 
   useEffect(() => {
     const Recognition = typeof window !== "undefined" ? window.SpeechRecognition || window.webkitSpeechRecognition : null;
@@ -18,13 +23,19 @@ export function VoiceInput({ onText }) {
     recognition.interimResults = false;
     recognition.onresult = (event) => {
       const transcript = event.results?.[0]?.[0]?.transcript;
-      if (transcript) onText(transcript);
+      if (transcript) onTextRef.current?.(transcript);
     };
     recognition.onend = () => setListening(false);
     recognition.onerror = () => setListening(false);
     recognitionRef.current = recognition;
     setSupported(true);
-  }, [lang, onText]);
+    return () => {
+      recognition.onresult = null;
+      recognition.onend = null;
+      recognition.onerror = null;
+      recognitionRef.current = null;
+    };
+  }, [lang]);
 
   if (!supported) return null;
 

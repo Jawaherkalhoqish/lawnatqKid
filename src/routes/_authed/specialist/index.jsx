@@ -1,5 +1,8 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { CalendarDays, FileHeart, NotebookPen, ShieldAlert, Stethoscope } from "lucide-react";
+import { listMyAppointments, listMyShares } from "@/lib/server-fns";
 import { useRecords } from "@/hooks/useRecords";
 import { useI18n, formatDate } from "@/lib/i18n";
 import { StatCard, Panel, EmptyState } from "@/components/dashboard/Panels";
@@ -13,11 +16,28 @@ function SpecialistOverview() {
   const { t, lang } = useI18n();
   const { items: profiles } = useRecords("SpecialistProfile", {}, {});
   const profile = profiles[0];
-  const appointments = useRecords("Appointment", {}, { sort: "date" });
   const notes = useRecords("SpecialistNote", {}, { sort: "-created_date", limit: 5 });
+  const fetchAppointments = useServerFn(listMyAppointments);
+  const fetchShares = useServerFn(listMyShares);
+  const [appointments, setAppointments] = useState([]);
+  const [shareCount, setShareCount] = useState(0);
+
+  useEffect(() => {
+    let alive = true;
+    Promise.all([fetchAppointments(), fetchShares()])
+      .then(([rows, shares]) => {
+        if (!alive) return;
+        setAppointments(Array.isArray(rows) ? rows : []);
+        setShareCount(Array.isArray(shares) ? shares.length : 0);
+      })
+      .catch(() => null);
+    return () => {
+      alive = false;
+    };
+  }, [fetchAppointments, fetchShares]);
 
   const today = new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString().slice(0, 10);
-  const upcoming = appointments.items.filter((item) => item.date >= today && item.status !== "cancelled");
+  const upcoming = appointments.filter((item) => item.date >= today && item.status !== "cancelled");
 
   const statusTone =
     profile?.status === "approved"
@@ -42,7 +62,7 @@ function SpecialistOverview() {
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <StatCard icon={CalendarDays} label={t("parent.upcoming")} value={upcoming.length} tone="bg-grape/10 text-grape" />
         <StatCard icon={NotebookPen} label={t("spec.notes")} value={notes.items.length} tone="bg-coral/10 text-coral" />
-        <StatCard icon={FileHeart} label={t("spec.reports")} value="—" tone="bg-sky/10 text-sky" />
+        <StatCard icon={FileHeart} label={t("spec.reports")} value={shareCount} tone="bg-sky/10 text-sky" />
         <StatCard
           icon={Stethoscope}
           label={t("parent.status")}

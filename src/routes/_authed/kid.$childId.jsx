@@ -74,9 +74,20 @@ function KidLayout() {
         </DialogHeader>
         <p className="text-xs font-bold leading-relaxed text-ink/55">{t("kid.exitPinSub")}</p>
         {!child?.pin_code ? (
-          <p className="mt-3 rounded-2xl bg-sun/15 px-3 py-2 text-xs font-bold leading-relaxed text-ink/70">
-            {t("kid.noPinSet")}
-          </p>
+          <>
+            <p className="mt-3 rounded-2xl bg-sun/15 px-3 py-2 text-xs font-bold leading-relaxed text-ink/70">
+              {t("kid.noPinSet")}
+            </p>
+            <Button
+              className="mt-3 h-11 w-full rounded-full font-black"
+              onClick={() => {
+                setExitOpen(false);
+                navigate({ to: "/parent" });
+              }}
+            >
+              {lang === "ar" ? "العودة إلى لوحة ولي الأمر" : "Back to the parent dashboard"}
+            </Button>
+          </>
         ) : (
           <form onSubmit={submitExit} className="mt-3 space-y-3">
             {exitError && (
