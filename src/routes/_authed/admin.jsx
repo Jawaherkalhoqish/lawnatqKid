@@ -12,7 +12,6 @@ import {
   Settings,
   ShieldAlert,
   ShieldCheck,
-  UserCheck,
   Users,
   UsersRound,
 } from "lucide-react";
@@ -76,7 +75,6 @@ function AdminLayout() {
     { to: "/admin/parents", label: lang === "ar" ? "أولياء الأمور والأطفال" : "Parents & children", icon: UsersRound },
     { to: "/admin/requests", label: lang === "ar" ? "طلبات المختصين" : "Specialist requests", icon: ClipboardList },
     { to: "/admin/specialists", label: lang === "ar" ? "المختصون المعتمدون" : "Approved specialists", icon: Users },
-    { to: "/admin/team", label: lang === "ar" ? "طلبات الفريق" : "Team requests", icon: UserCheck },
     { to: "/admin/content", label: lang === "ar" ? "المحتوى الإبداعي" : "Creative content", icon: Palette },
     { to: "/admin/appointments", label: lang === "ar" ? "المواعيد والحجوزات" : "Appointments", icon: CalendarDays },
     { to: "/admin/subscriptions", label: lang === "ar" ? "الاشتراكات والباقات" : "Subscriptions", icon: CreditCard },

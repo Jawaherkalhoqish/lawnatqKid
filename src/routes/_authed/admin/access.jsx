@@ -4,9 +4,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { Loader2, UserPlus } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
-import { listAccessUsers, listTeamMembers, setTeamPermissions, setUserRole } from "@/lib/platform-fns";
+import { listAccessUsers, setUserRole } from "@/lib/platform-fns";
 import { useI18n } from "@/lib/i18n";
-import { TEAM_PERMISSIONS } from "@/lib/teamFields";
 import { AdminTable, AdminToolbar, LoadingRow } from "@/components/admin/AdminTable";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,7 +20,6 @@ export const Route = createFileRoute("/_authed/admin/access")({
 const KIND_LABEL = {
   admin: ["الإدارة", "Admin"],
   specialist: ["مختص", "Specialist"],
-  team: ["عضو فريق", "Team member"],
   parent: ["ولي أمر", "Parent"],
   other: ["حساب جديد", "New account"],
 };
@@ -29,11 +27,8 @@ const KIND_LABEL = {
 function AdminAccess() {
   const { lang } = useI18n();
   const fetchUsers = useServerFn(listAccessUsers);
-  const fetchTeam = useServerFn(listTeamMembers);
   const changeRole = useServerFn(setUserRole);
-  const savePermissions = useServerFn(setTeamPermissions);
   const [users, setUsers] = useState(null);
-  const [team, setTeam] = useState([]);
   const [search, setSearch] = useState("");
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState("user");
@@ -43,13 +38,11 @@ function AdminAccess() {
   const load = useCallback(async () => {
     setUsers(null);
     try {
-      const [userRows, teamRows] = await Promise.all([fetchUsers(), fetchTeam()]);
-      setUsers(userRows);
-      setTeam(teamRows);
+      setUsers(await fetchUsers());
     } catch {
       setUsers([]);
     }
-  }, [fetchUsers, fetchTeam]);
+  }, [fetchUsers]);
 
   useEffect(() => {
     load();
@@ -91,18 +84,6 @@ function AdminAccess() {
       await load();
     } catch (err) {
       toast.error(err?.message || L("تعذّر تحديث الدور", "Could not update the role"));
-    }
-  }
-
-  async function togglePermission(member, key) {
-    const current = member.permissions || [];
-    const next = current.includes(key) ? current.filter((item) => item !== key) : [...current, key];
-    setTeam((prev) => prev.map((row) => (row.id === member.id ? { ...row, permissions: next } : row)));
-    try {
-      await savePermissions({ data: { id: member.id, permissions: next } });
-    } catch (err) {
-      toast.error(err?.message || L("تعذّر حفظ الصلاحية", "Could not save the permission"));
-      await load();
     }
   }
 
@@ -185,49 +166,6 @@ function AdminAccess() {
       ) : (
         <AdminTable columns={columns} rows={filtered} empty={L("لا توجد حسابات.", "No accounts.")} />
       )}
-
-      <div className="lq-card space-y-3 p-5">
-        <div>
-          <p className="text-sm font-black text-ink">{L("صلاحيات أعضاء الفريق", "Team member permissions")}</p>
-          <p className="text-[11px] font-bold text-ink/50">
-            {L(
-              "حدّد المجالات التي يعمل عليها كل عضو معتمد في فريق لونُطق.",
-              "Choose the areas each approved LAWNATQ team member works on.",
-            )}
-          </p>
-        </div>
-        {team.length === 0 ? (
-          <p className="rounded-2xl bg-muted/60 px-3 py-3 text-xs font-bold text-ink/50">
-            {L("لا يوجد أعضاء فريق معتمدون بعد.", "No approved team members yet.")}
-          </p>
-        ) : (
-          <div className="space-y-3">
-            {team.map((member) => (
-              <div key={member.id} className="rounded-2xl bg-muted/50 p-3">
-                <p className="text-sm font-black text-ink">{member.full_name}</p>
-                <p dir="ltr" className="text-[11px] font-bold text-ink/50">{member.email}</p>
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  {TEAM_PERMISSIONS.map((permission) => {
-                    const active = (member.permissions || []).includes(permission.key);
-                    return (
-                      <button
-                        key={permission.key}
-                        type="button"
-                        onClick={() => togglePermission(member, permission.key)}
-                        className={`rounded-full px-3 py-1 text-[11px] font-black transition ${
-                          active ? "bg-grape text-white" : "bg-white text-ink/60 hover:text-grape"
-                        }`}
-                      >
-                        {lang === "ar" ? permission.ar : permission.en}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
     </div>
   );
 }

@@ -14,7 +14,6 @@ import {
   RefreshCw,
   Settings,
   ShieldCheck,
-  UserCheck,
   Users,
   UsersRound,
 } from "lucide-react";
@@ -58,7 +57,6 @@ function AdminOverview() {
   const accountCards = [
     { icon: UsersRound, label: L("أولياء الأمور", "Parents"), value: value("parents"), tone: "bg-grape/10 text-grape" },
     { icon: Users, label: L("ملفات الأطفال", "Children"), value: value("children"), tone: "bg-sky/15 text-sky" },
-    { icon: UserCheck, label: L("أعضاء الفريق", "Team members"), value: value("teamApproved"), tone: "bg-mint/15 text-[#0d7a5c]" },
     { icon: CreditCard, label: L("اشتراكات نشطة", "Active subscriptions"), value: value("subscriptions"), tone: "bg-sun/20 text-[#8a6400]" },
   ];
 
@@ -68,7 +66,6 @@ function AdminOverview() {
     { icon: Activity, label: L("الأنشطة المكتملة", "Completed activities"), value: value("activities"), tone: "bg-mint/15 text-[#0d7a5c]" },
     { icon: CalendarDays, label: L("مواعيد نشطة", "Active appointments"), value: value("appointments"), tone: "bg-sky/15 text-sky" },
     { icon: MessageSquare, label: L("رسائل جديدة", "New messages"), value: value("messages"), tone: "bg-sun/20 text-[#8a6400]" },
-    { icon: UserCheck, label: L("طلبات فريق بانتظار", "Pending team requests"), value: value("teamPending"), tone: "bg-coral/10 text-coral" },
   ];
 
   const specialistCards = [
@@ -82,7 +79,6 @@ function AdminOverview() {
     { to: "/admin/reports", icon: BarChart3, ar: "التقارير والإحصائيات", en: "Reports & statistics" },
     { to: "/admin/parents", icon: UsersRound, ar: "أولياء الأمور والأطفال", en: "Parents & children" },
     { to: "/admin/requests", icon: ClipboardList, ar: "طلبات المختصين", en: "Specialist requests" },
-    { to: "/admin/team", icon: UserCheck, ar: "طلبات الفريق", en: "Team requests" },
     { to: "/admin/content", icon: Palette, ar: "المحتوى الإبداعي", en: "Creative content" },
     { to: "/admin/appointments", icon: CalendarDays, ar: "المواعيد والحجوزات", en: "Appointments" },
     { to: "/admin/subscriptions", icon: CreditCard, ar: "الاشتراكات والباقات", en: "Subscriptions" },

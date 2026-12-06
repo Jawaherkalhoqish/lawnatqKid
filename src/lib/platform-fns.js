@@ -22,15 +22,13 @@ export const platformOverview = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const s = context.getBase44().asServiceRole;
     const safeCount = (query, entity) => s.entities[entity].count(query).catch(() => 0);
-    const [parents, children, drawings, stories, activities, teamApproved, teamPending, messages, appointments, subscriptions] =
+    const [parents, children, drawings, stories, activities, messages, appointments, subscriptions] =
       await Promise.all([
         safeCount({}, "ParentProfile"),
         safeCount({}, "Child"),
         safeCount({}, "Drawing"),
         safeCount({}, "Story"),
         safeCount({}, "ActivityLog"),
-        safeCount({ status: "approved" }, "TeamApplication"),
-        safeCount({ status: "pending" }, "TeamApplication"),
         safeCount({ status: "new" }, "ContactMessage"),
         safeCount({ status: { $in: ["pending", "confirmed"] } }, "Appointment"),
         safeCount({ status: "active" }, "Subscription"),
@@ -41,8 +39,6 @@ export const platformOverview = createServerFn({ method: "GET" })
       drawings,
       stories,
       activities,
-      teamApproved,
-      teamPending,
       messages,
       appointments,
       subscriptions,
@@ -331,7 +327,7 @@ export const broadcastNotification = createServerFn({ method: "POST" })
   .middleware([requireAdmin])
   .validator(
     z.object({
-      audience: z.enum(["parents", "specialists", "team", "all"]),
+      audience: z.enum(["parents", "specialists", "all"]),
       title: z.string().min(2).max(160),
       body: z.string().min(2).max(1200),
       link: z.string().max(200).optional().default(""),
@@ -341,15 +337,14 @@ export const broadcastNotification = createServerFn({ method: "POST" })
     const s = context.getBase44().asServiceRole;
     const need = (group) => data.audience === "all" || data.audience === group;
 
-    const [parentPage, specialistPage, teamPage] = await Promise.all([
+    const [parentPage, specialistPage] = await Promise.all([
       need("parents") ? s.entities.ParentProfile.filter({}, { limit: 500 }) : [],
       need("specialists") ? s.entities.SpecialistProfile.filter({ status: "approved" }, { limit: 500 }) : [],
-      need("team") ? s.entities.TeamApplication.filter({ status: "approved" }, { limit: 500 }) : [],
     ]);
 
     const ids = [
       ...new Set(
-        [...list(parentPage), ...list(specialistPage), ...list(teamPage)]
+        [...list(parentPage), ...list(specialistPage)]
           .map((row) => row.created_by_id)
           .filter(Boolean),
       ),
@@ -420,27 +415,24 @@ export const listAccessUsers = createServerFn({ method: "GET" })
   .middleware([requireAdmin])
   .handler(async ({ context }) => {
     const s = context.getBase44().asServiceRole;
-    const [userPage, specialistPage, teamPage, parentPage] = await Promise.all([
+    const [userPage, specialistPage, parentPage] = await Promise.all([
       s.entities.User.list(),
       s.entities.SpecialistProfile.filter({ status: "approved" }, { limit: 500 }),
-      s.entities.TeamApplication.filter({ status: "approved" }, { limit: 500 }),
       s.entities.ParentProfile.filter({}, { limit: 500 }),
     ]);
     const specialists = list(specialistPage);
-    const team = list(teamPage);
     const parents = list(parentPage);
 
     return list(userPage).map((user) => {
       const isAdmin = String(user.email || "").toLowerCase() === PRIMARY_ADMIN_EMAIL;
       const isSpecialist = specialists.some((row) => row.created_by_id === user.id);
-      const isTeam = team.some((row) => row.created_by_id === user.id);
       const isParent = parents.some((row) => row.created_by_id === user.id);
       return {
         id: user.id,
         email: user.email,
         full_name: user.full_name || "",
         role: user.role || "user",
-        kind: isAdmin ? "admin" : isSpecialist ? "specialist" : isTeam ? "team" : isParent ? "parent" : "other",
+        kind: isAdmin ? "admin" : isSpecialist ? "specialist" : isParent ? "parent" : "other",
       };
     });
   });
@@ -457,36 +449,5 @@ export const setUserRole = createServerFn({ method: "POST" })
       return { ok: false, reason: "primary_admin" };
     }
     await s.entities.User.update(user.id, { role: data.role });
-    return { ok: true };
-  });
-
-export const listTeamMembers = createServerFn({ method: "GET" })
-  .middleware([requireAdmin])
-  .handler(async ({ context }) => {
-    const page = await context
-      .getBase44()
-      .asServiceRole.entities.TeamApplication.filter({ status: "approved" }, { sort: "-reviewed_at", limit: 200 });
-    return list(page).map((row) => ({
-      id: row.id,
-      full_name: row.full_name,
-      email: row.email,
-      area: row.area,
-      permissions: row.permissions || [],
-    }));
-  });
-
-export const setTeamPermissions = createServerFn({ method: "POST" })
-  .middleware([requireAdmin])
-  .validator(
-    z.object({
-      id: z.string().min(1),
-      permissions: z.array(z.string().max(40)).max(20),
-    }),
-  )
-  .handler(async ({ context, data }) => {
-    const s = context.getBase44().asServiceRole;
-    const member = await s.entities.TeamApplication.get(data.id).catch(() => null);
-    if (!member || member.status !== "approved") return { ok: false, reason: "not_approved" };
-    await s.entities.TeamApplication.update(member.id, { permissions: data.permissions });
     return { ok: true };
   });

@@ -13,14 +13,6 @@ export async function resolveHomePath() {
   if (isPrimaryAdmin(user)) return "/admin";
 
   try {
-    const rows = await base44.entities.TeamApplication.filter({ created_by_id: user.id });
-    const list = Array.isArray(rows) ? rows : rows?.items ?? [];
-    if (list.some((row) => ["approved", "pending"].includes(row.status))) return "/team";
-  } catch {
-    // fall through to the specialist and parent checks
-  }
-
-  try {
     const rows = await base44.entities.SpecialistProfile.filter({ created_by_id: user.id });
     const list = Array.isArray(rows) ? rows : rows?.items ?? [];
     if (list.length > 0) return "/specialist";

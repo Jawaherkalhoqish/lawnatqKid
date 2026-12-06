@@ -19,7 +19,6 @@ export const Route = createFileRoute("/_authed/admin/notifications")({
 const AUDIENCES = [
   { value: "parents", ar: "أولياء الأمور", en: "Parents" },
   { value: "specialists", ar: "المختصون", en: "Specialists" },
-  { value: "team", ar: "فريق لونُطق", en: "LAWNATQ team" },
   { value: "all", ar: "الجميع", en: "Everyone" },
 ];
 
