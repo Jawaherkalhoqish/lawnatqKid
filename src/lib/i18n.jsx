@@ -16,7 +16,7 @@ const T = {
   "nav.logout": ["تسجيل الخروج", "Sign out"],
   "nav.menu": ["القائمة", "Menu"],
   "nav.specialists": ["المختصون", "Specialists"],
-  "nav.how": ["كيف يعمل؟", "How it works"],
+  "nav.how": ["كيف يعمل", "How it works"],
   "nav.howTitle": ["كيف تبدأ حكايتنا مع لونُطق؟", "How does our story begin with LAWNATQ?"],
   "menu.pages": ["صفحات الموقع", "Site pages"],
 
