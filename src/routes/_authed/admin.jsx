@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { useI18n } from "@/lib/i18n";
-import { ADMIN_ONLY_MESSAGE, isPrimaryAdmin } from "@/lib/adminAccess";
+import { ADMIN_ONLY_MESSAGE, isAdminUser } from "@/lib/adminAccess";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { Button } from "@/components/ui/button";
 
@@ -30,7 +30,7 @@ function AdminLayout() {
   const { user, isLoadingAuth, logout } = useAuth();
   const { t, lang } = useI18n();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const allowed = isPrimaryAdmin(user);
+  const allowed = isAdminUser(user);
 
   if (isLoadingAuth) {
     return (

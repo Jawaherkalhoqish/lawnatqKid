@@ -485,7 +485,7 @@ export const listAccessUsers = createServerFn({ method: "GET" })
     const parents = list(parentPage);
 
     return list(userPage).map((user) => {
-      const isAdmin = String(user.email || "").toLowerCase() === PRIMARY_ADMIN_EMAIL;
+      const isAdmin = user.role === "admin";
       const isSpecialist = specialists.some((row) => row.created_by_id === user.id);
       const isParent = parents.some((row) => row.created_by_id === user.id);
       return {

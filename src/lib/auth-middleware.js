@@ -1,7 +1,7 @@
 import { createClientFromRequest, getAccessToken } from "@base44/sdk";
 import { createMiddleware } from "@tanstack/react-start";
 import { getRequest, setResponseStatus } from "@tanstack/react-start/server";
-import { ADMIN_ONLY_MESSAGE, isPrimaryAdmin } from "@/lib/adminAccess";
+import { ADMIN_ONLY_MESSAGE, isAdminUser } from "@/lib/adminAccess";
 
 // Both middlewares hand handlers the same lazy `context.getBase44()`: a
 // function, not the client, because the client needs the platform headers and
@@ -59,7 +59,7 @@ export const requireAdmin = createMiddleware({ type: "function" }).server(async 
     setResponseStatus(401);
     throw Object.assign(new Error("Unauthorized"), { status: 401, code: "UNAUTHORIZED" });
   }
-  if (!isPrimaryAdmin(user)) {
+  if (!isAdminUser(user)) {
     setResponseStatus(403);
     throw Object.assign(new Error(ADMIN_ONLY_MESSAGE.ar), { status: 403, code: "FORBIDDEN" });
   }

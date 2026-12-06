@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { Menu, ShieldCheck, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/lib/AuthContext";
-import { isPrimaryAdmin } from "@/lib/adminAccess";
+import { isAdminUser } from "@/lib/adminAccess";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Wordmark } from "@/components/site/Wordmark";
@@ -14,7 +14,7 @@ import { MENU_LINKS } from "@/components/site/navLinks";
 export function SideMenu() {
   const { t, lang } = useI18n();
   const { isAuthenticated, user } = useAuth();
-  const isAdmin = isPrimaryAdmin(user);
+  const isAdmin = isAdminUser(user);
   const [open, setOpen] = useState(false);
 
   return (
