@@ -32,64 +32,64 @@ export function HowItWorks() {
           observer.disconnect();
         }
       },
-      { threshold: 0.15 },
+      { threshold: 0.12 },
     );
     observer.observe(node);
     return () => observer.disconnect();
   }, []);
 
   return (
-    <section id="how" ref={sectionRef} className="relative overflow-hidden py-12">
+    <section id="how" ref={sectionRef} className="relative overflow-hidden py-14">
       <div className="lq-aura opacity-25" aria-hidden="true" />
       <div className="lq-section relative">
         <SectionHeading eyebrow="01 → 06" title={t("sec.howTitle")} subtitle={t("sec.howSub")} />
 
-        <div
-          className="lq-no-scrollbar -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 sm:-mx-0 sm:px-0 lg:overflow-visible"
-          role="list"
-        >
-          {STEPS.map((step, index) => {
-            const isActive = active === index;
-            return (
-              <button
-                key={step.n}
-                type="button"
-                role="listitem"
-                onMouseEnter={() => setActive(index)}
-                onFocus={() => setActive(index)}
-                onClick={() => setActive(index)}
-                style={{
-                  transitionDelay: shown ? `${index * 80}ms` : "0ms",
-                  boxShadow: isActive ? `0 24px 46px -24px ${step.glow}` : undefined,
-                }}
-                className={cn(
-                  "lq-card group relative w-[240px] shrink-0 snap-start p-5 text-start transition-all duration-500 ease-out sm:w-[260px] lg:w-auto lg:min-w-0 lg:flex-1",
-                  shown ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0",
-                  isActive
-                    ? "z-10 scale-[1.03] bg-white ring-2 ring-grape/25"
-                    : "bg-white/70 hover:bg-white",
-                )}
-              >
-                <span
+        <div className="relative">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-10 top-[86px] hidden h-px bg-gradient-to-r from-transparent via-grape/30 to-transparent lg:block"
+          />
+
+          <div className="lq-no-scrollbar -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 sm:mx-0 sm:px-0">
+            {STEPS.map((step, index) => {
+              const isActive = active === index;
+              return (
+                <article
+                  key={step.n}
+                  onMouseEnter={() => setActive(index)}
+                  onClick={() => setActive(index)}
+                  style={{
+                    transitionDelay: shown ? `${index * 70}ms` : "0ms",
+                    boxShadow: isActive ? `0 26px 50px -26px ${step.glow}` : undefined,
+                  }}
                   className={cn(
-                    "mb-4 grid h-14 w-14 place-items-center rounded-3xl transition duration-500",
-                    step.tone,
-                    isActive ? "scale-105" : "",
+                    "lq-card group relative w-[250px] shrink-0 snap-start p-5 text-start transition-all duration-500 ease-out sm:w-[270px]",
+                    shown ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0",
+                    isActive ? "z-10 scale-[1.03] bg-white ring-2 ring-grape/20" : "bg-white/75 hover:bg-white",
                   )}
                 >
-                  <step.icon className="h-7 w-7" strokeWidth={1.8} />
-                </span>
-                <p className="text-[15px] font-black leading-relaxed text-ink/80">{t(`how.${step.n}`)}</p>
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    "mt-4 block h-1 w-10 rounded-full transition-all duration-500",
-                    isActive ? "w-16 bg-grape/50" : "bg-grape/15",
-                  )}
-                />
-              </button>
-            );
-          })}
+                  <span
+                    className={cn(
+                      "mb-4 grid h-14 w-14 place-items-center rounded-3xl transition duration-500",
+                      step.tone,
+                      isActive && "scale-105",
+                    )}
+                  >
+                    <step.icon className="h-7 w-7" strokeWidth={1.8} />
+                  </span>
+                  <h3 className="text-base font-black text-ink">{t(`how.${step.n}`)}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-ink/60">{t(`how.${step.n}d`)}</p>
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "mt-4 block h-1 rounded-full transition-all duration-500",
+                      isActive ? "w-16 bg-grape/50" : "w-10 bg-grape/15",
+                    )}
+                  />
+                </article>
+              );
+            })}
+          </div>
         </div>
 
         <p className="mt-1 text-center text-[11px] font-bold text-ink/35 lg:hidden">

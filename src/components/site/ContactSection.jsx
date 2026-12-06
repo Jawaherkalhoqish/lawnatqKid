@@ -6,7 +6,7 @@ export function ContactSection({ heading = true }) {
   const { t } = useI18n();
 
   return (
-    <section className="relative py-12" id="contact">
+    <section className="relative py-14" id="contact">
       <div className="lq-section">
         {heading && (
           <SectionHeading eyebrow={t("nav.contact")} title={t("sec.contactTitle")} subtitle={t("sec.contactText")} />

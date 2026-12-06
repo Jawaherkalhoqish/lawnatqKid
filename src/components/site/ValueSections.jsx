@@ -30,10 +30,10 @@ export function ValueSections() {
   const { t } = useI18n();
 
   return (
-    <section className="relative py-12">
+    <section className="relative py-14">
       <div className="lq-section">
         <SectionHeading eyebrow="LAWNATQ" title={t("sec.visionMission")} />
-        <div className="grid items-stretch gap-5 md:grid-cols-3">
+        <div className="grid items-stretch gap-6 md:grid-cols-3">
           {CARDS.map((card) => (
             <article
               key={card.titleKey}

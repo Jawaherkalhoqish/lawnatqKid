@@ -5,12 +5,12 @@ import { ASSETS } from "@/lib/assets";
 import { useI18n } from "@/lib/i18n";
 import { SectionHeading, PillLink } from "@/components/site/SectionHeading";
 
-export const Route = createFileRoute("/_site/activities")({
+export const Route = createFileRoute("/_site/activities/drawing")({
   head: () => ({ meta: [{ title: "عالم الرسم | لونُطق" }] }),
-  component: ActivitiesPage,
+  component: DrawingWorldPage,
 });
 
-function ActivitiesPage() {
+function DrawingWorldPage() {
   const { t } = useI18n();
   const cards = [
     {
@@ -31,7 +31,7 @@ function ActivitiesPage() {
 
   return (
     <div className="lq-section py-10">
-      <SectionHeading eyebrow={t("nav.activities")} title={t("act.draw")} subtitle={t("act.drawDesc")} />
+      <SectionHeading eyebrow={t("nav.activities")} title={t("act.draw")} subtitle={t("world.drawDesc")} />
       <div className="grid gap-5 md:grid-cols-2">
         {cards.map((card) => (
           <article key={card.title} className={`lq-card lq-card-hover overflow-hidden bg-gradient-to-br ${card.tone} p-6`}>

@@ -1,6 +1,7 @@
 import { Image } from "@/components/ui/image";
 import { ASSETS } from "@/lib/assets";
 import { useI18n } from "@/lib/i18n";
+import { PillLink } from "@/components/site/SectionHeading";
 
 export function ParentsFeatures() {
   const { t } = useI18n();
@@ -26,6 +27,9 @@ export function ParentsFeatures() {
           <p className="mt-4 max-w-xl text-lg font-bold leading-relaxed text-ink/60 sm:text-xl">
             {t("sec.parentsLine")}
           </p>
+          <div className="mt-7">
+            <PillLink to="/parents">{t("parents.cta")}</PillLink>
+          </div>
         </div>
       </div>
     </section>

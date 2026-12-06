@@ -53,7 +53,7 @@ export function PricingSection({ compact = false }) {
   ];
 
   return (
-    <section className="relative py-12" id="plans">
+    <section className="relative py-14" id="plans">
       <div className="lq-section">
         {!compact && (
           <SectionHeading eyebrow={t("nav.pricing")} title={t("sec.pricingTitle")} subtitle={t("sec.pricingSub")} />
@@ -80,7 +80,7 @@ export function PricingSection({ compact = false }) {
               </div>
 
               <h3 className="mt-4 text-lg font-black text-ink">{plan.name}</h3>
-              <p className="mt-1 font-display text-2xl font-black text-ink">{plan.price}</p>
+              <p className="mt-2 font-display text-3xl font-black leading-tight text-ink">{plan.price}</p>
               <p className="mt-2 text-sm leading-relaxed text-ink/60">{plan.desc}</p>
 
               <ul className="mt-5 flex-1 space-y-2">

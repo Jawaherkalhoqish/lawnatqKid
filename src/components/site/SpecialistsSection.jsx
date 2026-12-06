@@ -8,7 +8,7 @@ export function SpecialistsSection() {
   const Arrow = isRTL ? ArrowLeft : ArrowRight;
 
   return (
-    <section className="relative py-12">
+    <section className="relative py-14">
       <div className="lq-section">
         <SectionHeading eyebrow={t("nav.specialists")} title={t("sec.specTitle")} subtitle={t("sec.specText")} />
         <p className="mx-auto -mt-4 mb-8 max-w-2xl text-center text-[15px] leading-relaxed text-ink/60">

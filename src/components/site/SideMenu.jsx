@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Menu, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { useAuth } from "@/lib/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Wordmark } from "@/components/site/Wordmark";
@@ -11,6 +12,7 @@ import { MENU_LINKS } from "@/components/site/navLinks";
 
 export function SideMenu() {
   const { t } = useI18n();
+  const { isAuthenticated } = useAuth();
   const [open, setOpen] = useState(false);
 
   return (
@@ -29,7 +31,7 @@ export function SideMenu() {
         <div className="flex h-full flex-col">
           <div className="flex items-center justify-between border-b border-border bg-white px-5 py-4">
             <SheetTitle className="text-start">
-              <Wordmark withCharacter />
+              <Wordmark />
             </SheetTitle>
             <Button
               variant="ghost"
@@ -52,7 +54,7 @@ export function SideMenu() {
                 hash={link.hash}
                 onClick={() => setOpen(false)}
                 activeProps={{ className: "bg-primary/10 text-primary" }}
-                activeOptions={{ exact: link.to === "/" && !link.hash }}
+                activeOptions={link.hash ? { includeHash: true } : { exact: link.to === "/" }}
                 className="mb-1 block rounded-2xl px-4 py-3 text-base font-bold text-ink/80 transition hover:bg-white"
               >
                 {t(link.key)}
@@ -61,6 +63,30 @@ export function SideMenu() {
           </nav>
 
           <div className="space-y-3 border-t border-border bg-white/60 p-4">
+            {isAuthenticated ? (
+              <Button asChild className="h-11 w-full rounded-full font-bold">
+                <Link to="/portal" onClick={() => setOpen(false)}>
+                  {t("nav.dashboard")}
+                </Link>
+              </Button>
+            ) : (
+              <div className="grid gap-2">
+                <Button
+                  asChild
+                  variant="outline"
+                  className="h-11 w-full rounded-full border-grape/25 font-black text-grape"
+                >
+                  <Link to="/login" onClick={() => setOpen(false)}>
+                    {t("nav.login")}
+                  </Link>
+                </Button>
+                <Button asChild className="h-11 w-full rounded-full font-black">
+                  <Link to="/register" onClick={() => setOpen(false)}>
+                    {t("nav.register")}
+                  </Link>
+                </Button>
+              </div>
+            )}
             <AudioControls />
             <div className="flex items-center justify-between gap-3 rounded-3xl border border-border bg-white p-3">
               <span className="text-sm font-black text-ink">{t("common.language")}</span>

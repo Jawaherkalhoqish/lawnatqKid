@@ -1,5 +1,4 @@
 import { Link } from "@tanstack/react-router";
-import { LogIn } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/lib/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -7,41 +6,62 @@ import { Wordmark } from "@/components/site/Wordmark";
 import { SideMenu } from "@/components/site/SideMenu";
 import { NAV_LINKS } from "@/components/site/navLinks";
 
+const LINK_CLASS =
+  "whitespace-nowrap rounded-full px-2 py-2 text-[12.5px] font-bold text-ink/75 transition hover:bg-grape/10 hover:text-grape";
+
 export function Navbar() {
   const { t } = useI18n();
   const { isAuthenticated } = useAuth();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/60 bg-white/85 backdrop-blur-xl">
-      <div className="lq-section flex h-[76px] items-center justify-between gap-3">
+    <header className="sticky top-0 z-40 border-b border-white/60 bg-white/90 backdrop-blur-xl">
+      <div className="lq-section flex h-[76px] items-center gap-3">
         <Link to="/" className="shrink-0" aria-label="LAWNATQ">
-          <Wordmark withCharacter />
+          <Wordmark />
         </Link>
 
-        <nav className="hidden items-center gap-0.5 lg:flex">
+        <nav className="hidden flex-1 items-center justify-center gap-1 lg:flex" aria-label={t("nav.menu")}>
           {NAV_LINKS.map((link) => (
             <Link
-              key={link.to}
+              key={`${link.to}${link.hash ? `#${link.hash}` : ""}`}
               to={link.to}
-              activeOptions={{ exact: link.to === "/" }}
-              activeProps={{ className: "bg-primary/10 text-primary" }}
-              className="rounded-full px-3 py-2 text-sm font-bold text-ink/75 transition hover:bg-primary/10 hover:text-primary"
+              hash={link.hash}
+              activeOptions={link.hash ? { includeHash: true } : { exact: link.to === "/" }}
+              activeProps={{ className: `${LINK_CLASS} bg-grape/10 text-grape` }}
+              className={LINK_CLASS}
+              onClick={() => {
+                if (!link.hash && link.to === "/" && window.location.pathname === "/") {
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                }
+              }}
             >
               {t(link.key)}
             </Link>
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
-          <Button
-            asChild
-            className="h-11 rounded-full px-5 font-bold shadow-[0_14px_30px_-14px_rgba(138,79,255,0.9)]"
-          >
-            <Link to={isAuthenticated ? "/portal" : "/login"}>
-              <LogIn className="me-2 h-4 w-4" />
-              {isAuthenticated ? t("nav.dashboard") : t("nav.login")}
-            </Link>
-          </Button>
+        <div className="flex shrink-0 items-center gap-2">
+          {isAuthenticated ? (
+            <Button asChild className="h-11 rounded-full px-5 font-bold">
+              <Link to="/portal">{t("nav.dashboard")}</Link>
+            </Button>
+          ) : (
+            <>
+              <Button
+                asChild
+                variant="outline"
+                className="hidden h-11 rounded-full border-grape/25 px-4 text-[13px] font-black text-grape hover:bg-grape/10 hover:text-grape sm:inline-flex"
+              >
+                <Link to="/login">{t("nav.login")}</Link>
+              </Button>
+              <Button
+                asChild
+                className="h-11 rounded-full px-4 text-[13px] font-black shadow-[0_14px_30px_-14px_rgba(138,79,255,0.9)] sm:px-5"
+              >
+                <Link to="/register">{t("nav.register")}</Link>
+              </Button>
+            </>
+          )}
           <SideMenu />
         </div>
       </div>
