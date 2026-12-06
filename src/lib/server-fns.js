@@ -178,9 +178,23 @@ export const bookAppointment = createServerFn({ method: "POST" })
     const parentName = parentProfiles[0]?.full_name || context.user.full_name || context.user.email;
     const when = `${data.date} ${data.time}`;
     const ar = data.lang === "ar";
-    const offered = specialist.session_mode || "in_person";
+
+    // The availability window the parent picked carries its own price and mode;
+    // the profile is only the fallback when that day has no matching window.
+    const [year, month, day] = data.date.split("-").map(Number);
+    const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
+    const windows = await service.entities.Availability.filter({
+      specialist_id: { $in: [specialist.id, specialist.created_by_id] },
+      weekday,
+    }).catch(() => []);
+    const slotWindow =
+      (Array.isArray(windows) ? windows : []).find(
+        (slot) => data.time >= slot.start_time && data.time < slot.end_time,
+      ) || null;
+
+    const offered = slotWindow?.session_mode || specialist.session_mode || "in_person";
     const mode = offered === "both" ? (data.session_mode === "online" ? "online" : "in_person") : offered;
-    const price = Number(specialist.price) || 0;
+    const price = Number(slotWindow?.price ?? specialist.price) || 0;
     const modeLabel = mode === "online" ? (ar ? "عن بعد" : "online") : (ar ? "حضوري" : "in person");
     const priceLabel = price > 0 ? `${price} ${ar ? "ر.س" : "SAR"}` : ar ? "مجانًا" : "free";
 
@@ -284,7 +298,9 @@ export const runReminderScan = createServerFn({ method: "POST" })
 
     const rawAppointments = await base44.entities.Appointment.list();
     const appointments = Array.isArray(rawAppointments) ? rawAppointments : rawAppointments?.items ?? [];
-    const active = appointments.filter((a) => ["pending", "confirmed"].includes(a.status));
+    // Reminders belong to confirmed appointments only — a pending, cancelled,
+    // completed or rescheduled appointment never sends one.
+    const active = appointments.filter((a) => a.status === "confirmed");
     const settingsList = await service.entities.UserSettings.filter({ user_id: context.user.id });
     const settings = settingsList[0] || {};
 

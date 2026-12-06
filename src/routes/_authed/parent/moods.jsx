@@ -60,7 +60,7 @@ function MoodsPage() {
                 <span className="text-2xl">{mood?.emoji || "🙂"}</span>
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-black text-ink">
-                    {mood ? mood[lang] : entry.mood} · {entry.phase === "before" ? t("mood.q") : t("mood.after")}
+                    {mood ? mood[lang] : entry.mood} · {entry.phase === "before" ? t("mood.phaseBefore") : t("mood.phaseAfter")}
                   </p>
                   <p className="text-[11px] font-bold text-ink/45">{entry.activity_type || "—"}</p>
                 </div>

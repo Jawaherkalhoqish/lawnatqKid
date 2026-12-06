@@ -181,7 +181,8 @@ function SharedReports() {
                   <div className="flex flex-wrap gap-1.5">
                     {report.moods.map((mood) => (
                       <span key={mood.id} className="rounded-full bg-muted px-2 py-1 text-[10px] font-bold text-ink/60">
-                        {moodByKey(mood.mood)?.emoji} {moodByKey(mood.mood)?.[lang]} · {mood.phase}
+                        {moodByKey(mood.mood)?.emoji} {moodByKey(mood.mood)?.[lang]} ·{" "}
+                        {mood.phase === "before" ? t("mood.phaseBefore") : t("mood.phaseAfter")}
                       </span>
                     ))}
                   </div>

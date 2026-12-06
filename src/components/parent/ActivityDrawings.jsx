@@ -134,12 +134,14 @@ export function ActivityDrawings({ childId }) {
           </DialogHeader>
           {active && (
             <div className="space-y-3">
-              <PrivateImage
-                fileUri={active.image_url}
-                alt={active.title || ""}
-                fittingType="fit"
-                className="w-full rounded-2xl"
-              />
+              <div className="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-muted">
+                <PrivateImage
+                  fileUri={active.image_url}
+                  alt={active.title || ""}
+                  fittingType="fit"
+                  className="h-full w-full"
+                />
+              </div>
               <p className="text-xs font-bold text-ink/45">{formatDate(active.created_date, lang)}</p>
               {active.description && (
                 <div className="rounded-2xl bg-muted/70 p-4">

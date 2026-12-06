@@ -110,7 +110,7 @@ function ParentOverview() {
                     {appointment.child_name} · {appointment.specialist_name}
                   </p>
                   <p className="text-[11px] font-bold text-ink/50">
-                    {appointment.date} — {appointment.time} · {t(`status.${appointment.status}`)}
+                    {formatDate(appointment.date, lang)} — {appointment.time} · {t(`status.${appointment.status}`)}
                   </p>
                 </li>
               ))}

@@ -30,10 +30,16 @@ function MyStoryWizard() {
   async function writeStory(history) {
     setBusy(true);
     try {
+      // Pair every answer with the question the child was asked, so the story
+      // is built from the real conversation instead of bare answers.
       const answers = history
-        .filter((message) => message.role === "user")
-        .slice(0, 6)
-        .map((message, index) => ({ q: `${index + 1}`, a: message.content }));
+        .reduce((acc, message, index) => {
+          if (message.role !== "user") return acc;
+          const question = history[index - 1]?.role === "assistant" ? history[index - 1].content : "";
+          acc.push({ q: question || `${acc.length + 1}`, a: message.content });
+          return acc;
+        }, [])
+        .slice(0, 6);
       const result = await generateMyStory({ data: { child_id: childId, drawing_id: "", answers, lang } });
       if (!result?.ok) {
         toast.error(t("common.error"));

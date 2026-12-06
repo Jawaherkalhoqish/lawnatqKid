@@ -73,7 +73,9 @@ function LibraryPage() {
           </DialogHeader>
           {activeDrawing && (
             <div className="space-y-2">
-              <PrivateImage fileUri={activeDrawing.image_url} alt={activeDrawing.title || ""} fittingType="fit" className="w-full rounded-2xl" />
+              <div className="aspect-[4/3] w-full overflow-hidden rounded-2xl bg-muted">
+                <PrivateImage fileUri={activeDrawing.image_url} alt={activeDrawing.title || ""} fittingType="fit" className="h-full w-full" />
+              </div>
               {activeDrawing.description && <p className="text-sm leading-relaxed text-ink/70">“{activeDrawing.description}”</p>}
             </div>
           )}

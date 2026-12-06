@@ -2,7 +2,7 @@ export const DEFAULT_WINDOWS = [{ weekday: null, start_time: "09:00", end_time: 
 
 export function slotsForDate(availability, dateStr, stepMinutes = 45) {
   if (!dateStr) return [];
-  const day = new Date(`${dateStr}T00:00:00+03:00`).getDay();
+  const day = weekdayOf(dateStr);
   const windows = (availability || []).filter((item) => Number(item.weekday) === day);
   const effective = windows.length > 0 ? windows : [{ start_time: "09:00", end_time: "17:00" }];
   const slots = [];
@@ -32,6 +32,10 @@ export function nextDays(count = 21) {
   );
 }
 
+// Weekday of a calendar date, independent of the device's timezone:
+// the date is read as written (YYYY-MM-DD), never shifted by an offset.
 export function weekdayOf(dateStr) {
-  return new Date(`${dateStr}T00:00:00+03:00`).getDay();
+  const [year, month, day] = String(dateStr || "").split("-").map(Number);
+  if (!year || !month || !day) return new Date(`${dateStr}T00:00:00+03:00`).getDay();
+  return new Date(Date.UTC(year, month - 1, day)).getUTCDay();
 }
