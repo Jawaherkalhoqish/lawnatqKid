@@ -3,6 +3,7 @@ const BASE = "https://media.base44.com/images/public/user_6b14a5928ea6b63e730c2e
 
 export const ASSETS = {
   logo3d: "https://base44.app/api/apps/6b14a7e7aeea18df67081707/files/mp/public/6b14a7e7aeea18df67081707/512dbd1f9be01f6466abcc0d70a9b8f9_lawnatq_logo_3d_transparent.png",
+  logo3dEn: "https://base44.app/api/apps/6b14a7e7aeea18df67081707/files/mp/public/6b14a7e7aeea18df67081707/31fae7a643e4e621c3f0f470ae81b981_lawnatq_logo_en.png",
   family: `${BASE}7b852567ffe83e78452ae3de124aef91_png_style_cutout_transparent_background_of_a_wa.png`,
   welcome: `${BASE}fa9c94d850faed75a156e074ac706abd_Lawnatq_welcome.png`,
   celebrate: `${BASE}5ca2f0e824d425e6c2e6c25c87fb1128_lawnatq_celebrate.png`,

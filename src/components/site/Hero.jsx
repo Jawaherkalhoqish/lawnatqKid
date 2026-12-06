@@ -5,7 +5,8 @@ import { PillLink } from "@/components/site/SectionHeading";
 import { Globe2, HeartHandshake, Palette, ShieldCheck } from "lucide-react";
 
 export function Hero() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const logoSrc = lang === "ar" ? ASSETS.logo3d : ASSETS.logo3dEn;
 
   return (
     <section className="relative overflow-hidden">
@@ -18,8 +19,8 @@ export function Hero() {
           </span>
           <h1 className="flex justify-center lg:justify-start">
             <Image
-              src={ASSETS.logo3d}
-              alt="لونُطق | LAWNATQ"
+              src={logoSrc}
+              alt={lang === "ar" ? "لونُطق" : "LAWNATQ"}
               fittingType="fit"
               className="h-[clamp(4.5rem,9vw,7rem)] w-auto max-w-full object-contain"
             />
