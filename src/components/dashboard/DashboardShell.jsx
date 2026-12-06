@@ -11,7 +11,15 @@ import { Wordmark } from "@/components/site/Wordmark";
 import { LanguageToggle } from "@/components/site/LanguageToggle";
 import { cn } from "@/lib/utils";
 
-export function DashboardShell({ nav, title, subtitle, roleLabel, actions, children }) {
+export function DashboardShell({
+  nav,
+  title,
+  subtitle,
+  roleLabel,
+  actions,
+  notificationsTo = "/parent/notifications",
+  children,
+}) {
   const { user, logout } = useAuth();
   const { t, lang } = useI18n();
   const [open, setOpen] = useState(false);
@@ -94,7 +102,7 @@ export function DashboardShell({ nav, title, subtitle, roleLabel, actions, child
                   </Button>
                 </Link>
               )}
-              <Link to="/parent/notifications" className="hidden sm:block">
+              <Link to={notificationsTo} className="hidden sm:block">
                 <Button variant="ghost" size="icon" className="h-11 w-11 rounded-2xl" aria-label={t("common.notifications")}>
                   <Bell className="h-[18px] w-[18px]" />
                 </Button>

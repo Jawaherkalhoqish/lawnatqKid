@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import AdminAlertsPanel from "@/components/admin/AdminAlertsPanel";
+import NotificationList from "@/components/notifications/NotificationList";
 
 export const Route = createFileRoute("/_authed/admin/notifications")({
   ssr: false,
@@ -60,6 +61,10 @@ function AdminNotifications() {
   return (
     <div className="space-y-4">
       <AdminAlertsPanel />
+      <div className="space-y-3">
+        <p className="text-sm font-black text-ink">{L("إشعاراتي", "My notifications")}</p>
+        <NotificationList />
+      </div>
       <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
       <form onSubmit={submit} className="lq-card space-y-4 p-5">
         <div>

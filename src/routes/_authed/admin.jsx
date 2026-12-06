@@ -89,6 +89,7 @@ function AdminLayout() {
       title={current?.label || (lang === "ar" ? "لوحة الإدارة" : "Admin dashboard")}
       subtitle={lang === "ar" ? "لوحة تحكم مركزية لكل أقسام منصة لونُطق" : "One control centre for every part of LAWNATQ"}
       roleLabel={lang === "ar" ? "إدارة لونُطق" : "LAWNATQ admin"}
+      notificationsTo="/admin/notifications"
     >
       <Outlet />
     </DashboardShell>
