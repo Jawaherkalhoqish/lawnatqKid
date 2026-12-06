@@ -5,7 +5,6 @@ import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/lib/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { MusicPlayer } from "@/components/site/MusicPlayer";
 import { LanguageToggle } from "@/components/site/LanguageToggle";
 import { Wordmark } from "@/components/site/Wordmark";
 
@@ -46,7 +45,6 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <MusicPlayer />
           <LanguageToggle className="hidden sm:flex" />
           {isAuthenticated ? (
             <Link to="/portal" className="hidden sm:block">
