@@ -1,0 +1,76 @@
+{
+  "name": "UserSettings",
+  "type": "object",
+  "description": "Per-user preferences: language, audio and reminder channels.",
+  "properties": {
+    "user_id": {
+      "type": "string"
+    },
+    "language": {
+      "type": "string",
+      "enum": [
+        "ar",
+        "en"
+      ],
+      "enumColors": [
+        "purple",
+        "blue"
+      ],
+      "default": "ar"
+    },
+    "audio_on": {
+      "type": "boolean",
+      "default": false
+    },
+    "volume": {
+      "type": "number",
+      "default": 0.5
+    },
+    "timer_minutes": {
+      "type": "number",
+      "default": 0
+    },
+    "remind_in_app": {
+      "type": "boolean",
+      "default": true
+    },
+    "remind_email": {
+      "type": "boolean",
+      "default": true
+    },
+    "remind_push": {
+      "type": "boolean",
+      "default": false
+    },
+    "reduced_motion": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "user_id"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "name": "Drawing",
+  "type": "object",
+  "description": "A saved drawing made by a child or uploaded by a parent.",
+  "properties": {
+    "child_id": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string",
+      "description": "The child's own words about the drawing"
+    },
+    "activity_type": {
+      "type": "string",
+      "enum": [
+        "free",
+        "complete",
+        "upload"
+      ],
+      "enumColors": [
+        "purple",
+        "blue",
+        "gray"
+      ],
+      "default": "free"
+    },
+    "image_url": {
+      "type": "string"
+    },
+    "template_key": {
+      "type": "string"
+    },
+    "mood_before": {
+      "type": "string"
+    },
+    "mood_after": {
+      "type": "string"
+    },
+    "language": {
+      "type": "string",
+      "default": "ar"
+    }
+  },
+  "required": [
+    "child_id",
+    "image_url"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

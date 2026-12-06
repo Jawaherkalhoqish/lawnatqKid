@@ -1,0 +1,82 @@
+{
+  "name": "Subscription",
+  "type": "object",
+  "description": "A parent's subscription state (trial, monthly or yearly). Payment is simulated.",
+  "properties": {
+    "parent_id": {
+      "type": "string"
+    },
+    "plan": {
+      "type": "string",
+      "enum": [
+        "trial",
+        "monthly",
+        "yearly"
+      ],
+      "enumColors": [
+        "blue",
+        "yellow",
+        "purple"
+      ],
+      "default": "trial"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "expired"
+      ],
+      "enumColors": [
+        "green",
+        "gray"
+      ],
+      "default": "active"
+    },
+    "start_date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "end_date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "amount": {
+      "type": "number",
+      "default": 0
+    },
+    "simulated": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "required": [
+    "parent_id",
+    "plan",
+    "status",
+    "start_date",
+    "end_date"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

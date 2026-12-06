@@ -1,0 +1,71 @@
+{
+  "name": "ReportShare",
+  "type": "object",
+  "description": "Parent consent that lets one approved specialist view a specific child's shared data.",
+  "properties": {
+    "parent_id": {
+      "type": "string"
+    },
+    "child_id": {
+      "type": "string"
+    },
+    "child_name": {
+      "type": "string"
+    },
+    "specialist_id": {
+      "type": "string"
+    },
+    "specialist_name": {
+      "type": "string"
+    },
+    "scope": {
+      "type": "array",
+      "description": "Any of: drawings, stories, moods, activities",
+      "items": {
+        "type": "string"
+      }
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "active",
+        "revoked"
+      ],
+      "enumColors": [
+        "green",
+        "red"
+      ],
+      "default": "active"
+    }
+  },
+  "required": [
+    "parent_id",
+    "child_id",
+    "specialist_id",
+    "scope",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

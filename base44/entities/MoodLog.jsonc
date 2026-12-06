@@ -1,0 +1,75 @@
+{
+  "name": "MoodLog",
+  "type": "object",
+  "description": "A child's own mood choice before or after an activity. Never used for diagnosis.",
+  "properties": {
+    "child_id": {
+      "type": "string"
+    },
+    "mood": {
+      "type": "string",
+      "enum": [
+        "happy",
+        "sad",
+        "angry",
+        "scared",
+        "okay",
+        "private"
+      ],
+      "enumColors": [
+        "green",
+        "blue",
+        "red",
+        "purple",
+        "yellow",
+        "gray"
+      ]
+    },
+    "phase": {
+      "type": "string",
+      "enum": [
+        "before",
+        "after"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ],
+      "default": "before"
+    },
+    "activity_type": {
+      "type": "string"
+    },
+    "activity_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "child_id",
+    "mood",
+    "phase"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

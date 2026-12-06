@@ -1,0 +1,101 @@
+{
+  "name": "SpecialistProfile",
+  "type": "object",
+  "description": "Specialist account application and approved directory profile.",
+  "properties": {
+    "full_name": {
+      "type": "string"
+    },
+    "email": {
+      "type": "string"
+    },
+    "phone": {
+      "type": "string"
+    },
+    "specialty": {
+      "type": "string"
+    },
+    "qualification": {
+      "type": "string"
+    },
+    "workplace": {
+      "type": "string"
+    },
+    "years_experience": {
+      "type": "number",
+      "default": 0
+    },
+    "bio": {
+      "type": "string"
+    },
+    "documents": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Private file URIs of credential documents"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "approved",
+        "rejected",
+        "suspended"
+      ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "red",
+        "gray"
+      ],
+      "default": "pending"
+    },
+    "review_note": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "full_name",
+    "email",
+    "specialty",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.status": "approved"
+        },
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "$and": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.status": "pending"
+        }
+      ]
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

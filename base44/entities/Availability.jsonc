@@ -1,0 +1,40 @@
+{
+  "name": "Availability",
+  "type": "object",
+  "description": "A recurring weekly availability window for a specialist (public directory information).",
+  "properties": {
+    "specialist_id": {
+      "type": "string"
+    },
+    "weekday": {
+      "type": "number",
+      "description": "0 = Sunday \u2026 6 = Saturday"
+    },
+    "start_time": {
+      "type": "string",
+      "description": "HH:mm"
+    },
+    "end_time": {
+      "type": "string",
+      "description": "HH:mm"
+    }
+  },
+  "required": [
+    "specialist_id",
+    "weekday",
+    "start_time",
+    "end_time"
+  ],
+  "rls": {
+    "read": {},
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

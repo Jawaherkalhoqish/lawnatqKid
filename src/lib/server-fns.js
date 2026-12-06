@@ -1,0 +1,577 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { requireUser } from "@/lib/auth-middleware";
+
+const TZ_OFFSET = "+03:00"; // Asia/Riyadh
+const HOUR = 60 * 60 * 1000;
+
+const toDate = (date, time) => new Date(`${date}T${time}:00${TZ_OFFSET}`);
+
+async function logReminder(service, payload) {
+  try {
+    await service.entities.ReminderLog.create(payload);
+  } catch {
+    // logging must never break the booking or reminder flow
+  }
+}
+
+async function sendEmail(service, { to, subject, body }) {
+  try {
+    await service.integrations.Core.SendEmail({ to, subject, body });
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, message: err?.message || "send_failed" };
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Specialist application + profile                                     */
+/* ------------------------------------------------------------------ */
+
+export const submitSpecialistApplication = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(
+    z.object({
+      full_name: z.string().min(2).max(120),
+      phone: z.string().min(6).max(30),
+      specialty: z.string().min(2).max(120),
+      qualification: z.string().min(2).max(200),
+      workplace: z.string().max(160).optional().default(""),
+      years_experience: z.number().min(0).max(60),
+      bio: z.string().max(1500).optional().default(""),
+      documents: z.array(z.string().max(600)).max(6).optional().default([]),
+    }),
+  )
+  .handler(async ({ context, data }) => {
+    const base44 = context.getBase44();
+    const existing = await base44.entities.SpecialistProfile.filter({ created_by_id: context.user.id });
+    if (existing.length > 0) {
+      return { ok: false, reason: "already_applied", id: existing[0].id };
+    }
+    const profile = await base44.entities.SpecialistProfile.create({
+      ...data,
+      email: context.user.email,
+      status: "pending",
+    });
+    return { ok: true, id: profile.id, status: profile.status };
+  });
+
+export const updateSpecialistProfile = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(
+    z.object({
+      id: z.string().min(1),
+      full_name: z.string().min(2).max(120).optional(),
+      phone: z.string().max(30).optional(),
+      specialty: z.string().max(120).optional(),
+      qualification: z.string().max(200).optional(),
+      workplace: z.string().max(160).optional(),
+      years_experience: z.number().min(0).max(60).optional(),
+      bio: z.string().max(1500).optional(),
+    }),
+  )
+  .handler(async ({ context, data }) => {
+    const service = context.getBase44().asServiceRole;
+    const profile = await service.entities.SpecialistProfile.get(data.id);
+    if (!profile || profile.created_by_id !== context.user.id) {
+      throw Object.assign(new Error("Forbidden"), { status: 403 });
+    }
+    const { id, ...patch } = data;
+    const safe = Object.fromEntries(
+      Object.entries(patch).filter(([key, value]) => key !== "status" && value !== undefined && value !== ""),
+    );
+    return await service.entities.SpecialistProfile.update(id, safe);
+  });
+
+/* ------------------------------------------------------------------ */
+/* Appointments                                                         */
+/* ------------------------------------------------------------------ */
+
+export const bookAppointment = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(
+    z.object({
+      child_id: z.string().min(1),
+      specialist_id: z.string().min(1),
+      date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+      time: z.string().regex(/^\d{2}:\d{2}$/),
+      notes: z.string().max(800).optional().default(""),
+      lang: z.enum(["ar", "en"]).optional().default("ar"),
+    }),
+  )
+  .handler(async ({ context, data }) => {
+    const base44 = context.getBase44();
+    const service = base44.asServiceRole;
+
+    const child = await base44.entities.Child.get(data.child_id).catch(() => null);
+    if (!child || child.parent_id !== context.user.id) return { ok: false, reason: "child_not_found" };
+
+    const specialist = await service.entities.SpecialistProfile.get(data.specialist_id).catch(() => null);
+    if (!specialist || specialist.status !== "approved") return { ok: false, reason: "specialist_unavailable" };
+
+    const taken = await service.entities.Appointment.filter({
+      specialist_id: data.specialist_id,
+      date: data.date,
+      time: data.time,
+      status: { $in: ["pending", "confirmed", "reschedule_requested"] },
+    });
+    if (taken.length > 0) return { ok: false, reason: "slot_taken" };
+
+    const parentProfiles = await base44.entities.ParentProfile.filter({ created_by_id: context.user.id });
+    const parentName = parentProfiles[0]?.full_name || context.user.full_name || context.user.email;
+    const when = `${data.date} ${data.time}`;
+
+    const appointment = await base44.entities.Appointment.create({
+      parent_id: context.user.id,
+      parent_name: parentName,
+      parent_email: context.user.email,
+      child_id: child.id,
+      child_name: child.name,
+      specialist_id: data.specialist_id,
+      specialist_name: specialist.full_name,
+      date: data.date,
+      time: data.time,
+      timezone: "Asia/Riyadh",
+      status: "pending",
+      notes: data.notes || "",
+    });
+
+    const ar = data.lang === "ar";
+    await service.entities.Notification.create({
+      user_id: context.user.id,
+      title: ar ? "تم استلام طلب الموعد" : "Appointment request received",
+      body: ar
+        ? `طلب موعد لـ ${child.name} مع ${specialist.full_name} بتاريخ ${when} بتوقيت السعودية. الحالة: بانتظار التأكيد.`
+        : `Request for ${child.name} with ${specialist.full_name} on ${when} (Riyadh time). Status: pending.`,
+      kind: "appointment",
+      link: "/parent/appointments",
+    });
+    await service.entities.Notification.create({
+      user_id: specialist.created_by_id,
+      title: ar ? "طلب موعد جديد" : "New appointment request",
+      body: ar ? `طلب موعد جديد بتاريخ ${when}.` : `A new appointment request for ${when}.`,
+      kind: "appointment",
+      link: "/specialist/appointments",
+    });
+
+    const emailResult = await sendEmail(service, {
+      to: context.user.email,
+      subject: ar ? "لونُطق — تأكيد استلام طلب الموعد" : "LAWNATQ — appointment request received",
+      body: ar
+        ? `مرحبًا ${parentName},\n\nتم استلام طلب موعد لـ ${child.name} مع ${specialist.full_name} بتاريخ ${when} بتوقيت السعودية، وحالته الآن بانتظار تأكيد المختص.\n\nيمكنك إدارة الموعد من لوحة ولي الأمر في لونُطق.\n\nفريق لونُطق`
+        : `Hello ${parentName},\n\nWe received your appointment request for ${child.name} with ${specialist.full_name} on ${when} (Riyadh time). It is now pending the specialist's confirmation.\n\nYou can manage it from your parent dashboard in LAWNATQ.\n\nLAWNATQ team`,
+    });
+
+    await logReminder(service, {
+      appointment_id: appointment.id,
+      user_id: context.user.id,
+      kind: "confirmation",
+      channel: "in_app",
+      status: "sent",
+      detail: "booking confirmation shown in the parent dashboard",
+    });
+    await logReminder(service, {
+      appointment_id: appointment.id,
+      user_id: context.user.id,
+      kind: "confirmation",
+      channel: "email",
+      status: emailResult.ok ? "sent" : "failed",
+      detail: emailResult.ok ? "confirmation email accepted by the provider" : emailResult.message,
+    });
+
+    return { ok: true, appointment, emailSent: emailResult.ok };
+  });
+
+export const runReminderScan = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    const base44 = context.getBase44();
+    const service = base44.asServiceRole;
+    const now = Date.now();
+
+    const rawAppointments = await base44.entities.Appointment.list();
+    const appointments = Array.isArray(rawAppointments) ? rawAppointments : rawAppointments?.items ?? [];
+    const active = appointments.filter((a) => ["pending", "confirmed"].includes(a.status));
+    const settingsList = await service.entities.UserSettings.filter({ user_id: context.user.id });
+    const settings = settingsList[0] || {};
+
+    let checked = 0;
+    let sent = 0;
+    let skipped = 0;
+    let failed = 0;
+
+    for (const appointment of active) {
+      const when = toDate(appointment.date, appointment.time).getTime();
+      const diff = when - now;
+      if (!Number.isFinite(diff) || diff <= 0) continue;
+      checked += 1;
+
+      const kinds = [];
+      if (diff <= HOUR) kinds.push("h1");
+      else if (diff <= 24 * HOUR) kinds.push("h24");
+
+      for (const kind of kinds) {
+        const already = await service.entities.ReminderLog.filter({ appointment_id: appointment.id, kind });
+        if (already.length > 0) {
+          skipped += 1;
+          continue;
+        }
+
+        const ar = true;
+        const label = kind === "h1" ? "بعد ساعة" : "غدًا";
+        if (settings.remind_in_app !== false) {
+          try {
+            await service.entities.Notification.create({
+              user_id: appointment.parent_id,
+              title: ar ? `تذكير بموعد ${label}` : `Reminder: appointment ${label}`,
+              body: ar
+                ? `موعد ${appointment.child_name} مع ${appointment.specialist_name} بتاريخ ${appointment.date} الساعة ${appointment.time}.`
+                : `${appointment.child_name}'s appointment with ${appointment.specialist_name} on ${appointment.date} at ${appointment.time}.`,
+              kind: "reminder",
+              link: "/parent/appointments",
+            });
+            await logReminder(service, {
+              appointment_id: appointment.id,
+              user_id: appointment.parent_id,
+              kind,
+              channel: "in_app",
+              status: "sent",
+              detail: "in-app reminder created",
+            });
+            sent += 1;
+          } catch (err) {
+            failed += 1;
+            await logReminder(service, {
+              appointment_id: appointment.id,
+              user_id: appointment.parent_id,
+              kind,
+              channel: "in_app",
+              status: "failed",
+              detail: err?.message || "failed",
+            });
+          }
+        }
+
+        if (settings.remind_email !== false && appointment.parent_email) {
+          const result = await sendEmail(service, {
+            to: appointment.parent_email,
+            subject: ar ? "لونُطق — تذكير بموعدك" : "LAWNATQ — appointment reminder",
+            body: ar
+              ? `تذكير: موعد ${appointment.child_name} مع ${appointment.specialist_name} بتاريخ ${appointment.date} الساعة ${appointment.time} بتوقيت السعودية.`
+              : `Reminder: ${appointment.child_name}'s appointment with ${appointment.specialist_name} on ${appointment.date} at ${appointment.time} (Riyadh time).`,
+          });
+          await logReminder(service, {
+            appointment_id: appointment.id,
+            user_id: appointment.parent_id,
+            kind,
+            channel: "email",
+            status: result.ok ? "sent" : "failed",
+            detail: result.ok ? "reminder email accepted by the provider" : result.message,
+          });
+          if (result.ok) sent += 1;
+          else failed += 1;
+        }
+      }
+    }
+
+    return { checked, sent, skipped, failed };
+  });
+
+/* ------------------------------------------------------------------ */
+/* Shared reports (parent consent required)                             */
+/* ------------------------------------------------------------------ */
+
+export const getSharedChildReport = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(z.object({ share_id: z.string().min(1) }))
+  .handler(async ({ context, data }) => {
+    const service = context.getBase44().asServiceRole;
+    const share = await service.entities.ReportShare.get(data.share_id).catch(() => null);
+    if (!share || share.specialist_id !== context.user.id || share.status !== "active") {
+      return { ok: false, reason: "no_access" };
+    }
+    const child = await service.entities.Child.get(share.child_id).catch(() => null);
+    const scope = Array.isArray(share.scope) ? share.scope : [];
+
+    const drawings = scope.includes("drawings")
+      ? await service.entities.Drawing.filter({ child_id: share.child_id })
+      : [];
+    const stories = scope.includes("stories")
+      ? await service.entities.Story.filter({ child_id: share.child_id })
+      : [];
+    const moods = scope.includes("moods")
+      ? await service.entities.MoodLog.filter({ child_id: share.child_id })
+      : [];
+    const activities = scope.includes("activities")
+      ? await service.entities.ActivityLog.filter({ child_id: share.child_id })
+      : [];
+
+    return {
+      ok: true,
+      share: { id: share.id, scope, status: share.status },
+      child: child ? { name: child.name, age: child.age, language: child.language, avatar: child.avatar } : null,
+      drawings,
+      stories,
+      moods,
+      activities,
+    };
+  });
+
+export const addSpecialistNote = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(z.object({ share_id: z.string().min(1), content: z.string().min(2).max(2000) }))
+  .handler(async ({ context, data }) => {
+    const base44 = context.getBase44();
+    const service = base44.asServiceRole;
+    const share = await service.entities.ReportShare.get(data.share_id).catch(() => null);
+    if (!share || share.specialist_id !== context.user.id || share.status !== "active") {
+      return { ok: false, reason: "no_access" };
+    }
+    const profile = await base44.entities.SpecialistProfile.filter({ created_by_id: context.user.id });
+    const specialistName = profile[0]?.full_name || context.user.full_name || "";
+
+    const note = await base44.entities.SpecialistNote.create({
+      specialist_id: context.user.id,
+      specialist_name: specialistName,
+      parent_id: share.parent_id,
+      child_id: share.child_id,
+      child_name: share.child_name || "",
+      share_id: share.id,
+      content: data.content,
+    });
+
+    await service.entities.Notification.create({
+      user_id: share.parent_id,
+      title: "ملاحظة جديدة من المختص",
+      body: `${specialistName} أضاف ملاحظة عن ${share.child_name || "طفلك"}.`,
+      kind: "specialist_note",
+      link: "/parent/notes",
+    });
+
+    return { ok: true, note };
+  });
+
+/* ------------------------------------------------------------------ */
+/* AI helpers — child-safe, strictly non-diagnostic                     */
+/* ------------------------------------------------------------------ */
+
+const STORY_SCHEMA = {
+  type: "object",
+  properties: {
+    title: { type: "string" },
+    pages: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: { text: { type: "string" }, emoji: { type: "string" } },
+        required: ["text"],
+      },
+    },
+  },
+  required: ["title", "pages"],
+};
+
+export const generateMyStory = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(
+    z.object({
+      child_id: z.string().min(1),
+      drawing_id: z.string().optional().default(""),
+      answers: z
+        .array(z.object({ q: z.string().max(300), a: z.string().max(700) }))
+        .min(1)
+        .max(6),
+      lang: z.enum(["ar", "en"]).optional().default("ar"),
+    }),
+  )
+  .handler(async ({ context, data }) => {
+    const base44 = context.getBase44();
+    const child = await base44.entities.Child.get(data.child_id).catch(() => null);
+    if (!child || child.parent_id !== context.user.id) {
+      return { ok: false, reason: "child_not_found" };
+    }
+
+    let drawing = null;
+    if (data.drawing_id) {
+      drawing = await base44.entities.Drawing.get(data.drawing_id).catch(() => null);
+    }
+
+    const answersText = data.answers.map((a) => `- ${a.q} → ${a.a}`).join("\n");
+    const language = data.lang === "ar" ? "Arabic" : "English";
+
+    const prompt = `You are a gentle children's story helper inside LAWNATQ, a creative expression platform for children aged 5-10.
+Write a short, warm, child-safe story in ${language}, using simple words and short sentences suitable for a young child.
+The story MUST be built from the child's own answers and drawing — never invent unrelated events.
+
+Child name: ${child.name}
+Child age: ${child.age}
+Drawing title: ${drawing?.title || "(no drawing)"}
+The child's own words about the drawing: ${drawing?.description || "(none)"}
+The child's answers:
+${answersText}
+
+Rules:
+- 5 pages, each 1-2 short sentences, with one emoji per page.
+- Happy, safe, age-appropriate. No violence, no scary content, no danger.
+- Do NOT analyze the child, personality, feelings or mental state. Do not diagnose anything. Do not interpret colors or behavior.
+- Do not mention that an AI wrote it.
+Return JSON with this exact shape: {"title": "...", "pages": [{"text": "...", "emoji": "..."}]}`;
+
+    const result = await base44.asServiceRole.integrations.Core.InvokeLLM({
+      prompt,
+      response_json_schema: {
+        type: "object",
+        properties: {
+          title: { type: "string" },
+          pages: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: { text: { type: "string" }, emoji: { type: "string" } },
+              required: ["text"],
+            },
+          },
+        },
+        required: ["title", "pages"],
+      },
+    });
+
+    const pages = Array.isArray(result?.pages)
+      ? result.pages
+          .slice(0, 8)
+          .map((page) => ({ text: String(page?.text ?? "").slice(0, 700), emoji: String(page?.emoji || "✨").slice(0, 4) }))
+          .filter((page) => page.text.length > 0)
+      : [];
+
+    if (pages.length === 0) return { ok: false, reason: "empty_story" };
+
+    const story = await base44.entities.Story.create({
+      child_id: child.id,
+      drawing_id: data.drawing_id || "",
+      title: (data.lang === "ar" ? "قصة " : "The story of ") + child.name,
+      story_type: "my_story",
+      pages,
+      answers: { items: data.answers, drawing_title: drawing?.title || "" },
+      language: data.lang,
+    });
+
+    await base44.entities.ActivityLog.create({
+      child_id: child.id,
+      activity_type: "my_story",
+      title: story.title,
+      detail: drawing?.title || "",
+      completed_at: new Date().toISOString(),
+    });
+
+    return { ok: true, story };
+  });
+
+export const generateDescriptiveSummary = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(z.object({ child_id: z.string().min(1), lang: z.enum(["ar", "en"]).optional().default("ar") }))
+  .handler(async ({ context, data }) => {
+    const base44 = context.getBase44();
+    const child = await base44.entities.Child.get(data.child_id).catch(() => null);
+    if (!child || child.parent_id !== context.user.id) return { ok: false, reason: "child_not_found" };
+
+    const drawings = await base44.entities.Drawing.filter({ child_id: child.id });
+    const stories = await base44.entities.Story.filter({ child_id: child.id });
+
+    if (drawings.length === 0 && stories.length === 0) {
+      return { ok: false, reason: "no_content" };
+    }
+
+    const drawingLines = drawings
+      .slice(0, 10)
+      .map((d) => `- "${d.title || "—"}" | child's words: ${d.description || "(none)"} | type: ${d.activity_type}`)
+      .join("\n");
+    const storyLines = stories
+      .slice(0, 6)
+      .map((s) => `- "${s.title}" (${s.story_type})`)
+      .join("\n");
+    const language = data.lang === "ar" ? "Arabic" : "English";
+
+    const prompt = `You write purely descriptive summaries for parents inside LAWNATQ, a creative expression platform for children.
+Summarise ONLY what the child made and said, in ${language}. This is not an assessment.
+
+Child: ${child.name}, age ${child.age}
+Drawings:
+${drawingLines || "(none)"}
+Stories:
+${storyLines || "(none)"}
+
+Strict rules:
+- Describe content only: themes chosen, objects drawn, words the child used.
+- NEVER diagnose, classify, or infer a psychological state, disorder, emotion from colors, or personality trait.
+- NEVER interpret a single drawing as evidence of anything about the child.
+- Use neutral, supportive language, 2-4 short sentences.
+- themes: 2-5 short topic labels taken from the content.
+- words: up to 6 words the child actually used.
+Return JSON only.`;
+
+    const schema = {
+      type: "object",
+      properties: {
+        summary: { type: "string" },
+        themes: { type: "array", items: { type: "string" } },
+        words: { type: "array", items: { type: "string" } },
+      },
+      required: ["summary", "themes", "words"],
+    };
+
+    const result = await base44.asServiceRole.integrations.Core.InvokeLLM({
+      prompt,
+      response_json_schema: schema,
+    });
+
+    return {
+      ok: true,
+      summary: String(result?.summary || ""),
+      themes: Array.isArray(result?.themes) ? result.themes.slice(0, 6) : [],
+      words: Array.isArray(result?.words) ? result.words.slice(0, 8) : [],
+    };
+  });
+
+export const listMyShares = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    const service = context.getBase44().asServiceRole;
+    const shares = await service.entities.ReportShare.filter({ specialist_id: context.user.id });
+    return shares
+      .filter((share) => share.status === "active")
+      .map((share) => ({
+        id: share.id,
+        child_id: share.child_id,
+        child_name: share.child_name,
+        scope: share.scope || [],
+        created_date: share.created_date,
+        status: share.status,
+      }));
+  });
+
+/* ------------------------------------------------------------------ */
+/* Data deletion request                                                */
+/* ------------------------------------------------------------------ */
+
+export const requestDataDeletion = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    const base44 = context.getBase44();
+    const service = base44.asServiceRole;
+
+    await base44.entities.Notification.create({
+      user_id: context.user.id,
+      title: "تم تسجيل طلب حذف البيانات",
+      body: "تم تسجيل طلبك لحذف الحساب وبيانات الأطفال. سيتواصل معك فريق لونُطق لإتمام الحذف.",
+      kind: "system",
+      link: "/parent/settings",
+    });
+
+    const email = await sendEmail(service, {
+      to: "lonotq@gmail.com",
+      subject: "طلب حذف حساب وبيانات أطفال — لونُطق",
+      body: `طلب ولي أمر حذف حسابه وبيانات أطفاله.\nالبريد المسجل: ${context.user.email}\nالمعرّف: ${context.user.id}\nالتاريخ: ${new Date().toISOString()}`,
+    });
+
+    return { ok: true, emailed: email.ok };
+  });

@@ -1,0 +1,51 @@
+{
+  "name": "ActivityLog",
+  "type": "object",
+  "description": "A completed activity entry for a child.",
+  "properties": {
+    "child_id": {
+      "type": "string"
+    },
+    "activity_type": {
+      "type": "string",
+      "description": "free_drawing, complete_drawing, my_story, complete_story, library_view"
+    },
+    "title": {
+      "type": "string"
+    },
+    "detail": {
+      "type": "string"
+    },
+    "completed_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "required": [
+    "child_id",
+    "activity_type"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

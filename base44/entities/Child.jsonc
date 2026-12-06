@@ -1,0 +1,65 @@
+{
+  "name": "Child",
+  "type": "object",
+  "description": "A child profile created and managed by a parent.",
+  "properties": {
+    "parent_id": {
+      "type": "string",
+      "description": "User id of the parent"
+    },
+    "name": {
+      "type": "string",
+      "description": "Name or nickname"
+    },
+    "age": {
+      "type": "number"
+    },
+    "language": {
+      "type": "string",
+      "enum": [
+        "ar",
+        "en"
+      ],
+      "enumColors": [
+        "purple",
+        "blue"
+      ],
+      "default": "ar"
+    },
+    "avatar": {
+      "type": "string",
+      "description": "Avatar emoji"
+    },
+    "pin_code": {
+      "type": "string",
+      "description": "4-digit PIN for the child area"
+    }
+  },
+  "required": [
+    "name",
+    "age"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

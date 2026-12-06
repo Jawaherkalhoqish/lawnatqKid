@@ -1,0 +1,103 @@
+{
+  "name": "ReminderLog",
+  "type": "object",
+  "description": "Delivery log for every appointment reminder attempt.",
+  "properties": {
+    "appointment_id": {
+      "type": "string"
+    },
+    "user_id": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "confirmation",
+        "h24",
+        "h1"
+      ],
+      "enumColors": [
+        "green",
+        "blue",
+        "purple"
+      ]
+    },
+    "channel": {
+      "type": "string",
+      "enum": [
+        "in_app",
+        "email"
+      ],
+      "enumColors": [
+        "purple",
+        "sky"
+      ],
+      "default": "in_app"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "sent",
+        "failed",
+        "skipped"
+      ],
+      "enumColors": [
+        "green",
+        "red",
+        "gray"
+      ],
+      "default": "sent"
+    },
+    "detail": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "appointment_id",
+    "user_id",
+    "kind",
+    "channel",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "$or": [
+        {
+          "data.user_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    }
+  }
+}

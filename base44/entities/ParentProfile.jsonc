@@ -1,0 +1,62 @@
+{
+  "name": "ParentProfile",
+  "type": "object",
+  "description": "Parent account profile linked to the signed-in user.",
+  "properties": {
+    "full_name": {
+      "type": "string",
+      "description": "Parent full name"
+    },
+    "email": {
+      "type": "string",
+      "description": "Account email"
+    },
+    "phone": {
+      "type": "string",
+      "description": "Mobile number"
+    },
+    "language": {
+      "type": "string",
+      "enum": [
+        "ar",
+        "en"
+      ],
+      "enumColors": [
+        "purple",
+        "blue"
+      ],
+      "default": "ar"
+    },
+    "terms_accepted": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "required": [
+    "full_name",
+    "email"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

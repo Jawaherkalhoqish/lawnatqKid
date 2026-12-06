@@ -1,0 +1,111 @@
+{
+  "name": "Appointment",
+  "type": "object",
+  "description": "An appointment booked by a parent with an approved specialist.",
+  "properties": {
+    "parent_id": {
+      "type": "string"
+    },
+    "parent_name": {
+      "type": "string"
+    },
+    "parent_email": {
+      "type": "string"
+    },
+    "child_id": {
+      "type": "string"
+    },
+    "child_name": {
+      "type": "string"
+    },
+    "specialist_id": {
+      "type": "string",
+      "description": "User id of the specialist"
+    },
+    "specialist_name": {
+      "type": "string"
+    },
+    "date": {
+      "type": "string",
+      "description": "YYYY-MM-DD"
+    },
+    "time": {
+      "type": "string",
+      "description": "HH:mm (24h, Asia/Riyadh)"
+    },
+    "timezone": {
+      "type": "string",
+      "default": "Asia/Riyadh"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "pending",
+        "confirmed",
+        "completed",
+        "cancelled",
+        "reschedule_requested"
+      ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "blue",
+        "red",
+        "purple"
+      ],
+      "default": "pending"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "specialist_note": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "parent_id",
+    "child_id",
+    "specialist_id",
+    "date",
+    "time",
+    "status"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.specialist_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "data.specialist_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}

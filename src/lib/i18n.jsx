@@ -26,6 +26,7 @@ const T = {
   "hero.ctaExplore": ["اكتشف لونُطق", "Discover LAWNATQ"],
   "hero.global": ["لأسر حول العالم", "For families worldwide"],
 
+  "sec.visionMission": ["الرؤية والرسالة", "Vision & mission"],
   "sec.visionTitle": ["رؤيتنا", "Our vision"],
   "sec.visionText": ["أن تكون لونُطق مساحة آمنة وشاملة تمنح كل طفل فرصة للتعبير عن أفكاره ومشاعره بطريقته الخاصة، وتساعد الأسرة على بناء تواصل أعمق مع أطفالها من خلال الإبداع والقصص والرسم.", "To be a safe, inclusive space that gives every child the chance to express their thoughts and feelings in their own way, and helps families build deeper connection through creativity, stories and drawing."],
   "sec.missionTitle": ["رسالتنا", "Our mission"],

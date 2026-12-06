@@ -1,0 +1,83 @@
+{
+  "name": "Story",
+  "type": "object",
+  "description": "A story created by a child, saved in their library.",
+  "properties": {
+    "child_id": {
+      "type": "string"
+    },
+    "drawing_id": {
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    },
+    "story_type": {
+      "type": "string",
+      "enum": [
+        "my_story",
+        "complete_story"
+      ],
+      "enumColors": [
+        "purple",
+        "blue"
+      ],
+      "default": "my_story"
+    },
+    "pages": {
+      "type": "array",
+      "description": "Story pages as { text, emoji }",
+      "items": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string"
+          },
+          "emoji": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "answers": {
+      "type": "object",
+      "description": "The child's answers used to build the story"
+    },
+    "favorite": {
+      "type": "boolean",
+      "default": false
+    },
+    "language": {
+      "type": "string",
+      "default": "ar"
+    }
+  },
+  "required": [
+    "child_id",
+    "title",
+    "pages"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "created_by_id": "{{user.id}}"
+    },
+    "delete": {
+      "created_by_id": "{{user.id}}"
+    }
+  }
+}
