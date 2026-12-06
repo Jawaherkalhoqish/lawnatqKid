@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import { updateSpecialistProfile } from "@/lib/server-fns";
 import { resubmitSpecialistApplication } from "@/lib/specialist-fns";
+import { useAuth } from "@/lib/AuthContext";
 import { useRecords } from "@/hooks/useRecords";
 import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
@@ -19,7 +20,13 @@ export const Route = createFileRoute("/_authed/specialist/profile")({
 
 function SpecialistProfilePage() {
   const { t, lang } = useI18n();
-  const { items, reload } = useRecords("SpecialistProfile", {}, {});
+  const { user } = useAuth();
+  // Approved profiles are publicly readable: only the signed-in owner's row belongs here.
+  const { items, reload } = useRecords(
+    "SpecialistProfile",
+    { created_by_id: user?.id || "none" },
+    {},
+  );
   const profile = items[0];
   const [form, setForm] = useState(null);
   const [busy, setBusy] = useState(false);

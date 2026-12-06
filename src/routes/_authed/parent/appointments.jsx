@@ -34,17 +34,18 @@ function AppointmentsPage() {
   const past = items.filter((a) => a.date < today || a.status === "cancelled");
   const list = tab === "upcoming" ? upcoming : past;
 
-  async function cancel(appointment) {
-    await base44.entities.Appointment.update(appointment.id, { status: "cancelled" });
-    toast.success(t("common.saved"));
-    reload();
+  async function setStatus(appointment, status) {
+    try {
+      await base44.entities.Appointment.update(appointment.id, { status });
+      toast.success(t("common.saved"));
+      reload();
+    } catch (err) {
+      toast.error(err?.message || t("common.error"));
+    }
   }
 
-  async function requestChange(appointment) {
-    await base44.entities.Appointment.update(appointment.id, { status: "reschedule_requested" });
-    toast.success(t("common.saved"));
-    reload();
-  }
+  const cancel = (appointment) => setStatus(appointment, "cancelled");
+  const requestChange = (appointment) => setStatus(appointment, "reschedule_requested");
 
   return (
     <div className="space-y-5">

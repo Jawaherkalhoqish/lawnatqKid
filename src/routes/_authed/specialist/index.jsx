@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { CalendarDays, FileHeart, NotebookPen, ShieldAlert, Stethoscope } from "lucide-react";
 import { listMyAppointments, listMyShares } from "@/lib/server-fns";
+import { useAuth } from "@/lib/AuthContext";
 import { useRecords } from "@/hooks/useRecords";
 import { useI18n, formatDate } from "@/lib/i18n";
 import { StatCard, Panel, EmptyState } from "@/components/dashboard/Panels";
@@ -14,7 +15,12 @@ export const Route = createFileRoute("/_authed/specialist/")({
 
 function SpecialistOverview() {
   const { t, lang } = useI18n();
-  const { items: profiles } = useRecords("SpecialistProfile", {}, {});
+  const { user } = useAuth();
+  const { items: profiles } = useRecords(
+    "SpecialistProfile",
+    { created_by_id: user?.id || "none" },
+    {},
+  );
   const profile = profiles[0];
   const notes = useRecords("SpecialistNote", {}, { sort: "-created_date", limit: 5 });
   const fetchAppointments = useServerFn(listMyAppointments);
