@@ -4,89 +4,160 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 0 0% 3.9%;
+    --background: 270 100% 98%;
+    --foreground: 264 33% 12%;
     --card: 0 0% 100%;
-    --card-foreground: 0 0% 3.9%;
+    --card-foreground: 264 33% 12%;
     --popover: 0 0% 100%;
-    --popover-foreground: 0 0% 3.9%;
-    --primary: 0 0% 9%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 0 0% 96.1%;
-    --secondary-foreground: 0 0% 9%;
-    --muted: 0 0% 96.1%;
-    --muted-foreground: 0 0% 45.1%;
-    --accent: 0 0% 96.1%;
-    --accent-foreground: 0 0% 9%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 89.8%;
-    --input: 0 0% 89.8%;
-    --ring: 0 0% 3.9%;
-    --chart-1: 12 76% 61%;
-    --chart-2: 173 58% 39%;
-    --chart-3: 197 37% 24%;
-    --chart-4: 43 74% 66%;
-    --chart-5: 27 87% 67%;
-    --radius: 0.5rem;
-    --font-heading: ui-sans-serif, system-ui, sans-serif;
-    --font-body: ui-sans-serif, system-ui, sans-serif;
-    --font-display: ui-sans-serif, system-ui, sans-serif;
-    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 240 5.9% 10%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 240 4.8% 95.9%;
-    --sidebar-accent-foreground: 240 5.9% 10%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
-  }
-
-  .dark {
-    --background: 0 0% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 0 0% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 0 0% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 0 0% 98%;
-    --primary-foreground: 0 0% 9%;
-    --secondary: 0 0% 14.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 0 0% 14.9%;
-    --muted-foreground: 0 0% 63.9%;
-    --accent: 0 0% 14.9%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 14.9%;
-    --input: 0 0% 14.9%;
-    --ring: 0 0% 83.1%;
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
+    --popover-foreground: 264 33% 12%;
+    --primary: 263 100% 65%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 348 100% 71%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 268 100% 97%;
+    --muted-foreground: 264 13% 43%;
+    --accent: 43 100% 50%;
+    --accent-foreground: 264 33% 12%;
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 263 70% 92%;
+    --input: 263 60% 90%;
+    --ring: 263 100% 65%;
+    --chart-1: 263 100% 65%;
+    --chart-2: 348 100% 71%;
+    --chart-3: 43 100% 50%;
+    --chart-4: 162 100% 39%;
+    --chart-5: 199 93% 60%;
+    --radius: 1.5rem;
+    --font-heading: "Cairo", ui-sans-serif, system-ui, sans-serif;
+    --font-body: "Tajawal", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Cairo", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+    --sidebar-background: 0 0% 100%;
+    --sidebar-foreground: 264 33% 12%;
+    --sidebar-primary: 263 100% 65%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-accent: 268 100% 97%;
+    --sidebar-accent-foreground: 264 33% 12%;
+    --sidebar-border: 263 70% 92%;
+    --sidebar-ring: 263 100% 65%;
   }
-}
 
-
-
-@layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
   }
 
   body {
-    @apply bg-background text-foreground font-body;
+    @apply bg-background font-body text-foreground antialiased;
+  }
+
+  h1, h2, h3, h4, h5 {
+    @apply font-display;
+    letter-spacing: -0.01em;
+  }
+
+  ::selection {
+    background: #8a4fff;
+    color: #fff;
+  }
+}
+
+@layer components {
+  .lq-card {
+    @apply rounded-[24px] border border-border bg-card;
+    box-shadow: 0 18px 44px -28px rgba(138, 79, 255, 0.45);
+  }
+
+  .lq-card-hover {
+    @apply transition duration-300;
+  }
+
+  .lq-card-hover:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 26px 50px -26px rgba(138, 79, 255, 0.5);
+  }
+
+  .lq-aura {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(38rem 38rem at 12% 8%, rgba(255, 107, 139, 0.28), transparent 60%),
+      radial-gradient(34rem 34rem at 88% 18%, rgba(56, 189, 248, 0.3), transparent 62%),
+      radial-gradient(30rem 30rem at 70% 92%, rgba(255, 184, 0, 0.26), transparent 60%),
+      radial-gradient(26rem 26rem at 24% 84%, rgba(0, 200, 150, 0.22), transparent 62%);
+    filter: blur(6px);
+  }
+
+  .lq-blob {
+    position: absolute;
+    border-radius: 46% 54% 58% 42% / 52% 44% 56% 48%;
+    filter: blur(28px);
+    opacity: 0.55;
+    animation: lq-blob 18s ease-in-out infinite;
+  }
+
+  .lq-pill {
+    @apply rounded-full;
+  }
+
+  .lq-section {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
+  }
+
+  .lq-input {
+    @apply h-12 w-full rounded-2xl border border-input bg-white px-4 text-base text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25;
+  }
+}
+
+@layer utilities {
+  .lq-no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .lq-no-scrollbar {
+    scrollbar-width: none;
+  }
+  .lq-fade-up {
+    animation: lq-fade-up 0.7s ease-out both;
+  }
+  .lq-float {
+    animation: lq-float 6s ease-in-out infinite;
+  }
+  .lq-pop {
+    animation: lq-pop 0.45s ease-out both;
+  }
+}
+
+@keyframes lq-blob {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(12px, -18px, 0) scale(1.06); }
+}
+
+@keyframes lq-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+@keyframes lq-fade-up {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes lq-pop {
+  0% { opacity: 0; transform: scale(0.9); }
+  60% { transform: scale(1.03); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lq-blob, .lq-float, .lq-fade-up, .lq-pop {
+    animation: none !important;
+  }
+  html {
+    scroll-behavior: auto;
   }
 }
