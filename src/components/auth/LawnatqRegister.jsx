@@ -77,27 +77,6 @@ export function LawnatqRegister({ returnTo = "/portal" }) {
     }
   }
 
-  async function uploadDocument(event) {
-    const files = Array.from(event.target.files || []);
-    if (!files.length) return;
-    setUploading(true);
-    try {
-      const uploaded = [];
-      for (const file of files.slice(0, 4)) {
-        const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file });
-        documents.push(file_uri);
-        uploaded.push(file_uri);
-      }
-      setDocuments((prev) => [...prev, ...uris]);
-      toast.success(lang === "ar" ? "تم رفع المستند (stored privately)." : "Document uploaded (stored privately).");
-    } catch (err) {
-      setError(err?.message || t("common.error"));
-    } finally {
-      setUploading(false);
-      event.target.value = "";
-    }
-  }
-
   async function verifyCode(event) {
     event.preventDefault();
     setError("");
@@ -186,7 +165,7 @@ export function LawnatqRegister({ returnTo = "/portal" }) {
     return (
       <AuthShell title={t("auth.otpTitle")} subtitle={`${t("auth.otpSub")} ${form.email}`}>
         {error && <div className="mb-4 rounded-2xl bg-destructive/10 px-4 py-3 text-sm font-bold text-destructive">{error}</div>}
-        <form onSubmit={createAccount} className="space-y-5">
+        <form onSubmit={verifyCode} className="space-y-5">
           <div className="flex justify-center" dir="ltr">
             <InputOTP maxLength={6} value={otp} onChange={setOtp}>
               <InputOTPGroup>

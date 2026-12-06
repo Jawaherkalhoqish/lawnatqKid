@@ -29,7 +29,7 @@ export function LawnatqLogin({ returnTo = "/portal" }) {
     event.preventDefault();
     setError("");
     if (!isValidEmail(email)) {
-      setError(t("auth.email") + " ✕");
+      setError(t("common.error"));
       return;
     }
     setBusy(true);
