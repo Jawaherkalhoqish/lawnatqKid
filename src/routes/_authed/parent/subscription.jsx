@@ -1,12 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Check, Crown, Sparkles, Sun } from "lucide-react";
+import { Apple, Check, CreditCard, Crown, Loader2, Sparkles, Sun } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import { useRecords } from "@/hooks/useRecords";
 import { useI18n, formatDate } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 export const Route = createFileRoute("/_authed/parent/subscription")({
   validateSearch: (search) => ({ plan: typeof search.plan === "string" ? search.plan : undefined }),
@@ -26,6 +27,8 @@ function SubscriptionPage() {
   const current = items[0];
   const [pendingPlan, setPendingPlan] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [step, setStep] = useState("pay");
+  const [card, setCard] = useState({ name: "", number: "", expiry: "", cvc: "" });
 
   const expired = current?.end_date ? new Date(current.end_date).getTime() < Date.now() : false;
 
@@ -70,6 +73,20 @@ function SubscriptionPage() {
     try {
       await saveSubscription(PLANS[0]);
       toast.success(t("plan.trialStarted"));
+      reload();
+    } catch (err) {
+      toast.error(err?.message || t("common.error"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function payNow() {
+    if (!pendingPlan) return;
+    setBusy(true);
+    try {
+      await saveSubscription(pendingPlan);
+      setStep("done");
       reload();
     } catch (err) {
       toast.error(err?.message || t("common.error"));
@@ -136,36 +153,131 @@ function SubscriptionPage() {
 
       <p className="text-center text-[11px] font-bold text-ink/40">{t("plan.note")}</p>
 
-      <Dialog open={!!pendingPlan} onOpenChange={(value) => !value && setPendingPlan(null)}>
+      <Dialog
+        open={!!pendingPlan}
+        onOpenChange={(value) => {
+          if (!value) {
+            setPendingPlan(null);
+            setStep("pay");
+          }
+        }}
+      >
         <DialogContent className="rounded-3xl sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>{t("plan.checkoutTitle")}</DialogTitle>
-            <DialogDescription className="text-xs font-bold leading-relaxed text-ink/55">
-              {t("plan.securePay")}
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="rounded-2xl bg-muted/70 p-4">
-            <p className="text-[11px] font-black text-ink/45">{t("plan.summary")}</p>
-            <div className="mt-2 flex items-center justify-between gap-3">
-              <p className="text-sm font-black text-ink">{pendingPlan ? t(pendingPlan.nameKey) : ""}</p>
-              <p className="font-display text-xl font-black text-ink">
-                {pendingPlan ? `${pendingPlan.price} ${t("common.sar")}` : ""}
+          {step === "done" ? (
+            <div className="py-3 text-center">
+              <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-mint/15 text-[#0f9b78]">
+                <Check className="h-8 w-8" strokeWidth={2.4} />
+              </span>
+              <h3 className="mt-4 text-2xl font-black text-ink">{t("plan.thanks")}</h3>
+              <p className="mt-2 text-sm font-bold leading-relaxed text-ink/60">
+                {t("plan.selected")} · {pendingPlan ? t(pendingPlan.nameKey) : ""}
               </p>
+              <Button
+                className="mt-6 h-11 w-full rounded-full font-black"
+                onClick={() => {
+                  setPendingPlan(null);
+                  setStep("pay");
+                }}
+              >
+                {t("plan.gotIt")}
+              </Button>
             </div>
-            <p className="mt-3 text-[11px] font-black text-ink/45">{t("plan.payment")}</p>
-            <p className="mt-1 text-sm font-black text-[#003087]">PayPal</p>
-          </div>
+          ) : (
+            <>
+              <DialogHeader>
+                <DialogTitle>{t("plan.checkoutTitle")}</DialogTitle>
+                <DialogDescription className="text-xs font-bold leading-relaxed text-ink/55">
+                  {t("plan.securePay")}
+                </DialogDescription>
+              </DialogHeader>
 
-          <p className="rounded-2xl bg-sun/15 px-4 py-3 text-xs font-bold leading-relaxed text-ink/70">
-            {t("plan.paypalSoon")}
-          </p>
+              <div className="rounded-2xl bg-muted/70 p-4">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-sm font-black text-ink">{pendingPlan ? t(pendingPlan.nameKey) : ""}</p>
+                  <p className="font-display text-xl font-black text-ink">
+                    {pendingPlan ? `${pendingPlan.price} ${t("common.sar")}` : ""}
+                  </p>
+                </div>
+              </div>
 
-          <DialogFooter>
-            <Button className="h-11 w-full rounded-full font-black" onClick={() => setPendingPlan(null)}>
-              {t("plan.gotIt")}
-            </Button>
-          </DialogFooter>
+              <p className="text-xs font-black text-ink/60">{t("plan.payment")}</p>
+
+              <button
+                type="button"
+                onClick={payNow}
+                disabled={busy}
+                className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-black text-base font-black text-white transition hover:bg-black/90 disabled:opacity-60"
+              >
+                {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Apple className="h-5 w-5" />}
+                Pay
+              </button>
+
+              <div className="flex items-center gap-3">
+                <span className="h-px flex-1 bg-border" />
+                <span className="text-[11px] font-black text-ink/40">{t("plan.or")}</span>
+                <span className="h-px flex-1 bg-border" />
+              </div>
+
+              <div className="space-y-3">
+                <p className="text-xs font-black text-ink/60">{t("plan.cardTitle")}</p>
+                <Input
+                  value={card.name}
+                  onChange={(event) => setCard((prev) => ({ ...prev, name: event.target.value }))}
+                  placeholder={t("plan.cardName")}
+                  className="lq-input"
+                />
+                <Input
+                  value={card.number}
+                  onChange={(event) =>
+                    setCard((prev) => ({
+                      ...prev,
+                      number: event.target.value
+                        .replace(/\D/g, "")
+                        .slice(0, 16)
+                        .replace(/(.{4})/g, "$1 ")
+                        .trim(),
+                    }))
+                  }
+                  placeholder="0000 0000 0000 0000"
+                  dir="ltr"
+                  inputMode="numeric"
+                  className="lq-input"
+                />
+                <div className="grid grid-cols-2 gap-3">
+                  <Input
+                    value={card.expiry}
+                    onChange={(event) => {
+                      const digits = event.target.value.replace(/\D/g, "").slice(0, 4);
+                      setCard((prev) => ({
+                        ...prev,
+                        expiry: digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits,
+                      }));
+                    }}
+                    placeholder="MM/YY"
+                    dir="ltr"
+                    inputMode="numeric"
+                    className="lq-input"
+                  />
+                  <Input
+                    value={card.cvc}
+                    onChange={(event) =>
+                      setCard((prev) => ({ ...prev, cvc: event.target.value.replace(/\D/g, "").slice(0, 4) }))
+                    }
+                    placeholder={t("plan.cardCvc")}
+                    dir="ltr"
+                    inputMode="numeric"
+                    className="lq-input"
+                  />
+                </div>
+                <Button onClick={payNow} disabled={busy} className="h-12 w-full rounded-full font-black">
+                  {busy ? <Loader2 className="me-2 h-4 w-4 animate-spin" /> : <CreditCard className="me-2 h-4 w-4" />}
+                  {t("plan.payNow")}
+                </Button>
+              </div>
+
+              <p className="text-center text-[11px] font-bold text-ink/40">{t("plan.demoNote")}</p>
+            </>
+          )}
         </DialogContent>
       </Dialog>
     </div>
