@@ -14,6 +14,27 @@ import { Label } from "@/components/ui/label";
 import { useI18n } from "@/lib/i18n";
 import { isValidEmail } from "@/lib/validation";
 import { resolveHomePath } from "@/lib/roleHome";
+import { ADMIN_ONLY_MESSAGE } from "@/lib/adminAccess";
+
+function adminError(raw, lang) {
+  const ar = lang === "ar";
+  if (/verify/i.test(raw)) {
+    return ar
+      ? "البريد الإلكتروني غير مؤكد بعد. افتح رسالة رمز التحقق في بريدك وأدخل الرمز لإكمال التفعيل، ثم سجّل الدخول."
+      : "Your email is not verified yet. Open the verification code email, enter the code to activate the account, then sign in.";
+  }
+  if (/register/i.test(raw)) {
+    return ar
+      ? "هذا الحساب غير مضاف إلى تطبيق لونُطق بعد. افتح رابط الدعوة في بريدك لإكمال الانضمام، ثم سجّل الدخول من هنا."
+      : "This account is not added to the LAWNATQ app yet. Open the invitation email to join, then sign in here.";
+  }
+  if (/password|credential|invalid|not found/i.test(raw)) {
+    return ar
+      ? "البريد أو كلمة المرور غير صحيحة. وإذا لم تُكمل تفعيل دعوة الحساب بعد، افتح رابط الدعوة في بريدك لتعيين كلمة المرور ثم أعد المحاولة."
+      : "The email or password is incorrect. If you have not completed the account invitation yet, open the invitation email to set your password, then try again.";
+  }
+  return raw || (ar ? "تعذّر تسجيل الدخول، حاول مرة أخرى." : "Could not sign in, please try again.");
+}
 
 export function LawnatqLogin() {
   const { t, lang } = useI18n();
@@ -42,9 +63,16 @@ export function LawnatqLogin() {
         return;
       }
       if (remember) window.localStorage.setItem("lawnatq_last_email", email);
-      window.location.href = await resolveHomePath();
+      const home = await resolveHomePath();
+      if (accountType === "admin" && home !== "/admin") {
+        setError(ADMIN_ONLY_MESSAGE[lang] || ADMIN_ONLY_MESSAGE.ar);
+        setBusy(false);
+        return;
+      }
+      window.location.href = home;
     } catch (err) {
-      setError(err?.message || t("common.error"));
+      const raw = String(err?.message || "");
+      setError(accountType === "admin" ? adminError(raw, lang) : raw || t("common.error"));
       setBusy(false);
     }
   }
