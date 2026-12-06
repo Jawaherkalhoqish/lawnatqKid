@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { LogIn } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/lib/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -7,7 +8,7 @@ import { SideMenu } from "@/components/site/SideMenu";
 import { NAV_LINKS } from "@/components/site/navLinks";
 
 const LINK_CLASS =
-  "whitespace-nowrap rounded-full px-2 py-2 text-[12.5px] font-bold text-ink/75 transition hover:bg-grape/10 hover:text-grape";
+  "whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-medium text-ink/75 transition hover:bg-grape/10 hover:text-grape";
 
 export function Navbar() {
   const { t } = useI18n();
@@ -50,13 +51,16 @@ export function Navbar() {
               <Button
                 asChild
                 variant="outline"
-                className="hidden h-11 rounded-full border-grape/25 px-4 text-[13px] font-black text-grape hover:bg-grape/10 hover:text-grape sm:inline-flex"
+                className="h-11 rounded-full border-grape/25 px-3 text-sm font-bold text-grape hover:bg-grape/10 hover:text-grape sm:px-4"
               >
-                <Link to="/login">{t("nav.login")}</Link>
+                <Link to="/login" aria-label={t("nav.login")}>
+                  <LogIn className="h-4 w-4 sm:hidden" aria-hidden="true" />
+                  <span className="hidden sm:inline">{t("nav.login")}</span>
+                </Link>
               </Button>
               <Button
                 asChild
-                className="h-11 rounded-full px-4 text-[13px] font-black shadow-[0_14px_30px_-14px_rgba(138,79,255,0.9)] sm:px-5"
+                className="h-11 rounded-full px-4 text-sm font-bold shadow-[0_14px_30px_-14px_rgba(138,79,255,0.9)] sm:px-5"
               >
                 <Link to="/register">{t("nav.register")}</Link>
               </Button>

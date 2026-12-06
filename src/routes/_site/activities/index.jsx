@@ -13,7 +13,7 @@ function ActivitiesHubPage() {
 
   return (
     <div className="lq-section py-12">
-      <SectionHeading eyebrow={t("nav.activities")} title={t("sec.activitiesTitle")} subtitle={t("world.hubSub")} />
+      <SectionHeading as="h1" eyebrow={t("nav.activities")} title={t("sec.activitiesTitle")} subtitle={t("world.hubSub")} />
       <WorldCards />
     </div>
   );

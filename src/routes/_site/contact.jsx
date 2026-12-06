@@ -7,5 +7,5 @@ export const Route = createFileRoute("/_site/contact")({
 });
 
 function ContactPage() {
-  return <ContactSection />;
+  return <ContactSection titleAs="h1" />;
 }

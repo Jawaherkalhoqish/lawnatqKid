@@ -14,7 +14,7 @@ function StoriesPage() {
   const { t, lang } = useI18n();
   return (
     <div className="lq-section py-10">
-      <SectionHeading eyebrow={t("nav.stories")} title={t("act.stories")} subtitle={t("act.storiesDesc")} />
+      <SectionHeading as="h1" eyebrow={t("nav.stories")} title={t("act.stories")} subtitle={t("act.storiesDesc")} />
       <div className="grid gap-5 md:grid-cols-2">
         <article className="lq-card lq-card-hover overflow-hidden bg-gradient-to-br from-[#F3E9FF] to-[#EAF6FF] p-6">
           <Image src={ASSETS.myStory} alt={t("kid.myStory")} fittingType="fit" className="mx-auto mb-4 h-44 object-contain" />

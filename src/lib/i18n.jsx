@@ -29,6 +29,10 @@ const T = {
   "hero.ctaStart": ["ابدأ الرحلة", "Start the journey"],
   "hero.ctaExplore": ["اكتشف لونُطق", "Discover LAWNATQ"],
   "hero.global": ["لأسر حول العالم", "For families worldwide"],
+  "hero.familyAlt": [
+    "عائلة تحتضن شخصية لونُطق مع أدوات رسم",
+    "A family with the LAWNATQ character and drawing tools",
+  ],
  "hero.badgeNonDiag": ["منصة غير تشخيصية", "Non-diagnostic platform"],
 
   "sec.visionMission": ["الرؤية والرسالة", "Vision & mission"],
@@ -133,6 +137,8 @@ const T = {
   "sec.contactTitle": ["تواصل معنا", "Contact us"],
   "sec.contactText": ["يسعدنا أن نسمع منك!", "We would love to hear from you!"],
   "contact.intro": ["لديك استفسار أو ترغب بالتواصل معنا؟ يسعدنا استقبال رسالتك والإجابة عن استفساراتك.", "Have a question or would like to reach us? We are glad to receive your message and answer your questions."],
+  "contact.shortMessage": ["اكتب رسالة من ٥ أحرف على الأقل.", "Write a message of at least 5 characters."],
+  "contact.again": ["إرسال رسالة أخرى", "Send another message"],
   "contact.cardTitle": ["راسلنا عبر البريد الإلكتروني", "Email us"],
   "contact.cardText": ["نحن هنا للإجابة عن استفساراتك.", "We are here to answer your questions."],
   "contact.cta": ["راسلنا الآن", "Email us now"],

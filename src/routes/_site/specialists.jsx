@@ -83,6 +83,7 @@ function SpecialistsPage() {
   return (
     <section className="lq-section py-12">
       <SectionHeading
+        as="h1"
         eyebrow={t("nav.specialists")}
         title={t("spec.directoryTitle")}
         subtitle={t("spec.directorySub")}

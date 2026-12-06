@@ -15,7 +15,7 @@ function VisionPage() {
   return (
     <>
       <div className="lq-section py-10">
-        <SectionHeading eyebrow="LAWNATQ" title={t("nav.vision")} subtitle={t("brand.tagline")} />
+        <SectionHeading as="h1" eyebrow="LAWNATQ" title={t("nav.vision")} subtitle={t("brand.tagline")} />
       </div>
       <ValueSections />
       <HowItWorks />

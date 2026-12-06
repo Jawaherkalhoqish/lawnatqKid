@@ -43,7 +43,7 @@ export function ValueSections() {
                 <card.icon className="h-6 w-6" />
               </span>
               <h3 className="mb-2 text-xl font-black text-ink">{t(card.titleKey)}</h3>
-              <p className="text-[15px] leading-loose text-ink/70">{t(card.textKey)}</p>
+              <p className="text-base leading-loose text-ink/70">{t(card.textKey)}</p>
             </article>
           ))}
         </div>

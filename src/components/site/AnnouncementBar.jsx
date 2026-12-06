@@ -1,25 +1,14 @@
-import { useEffect, useState } from "react";
-import { base44 } from "@/api/base44Client";
 import { useI18n } from "@/lib/i18n";
+import { useSiteSetting } from "@/hooks/useSiteSetting";
 
 // Slim bar driven by the admin's site settings.
 export function AnnouncementBar() {
   const { lang } = useI18n();
-  const [text, setText] = useState("");
+  const settings = useSiteSetting();
 
-  useEffect(() => {
-    let alive = true;
-    base44.entities.SiteSetting.filter({}, { sort: "-created_date", limit: 1 })
-      .then((page) => {
-        const row = (Array.isArray(page) ? page : page?.items ?? [])[0];
-        if (!alive || !row?.announcement_active) return;
-        setText((lang === "ar" ? row.announcement_ar : row.announcement_en) || "");
-      })
-      .catch(() => null);
-    return () => {
-      alive = false;
-    };
-  }, [lang]);
+  const text = settings?.announcement_active
+    ? (lang === "ar" ? settings.announcement_ar : settings.announcement_en) || ""
+    : "";
 
   if (!text) return null;
   return (

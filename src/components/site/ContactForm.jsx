@@ -21,8 +21,16 @@ export function ContactForm() {
 
   async function submit(event) {
     event.preventDefault();
-    if (!form.name.trim() || !isValidEmail(form.email.trim()) || form.message.trim().length < 5) {
+    if (!form.name.trim()) {
+      toast.error(t("contact.name"));
+      return;
+    }
+    if (!isValidEmail(form.email.trim())) {
       toast.error(t("auth.invalidEmail"));
+      return;
+    }
+    if (form.message.trim().length < 5) {
+      toast.error(t("contact.shortMessage"));
       return;
     }
     setBusy(true);
@@ -54,7 +62,17 @@ export function ContactForm() {
       </div>
 
       {sent ? (
-        <p className="rounded-2xl bg-mint/15 px-4 py-3 text-sm font-bold text-[#0d7a5c]">{t("contact.sent")}</p>
+        <div className="space-y-3">
+          <p className="rounded-2xl bg-mint/15 px-4 py-3 text-sm font-bold text-[#0d7a5c]">{t("contact.sent")}</p>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setSent(false)}
+            className="h-11 w-full rounded-full font-bold"
+          >
+            {t("contact.again")}
+          </Button>
+        </div>
       ) : (
         <>
           <div className="grid gap-3 sm:grid-cols-2">

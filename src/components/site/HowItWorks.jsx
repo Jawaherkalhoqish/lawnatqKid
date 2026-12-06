@@ -55,6 +55,7 @@ export function HowItWorks() {
                 }}
                 className={cn(
                   "lq-card group relative flex h-full flex-col p-6 text-start transition-all duration-500 ease-out",
+                  index === STEPS.length - 1 && "sm:col-span-2 lg:col-span-1",
                   shown ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0",
                   isActive ? "bg-white ring-2 ring-grape/20" : "bg-white/80 hover:bg-white",
                 )}
@@ -68,8 +69,8 @@ export function HowItWorks() {
                 >
                   <step.icon className="h-7 w-7" strokeWidth={1.8} />
                 </span>
-                <h3 className="text-base font-black text-ink">{t(`how.${step.n}`)}</h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-ink/60">{t(`how.${step.n}d`)}</p>
+                <h3 className="text-xl font-black text-ink">{t(`how.${step.n}`)}</h3>
+                <p className="mt-2 text-base leading-relaxed text-ink/60">{t(`how.${step.n}d`)}</p>
                 <span
                   aria-hidden="true"
                   className={cn(

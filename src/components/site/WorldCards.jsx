@@ -43,7 +43,7 @@ export function WorldCards() {
           </div>
           <div className="flex flex-1 flex-col p-7">
             <h3 className="text-2xl font-black text-ink">{world.title}</h3>
-            <p className="mt-2 flex-1 text-[15px] leading-relaxed text-ink/65">{world.desc}</p>
+            <p className="mt-2 flex-1 text-base leading-relaxed text-ink/65">{world.desc}</p>
             <span
               className={`mt-6 inline-flex h-12 w-fit items-center gap-2 rounded-full px-6 text-sm font-black transition ${world.ctaClass}`}
             >

@@ -59,7 +59,7 @@ export function Hero() {
               <div className="lq-blob bottom-8 right-8 h-28 w-28 bg-sky/50" aria-hidden="true" />
               <Image
                 src={ASSETS.family}
-                alt="عائلة تحتضن شخصية لونُطق مع أدوات رسم"
+                alt={t("hero.familyAlt")}
                 fittingType="fit"
                 className="relative z-10 h-[260px] w-full sm:h-[380px] lg:h-[460px]"
               />

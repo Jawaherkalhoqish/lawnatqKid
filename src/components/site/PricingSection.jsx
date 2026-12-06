@@ -12,7 +12,7 @@ export const PLANS = {
 
 const FEATURES = ["plan.f1", "plan.f2", "plan.f3"];
 
-export function PricingSection({ compact = false }) {
+export function PricingSection({ compact = false, headingAs = "h2" }) {
   const { t } = useI18n();
 
   const plans = [
@@ -56,7 +56,12 @@ export function PricingSection({ compact = false }) {
     <section className="relative py-14" id="plans">
       <div className="lq-section">
         {!compact && (
-          <SectionHeading eyebrow={t("nav.pricing")} title={t("sec.pricingTitle")} subtitle={t("sec.pricingSub")} />
+          <SectionHeading
+            as={headingAs}
+            eyebrow={t("nav.pricing")}
+            title={t("sec.pricingTitle")}
+            subtitle={t("sec.pricingSub")}
+          />
         )}
         <div className="grid items-stretch gap-5 md:grid-cols-3">
           {plans.map((plan) => (
@@ -79,13 +84,13 @@ export function PricingSection({ compact = false }) {
                 )}
               </div>
 
-              <h3 className="mt-4 text-lg font-black text-ink">{plan.name}</h3>
+              <h3 className="mt-4 text-xl font-black text-ink">{plan.name}</h3>
               <p className="mt-2 font-display text-3xl font-black leading-tight text-ink">{plan.price}</p>
               <p className="mt-2 text-sm leading-relaxed text-ink/60">{plan.desc}</p>
 
               <ul className="mt-5 flex-1 space-y-2">
                 {FEATURES.map((key) => (
-                  <li key={key} className="flex items-start gap-2 text-[13px] font-bold leading-relaxed text-ink/65">
+                  <li key={key} className="flex items-start gap-2 text-sm font-bold leading-relaxed text-ink/65">
                     <Check className="mt-0.5 h-4 w-4 shrink-0 text-mint" />
                     {t(key)}
                   </li>

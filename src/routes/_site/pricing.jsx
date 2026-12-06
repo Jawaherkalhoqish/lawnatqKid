@@ -7,5 +7,5 @@ export const Route = createFileRoute("/_site/pricing")({
 });
 
 function PricingPage() {
-  return <PricingSection />;
+  return <PricingSection headingAs="h1" />;
 }

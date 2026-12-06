@@ -31,7 +31,7 @@ function DrawingWorldPage() {
 
   return (
     <div className="lq-section py-10">
-      <SectionHeading eyebrow={t("nav.activities")} title={t("act.draw")} subtitle={t("world.drawDesc")} />
+      <SectionHeading as="h1" eyebrow={t("nav.activities")} title={t("act.draw")} subtitle={t("world.drawDesc")} />
       <div className="grid gap-5 md:grid-cols-2">
         {cards.map((card) => (
           <article key={card.title} className={`lq-card lq-card-hover overflow-hidden bg-gradient-to-br ${card.tone} p-6`}>

@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-export function SectionHeading({ eyebrow, title, subtitle, align = "center" }) {
+export function SectionHeading({ eyebrow, title, subtitle, align = "center", as: Tag = "h2" }) {
   return (
     <div className={cn("mb-9", align === "center" ? "mx-auto max-w-2xl text-center" : "max-w-2xl")}>
       {eyebrow && (
@@ -11,7 +11,7 @@ export function SectionHeading({ eyebrow, title, subtitle, align = "center" }) {
           {eyebrow}
         </span>
       )}
-      <h2 className="text-balance text-3xl font-bold text-ink">{title}</h2>
+      <Tag className="text-balance text-3xl font-bold text-ink">{title}</Tag>
       {subtitle && <p className="mt-3 text-base leading-relaxed text-ink/60">{subtitle}</p>}
     </div>
   );

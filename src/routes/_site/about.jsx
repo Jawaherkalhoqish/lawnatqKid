@@ -14,7 +14,7 @@ function AboutPage() {
   return (
     <>
       <div className="lq-section py-10">
-        <SectionHeading eyebrow="LAWNATQ" title={t("sec.aboutTitle")} subtitle={t("sec.aboutText")} />
+        <SectionHeading as="h1" eyebrow="LAWNATQ" title={t("sec.aboutTitle")} subtitle={t("sec.aboutText")} />
         <div className="grid gap-4 md:grid-cols-3">
           {[
             { icon: Sparkles, title: t("sec.visionTitle"), text: t("sec.visionText"), tone: "bg-grape" },
