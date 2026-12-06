@@ -304,6 +304,7 @@ const T = {
   "parent.analysisTitle": ["تحليل وصفي للرسمة", "Descriptive analysis"],
   "parent.analysisHint": ["وصف لما في الرسمة وكلمات طفلك، دون أي تشخيص.", "A description of the drawing and your child's words, with no diagnosis."],
   "parent.analysisThemes": ["المواضيع", "Themes"],
+  "parent.analysisParts": ["أجزاء الرسمة", "Parts of the drawing"],
   "parent.activity": ["سجل الأنشطة", "Activity log"],
   "parent.moods": ["متابعة المشاعر", "Mood check-ins"],
   "parent.notes": ["الملاحظات وتحليل الرسومات", "Notes & drawing review"],

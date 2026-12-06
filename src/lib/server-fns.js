@@ -935,61 +935,74 @@ export const analyzeDrawing = createServerFn({ method: "POST" })
       ? await base44.entities.Child.get(drawing.child_id).catch(() => null)
       : null;
 
-    let fileUrls = [];
-    if (drawing.image_url) {
-      if (/^https?:\/\//.test(drawing.image_url)) {
-        fileUrls = [drawing.image_url];
-      } else {
-        try {
-          const signed = await service.integrations.Core.CreateFileSignedUrl({
-            file_uri: drawing.image_url,
-            expires_in: 600,
-          });
-          if (signed?.signed_url) fileUrls = [signed.signed_url];
-        } catch {
-          // analysis continues from the child's own words without the image
-        }
-      }
-    }
+    if (!drawing.image_url) return { ok: false, reason: "no_image" };
 
     const language = data.lang === "ar" ? "Arabic" : "English";
-    const prompt = `You describe a child's drawing for their parent inside LAWNATQ, a creative expression platform for children aged 5-10.
-Write in ${language}. This is a description of what is on the page, never an assessment.
+    const prompt = `You are looking at ONE drawing made by a child (age 5-10). Describe the picture itself, thoroughly and precisely, in ${language}.
 
+How to work:
+1. Scan the whole page: corners, edges, centre, background.
+2. List EVERY separate element you can actually see: each object, person, animal, tree, sun, house, vehicle, shape, line, scribble, letter, number, symbol or text.
+   For each element give "name" (2-5 words) and "detail": where it is on the page (top / bottom / left / right / centre), its colours, its size compared to the page, and how it is drawn.
+3. Note the colours actually used.
+4. Write "summary": 3-5 sentences that walk through the whole drawing - the main subject first, then what surrounds it, then the background, then the general style (crayon, marker, pencil, digital brush, flat fills, outlines).
+
+Hard rules:
+- Describe ONLY what is really visible in THIS image. Never invent elements, never fill the answer with generic sentences about children's drawings.
+- If an area is empty or unclear, say so plainly instead of guessing.
+- NEVER diagnose, assess or interpret the child, their feelings, personality, or the meaning of colours.
+- Do not mention that an AI wrote this.
+
+Context only (never copy it as picture content):
 Child: ${child?.name || "(unknown)"}, age ${child?.age || "(unknown)"}
 Drawing title: ${drawing.title || "(no title)"}
-The child's own words about the drawing: ${drawing.description || "(none)"}
-
-Look at the attached drawing and describe only what is visible: objects, figures, shapes, colours, layout, setting.
-Rules:
-- summary: 2-4 short sentences, warm and neutral, describing the content.
-- themes: 2-5 short topic labels taken from what is drawn (e.g. "sea", "family", "space").
-- words: up to 6 words the child actually used in their own description; empty if they wrote nothing.
-- NEVER diagnose, classify, assess the child, or interpret colours, emotions or personality.
-- Do not mention that an AI wrote this.
+The child's own words: ${drawing.description || "(none)"}
 Return JSON only.`;
 
     const result = await service.integrations.Core.InvokeLLM({
       prompt,
-      ...(fileUrls.length ? { file_urls: fileUrls } : {}),
+      file_urls: [drawing.image_url],
+      model: "claude-sonnet-5",
       response_json_schema: {
         type: "object",
         properties: {
           summary: { type: "string" },
+          parts: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: { name: { type: "string" }, detail: { type: "string" } },
+              required: ["name", "detail"],
+            },
+          },
+          colors: { type: "array", items: { type: "string" } },
           themes: { type: "array", items: { type: "string" } },
           words: { type: "array", items: { type: "string" } },
         },
-        required: ["summary", "themes", "words"],
+        required: ["summary", "parts", "themes", "words"],
       },
     });
 
-    const summary = String(result?.summary || "").slice(0, 2000);
+    const summary = String(result?.summary || "").slice(0, 3000);
     if (!summary) return { ok: false, reason: "empty_analysis" };
+
+    const list = (value, max, length) =>
+      Array.isArray(value) ? value.slice(0, max).map((item) => String(item).slice(0, length)) : [];
 
     return {
       ok: true,
       summary,
-      themes: Array.isArray(result?.themes) ? result.themes.slice(0, 5).map((item) => String(item).slice(0, 40)) : [],
-      words: Array.isArray(result?.words) ? result.words.slice(0, 6).map((item) => String(item).slice(0, 40)) : [],
+      parts: Array.isArray(result?.parts)
+        ? result.parts
+            .slice(0, 12)
+            .map((part) => ({
+              name: String(part?.name || "").slice(0, 60),
+              detail: String(part?.detail || "").slice(0, 200),
+            }))
+            .filter((part) => part.name)
+        : [],
+      colors: list(result?.colors, 10, 20),
+      themes: list(result?.themes, 5, 40),
+      words: list(result?.words, 6, 40),
     };
   });

@@ -160,6 +160,19 @@ export function ActivityDrawings({ childId }) {
                 {activeAnalysis ? (
                   <div className="mt-3 space-y-2">
                     <p className="text-sm leading-loose text-ink/80">{activeAnalysis.summary}</p>
+                    {activeAnalysis.parts?.length > 0 && (
+                      <div className="rounded-2xl bg-white/70 p-3">
+                        <p className="mb-1 text-[11px] font-black text-ink/45">{t("parent.analysisParts")}</p>
+                        <ul className="space-y-1">
+                          {activeAnalysis.parts.map((part, index) => (
+                            <li key={`${part.name}-${index}`} className="text-xs leading-relaxed text-ink/70">
+                              <span className="font-black text-ink/85">{part.name}</span>
+                              {part.detail ? ` — ${part.detail}` : ""}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
                     {activeAnalysis.themes?.length > 0 && (
                       <div className="flex flex-wrap gap-1.5">
                         {activeAnalysis.themes.map((theme) => (
