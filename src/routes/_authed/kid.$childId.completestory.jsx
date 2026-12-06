@@ -82,12 +82,12 @@ function CompleteStory() {
           onClick={() => setLina(true)}
           className="lq-card lq-card-hover block w-full overflow-hidden p-0 text-start"
         >
-          <span className="relative block aspect-[16/9] w-full bg-muted">
+          <span className="relative block aspect-[2/1] w-full bg-muted">
             <Image
               src={LINA_STORY.cover}
               alt={LINA_STORY[lang]}
-              fittingType="fill"
-              className="h-full w-full object-cover"
+              fittingType="fit"
+              className="h-full w-full object-contain"
             />
           </span>
           <span className="block px-4 py-4">

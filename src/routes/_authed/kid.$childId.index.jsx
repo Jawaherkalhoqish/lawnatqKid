@@ -71,14 +71,18 @@ function KidHome() {
             key={world.to}
             to={world.to}
             params={{ childId }}
-            className={`lq-card lq-card-hover flex flex-col items-center gap-2 bg-gradient-to-br ${world.tone} p-5 text-center`}
+            className={`lq-card lq-card-hover flex flex-col overflow-hidden bg-gradient-to-br ${world.tone} p-0 text-center`}
           >
-            <Image src={world.img} alt={world.label} fittingType="fit" className="h-28 w-28 shrink-0" />
-            <span className="grid h-9 w-9 place-items-center rounded-2xl bg-white text-grape">
-              <world.icon className="h-4 w-4" />
-            </span>
-            <p className="text-xl font-black text-ink">{world.label}</p>
-            <p className="text-xs font-bold leading-relaxed text-ink/55">{world.desc}</p>
+            <div className="flex aspect-[4/3] w-full items-center justify-center bg-white/60 p-3">
+              <Image src={world.img} alt={world.label} fittingType="fit" className="h-full w-full object-contain" />
+            </div>
+            <div className="flex flex-col items-center gap-2 px-5 py-5">
+              <span className="grid h-9 w-9 place-items-center rounded-2xl bg-white text-grape">
+                <world.icon className="h-4 w-4" />
+              </span>
+              <p className="text-xl font-black text-ink">{world.label}</p>
+              <p className="text-xs font-bold leading-relaxed text-ink/55">{world.desc}</p>
+            </div>
           </Link>
         ))}
       </div>

@@ -14,8 +14,8 @@ export function LinaChoice({ options, selected, onPick }) {
             selected === option.id ? "border-grape shadow-lg" : "border-border hover:border-grape/50",
           )}
         >
-          <span className="relative block aspect-[4/3] w-full bg-muted">
-            <Image src={option.image} alt={option.label} fittingType="fill" className="h-full w-full object-cover" />
+          <span className="relative block aspect-[2/1] w-full bg-muted">
+            <Image src={option.image} alt={option.label} fittingType="fit" className="h-full w-full object-contain" />
           </span>
           <span className="block px-4 py-3 text-base font-black text-ink">{option.label}</span>
         </button>
