@@ -1018,3 +1018,46 @@ Return JSON only.`;
 
     return { ok: true, ...analysis };
   });
+
+/* ------------------------------------------------------------------ */
+/* Child profile deletion — one owner, cascade, safe to repeat          */
+/* ------------------------------------------------------------------ */
+
+// Records that belong to a single child and must go with the profile.
+const CHILD_OWNED = ["Drawing", "Story", "ActivityLog", "MoodLog", "ReportShare", "SpecialistNote", "Appointment"];
+
+export const deleteChildProfile = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(z.object({ child_id: z.string().min(1) }))
+  .handler(async ({ context, data }) => {
+    const service = context.getBase44().asServiceRole;
+
+    const child = await service.entities.Child.get(data.child_id).catch((error) => {
+      if (error?.status === 404) return null;
+      throw error;
+    });
+
+    // Already gone: the list just needs refreshing, not an error.
+    if (!child) return { ok: true, alreadyDeleted: true, removed: {} };
+
+    const owns = child.created_by_id === context.user.id || child.parent_id === context.user.id;
+    if (!owns && context.user.role !== "admin") return { ok: false, reason: "forbidden" };
+
+    const removed = {};
+    for (const entity of CHILD_OWNED) {
+      try {
+        const result = await service.entities[entity].deleteMany({ child_id: child.id });
+        removed[entity] = result?.deleted ?? 0;
+      } catch {
+        removed[entity] = 0;
+      }
+    }
+
+    try {
+      await service.entities.Child.delete(child.id);
+    } catch (error) {
+      if (error?.status !== 404) throw error;
+    }
+
+    return { ok: true, alreadyDeleted: false, removed };
+  });

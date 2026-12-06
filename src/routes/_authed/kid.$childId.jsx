@@ -37,6 +37,12 @@ function KidLayout() {
       .finally(() => setLoading(false));
   }, [childId]);
 
+  // The profile was deleted (here or in another tab): leave the child area
+  // instead of showing a broken screen.
+  useEffect(() => {
+    if (!loading && !child) navigate({ to: "/parent/children", replace: true });
+  }, [loading, child, navigate]);
+
   function submitPin(event) {
     event.preventDefault();
     if (pin === child?.pin_code) {
@@ -117,12 +123,7 @@ function KidLayout() {
   if (!child) {
     return (
       <div className="grid min-h-screen place-items-center bg-cream px-4 text-center">
-        <div>
-          <p className="text-sm font-bold text-ink/50">{t("common.empty")}</p>
-          <Link to="/parent/children">
-            <Button className="mt-4 rounded-full font-black">{t("parent.children")}</Button>
-          </Link>
-        </div>
+        <p className="text-sm font-bold text-ink/50">{t("common.loading")}</p>
       </div>
     );
   }

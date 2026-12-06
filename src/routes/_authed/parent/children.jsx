@@ -1,8 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
 import { Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
+import { deleteChildProfile } from "@/lib/server-fns";
 import { useRecords } from "@/hooks/useRecords";
 import { useI18n } from "@/lib/i18n";
 import { EmptyState } from "@/components/dashboard/Panels";
@@ -21,7 +23,8 @@ const EMPTY = { name: "", age: 6, language: "ar", avatar: "🦄", pin_code: "" }
 
 function ChildrenPage() {
   const { t, lang } = useI18n();
-  const { items, reload } = useRecords("Child", {}, { sort: "-created_date" });
+  const { items, reload, setItems } = useRecords("Child", {}, { sort: "-created_date" });
+  const deleteChild = useServerFn(deleteChildProfile);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [form, setForm] = useState(EMPTY);
@@ -70,9 +73,26 @@ function ChildrenPage() {
   }
 
   async function remove(child) {
-    await base44.entities.Child.delete(child.id);
-    toast.success(t("common.saved"));
-    reload();
+    setBusy(true);
+    try {
+      const result = await deleteChild({ data: { child_id: child.id } });
+      if (!result?.ok) {
+        toast.error(lang === "ar" ? "لا يمكنك حذف هذا الملف." : "You can't delete this profile.");
+        return;
+      }
+      setItems((current) => current.filter((item) => item.id !== child.id));
+      toast.success(lang === "ar" ? "تم حذف ملف الطفل." : "Child profile deleted.");
+      reload();
+    } catch {
+      toast.error(
+        lang === "ar"
+          ? "لم يعد ملف الطفل موجودًا — حدّثنا القائمة."
+          : "That child profile no longer exists — the list was refreshed.",
+      );
+      reload();
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
