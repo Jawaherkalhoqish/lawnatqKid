@@ -11,7 +11,7 @@ export function SectionHeading({ eyebrow, title, subtitle, align = "center" }) {
           {eyebrow}
         </span>
       )}
-      <h2 className="text-balance text-3xl font-black text-ink sm:text-4xl">{title}</h2>
+      <h2 className="text-balance text-3xl font-bold text-ink">{title}</h2>
       {subtitle && <p className="mt-3 text-base leading-relaxed text-ink/60">{subtitle}</p>}
     </div>
   );
