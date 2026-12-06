@@ -1,46 +1,48 @@
+@import url("https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap");
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 270 100% 98%;
-    --foreground: 264 33% 12%;
+    --background: 30 100% 98%;
+    --foreground: 24 14% 16%;
     --card: 0 0% 100%;
-    --card-foreground: 264 33% 12%;
+    --card-foreground: 24 14% 16%;
     --popover: 0 0% 100%;
-    --popover-foreground: 264 33% 12%;
-    --primary: 263 100% 65%;
+    --popover-foreground: 24 14% 16%;
+    --primary: 287 17% 54%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 348 100% 71%;
+    --secondary: 7 38% 56%;
     --secondary-foreground: 0 0% 100%;
-    --muted: 268 100% 97%;
-    --muted-foreground: 264 13% 43%;
-    --accent: 43 100% 50%;
-    --accent-foreground: 264 33% 12%;
-    --destructive: 0 84% 60%;
+    --muted: 30 55% 96%;
+    --muted-foreground: 25 10% 42%;
+    --accent: 145 16% 47%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 60% 50%;
     --destructive-foreground: 0 0% 100%;
-    --border: 263 70% 92%;
-    --input: 263 60% 90%;
-    --ring: 263 100% 65%;
-    --chart-1: 263 100% 65%;
-    --chart-2: 348 100% 71%;
-    --chart-3: 43 100% 50%;
-    --chart-4: 162 100% 39%;
-    --chart-5: 199 93% 60%;
+    --border: 28 30% 90%;
+    --input: 28 25% 88%;
+    --ring: 287 17% 54%;
+    --chart-1: 287 17% 54%;
+    --chart-2: 7 38% 56%;
+    --chart-3: 145 16% 47%;
+    --chart-4: 30 35% 58%;
+    --chart-5: 170 15% 55%;
     --radius: 1.5rem;
     --font-heading: "Cairo", ui-sans-serif, system-ui, sans-serif;
     --font-body: "Tajawal", ui-sans-serif, system-ui, sans-serif;
     --font-display: "Cairo", ui-sans-serif, system-ui, sans-serif;
     --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
     --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 264 33% 12%;
-    --sidebar-primary: 263 100% 65%;
+    --sidebar-foreground: 24 14% 16%;
+    --sidebar-primary: 287 17% 54%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 268 100% 97%;
-    --sidebar-accent-foreground: 264 33% 12%;
-    --sidebar-border: 263 70% 92%;
-    --sidebar-ring: 263 100% 65%;
+    --sidebar-accent: 30 55% 96%;
+    --sidebar-accent-foreground: 24 14% 16%;
+    --sidebar-border: 28 30% 90%;
+    --sidebar-ring: 287 17% 54%;
   }
 
   * {
@@ -61,7 +63,7 @@
   }
 
   ::selection {
-    background: #8a4fff;
+    background: #94749d;
     color: #fff;
   }
 }
@@ -69,7 +71,7 @@
 @layer components {
   .lq-card {
     @apply rounded-[24px] border border-border bg-card;
-    box-shadow: 0 18px 44px -28px rgba(138, 79, 255, 0.45);
+    box-shadow: 0 18px 44px -30px rgba(148, 116, 157, 0.4);
   }
 
   .lq-card-hover {
@@ -77,8 +79,8 @@
   }
 
   .lq-card-hover:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 26px 50px -26px rgba(138, 79, 255, 0.5);
+    transform: translateY(-5px);
+    box-shadow: 0 24px 48px -28px rgba(148, 116, 157, 0.45);
   }
 
   .lq-aura {
@@ -86,10 +88,10 @@
     inset: 0;
     pointer-events: none;
     background:
-      radial-gradient(38rem 38rem at 12% 8%, rgba(255, 107, 139, 0.28), transparent 60%),
-      radial-gradient(34rem 34rem at 88% 18%, rgba(56, 189, 248, 0.3), transparent 62%),
-      radial-gradient(30rem 30rem at 70% 92%, rgba(255, 184, 0, 0.26), transparent 60%),
-      radial-gradient(26rem 26rem at 24% 84%, rgba(0, 200, 150, 0.22), transparent 62%);
+      radial-gradient(38rem 38rem at 12% 8%, rgba(185, 111, 101, 0.16), transparent 62%),
+      radial-gradient(34rem 34rem at 88% 18%, rgba(148, 116, 157, 0.18), transparent 62%),
+      radial-gradient(30rem 30rem at 70% 92%, rgba(102, 140, 118, 0.14), transparent 62%),
+      radial-gradient(26rem 26rem at 24% 84%, rgba(185, 138, 99, 0.12), transparent 62%);
     filter: blur(6px);
   }
 
@@ -97,7 +99,7 @@
     position: absolute;
     border-radius: 46% 54% 58% 42% / 52% 44% 56% 48%;
     filter: blur(28px);
-    opacity: 0.55;
+    opacity: 0.45;
     animation: lq-blob 18s ease-in-out infinite;
   }
 
@@ -111,6 +113,16 @@
 
   .lq-input {
     @apply h-12 w-full rounded-2xl border border-input bg-white px-4 text-base text-foreground placeholder:text-muted-foreground focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/25;
+  }
+
+  .lq-scroll-x {
+    @apply flex gap-4 overflow-x-auto pb-4;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .lq-scroll-x::-webkit-scrollbar {
+    display: none;
   }
 }
 
@@ -129,6 +141,11 @@
   }
   .lq-pop {
     animation: lq-pop 0.45s ease-out both;
+  }
+  .lq-reveal {
+    animation: lq-fade-up 0.8s ease-out both;
+    animation-timeline: view();
+    animation-range: entry 5% cover 28%;
   }
 }
 
@@ -154,7 +171,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lq-blob, .lq-float, .lq-fade-up, .lq-pop {
+  .lq-blob, .lq-float, .lq-fade-up, .lq-pop, .lq-reveal {
     animation: none !important;
   }
   html {

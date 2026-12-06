@@ -3,7 +3,8 @@ import { Hero } from "@/components/site/Hero";
 import { ValueSections } from "@/components/site/ValueSections";
 import { HowItWorks } from "@/components/site/HowItWorks";
 import { WorldsGrid } from "@/components/site/WorldsGrid";
-import { ParentsFeatures } from "@/components/site/ParentsFeatures";
+import { ParentsStatement } from "@/components/site/ParentsStatement";
+import { SpecialistsSection } from "@/components/site/SpecialistsSection";
 import { PricingSection } from "@/components/site/PricingSection";
 import { ContactSection } from "@/components/site/ContactSection";
 
@@ -28,7 +29,8 @@ function HomePage() {
       <ValueSections />
       <HowItWorks />
       <WorldsGrid />
-      <ParentsFeatures />
+      <ParentsStatement />
+      <SpecialistsSection />
       <PricingSection />
       <ContactSection />
     </>

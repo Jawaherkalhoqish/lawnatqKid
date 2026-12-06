@@ -6,7 +6,7 @@ import { useI18n } from "@/lib/i18n";
 import { SectionHeading } from "@/components/site/SectionHeading";
 
 export function WorldsGrid() {
-  const { t, isRTL } = useI18n();
+  const { t, isRTL, lang } = useI18n();
   const Arrow = isRTL ? ArrowLeft : ArrowRight;
 
   const worlds = [
@@ -16,8 +16,9 @@ export function WorldsGrid() {
       icon: Palette,
       title: t("act.draw"),
       desc: t("act.drawDesc"),
-      tone: "from-[#F3E9FF] to-[#FFE9F1]",
+      tone: "bg-[#F7F1F8]",
       badge: "bg-grape",
+      items: [t("kid.drawFree"), t("kid.drawComplete")],
     },
     {
       to: "/stories",
@@ -25,8 +26,9 @@ export function WorldsGrid() {
       icon: BookOpen,
       title: t("act.stories"),
       desc: t("act.storiesDesc"),
-      tone: "from-[#E9F4FF] to-[#EAFBF6]",
-      badge: "bg-sky",
+      tone: "bg-[#EFF5F4]",
+      badge: "bg-mint",
+      items: [t("kid.myStory"), t("kid.completeStory")],
     },
   ];
 
@@ -39,7 +41,7 @@ export function WorldsGrid() {
             <Link
               key={world.to}
               to={world.to}
-              className={`lq-card lq-card-hover group relative overflow-hidden bg-gradient-to-br ${world.tone} p-6`}
+              className={`lq-card lq-card-hover group relative overflow-hidden p-6 ${world.tone}`}
             >
               <div className="flex items-start justify-between gap-4">
                 <div>
@@ -56,6 +58,13 @@ export function WorldsGrid() {
                   className="h-32 w-32 shrink-0 object-contain transition duration-500 group-hover:scale-105 sm:h-40 sm:w-40"
                 />
               </div>
+              <div className="mt-4 flex flex-wrap gap-2">
+                {world.items.map((item) => (
+                  <span key={item} className="rounded-full bg-white/80 px-3 py-1.5 text-xs font-bold text-ink/65">
+                    {item}
+                  </span>
+                ))}
+              </div>
               <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-black text-grape">
                 {t("act.open")}
                 <Arrow className="h-4 w-4 transition group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
@@ -63,6 +72,11 @@ export function WorldsGrid() {
             </Link>
           ))}
         </div>
+        <p className="mt-4 text-center text-xs font-bold text-ink/45">
+          {lang === "ar"
+            ? "لكل عالم أدواته وخياراته الخاصة، ولا تختلط أنشطة الرسم بالقصص."
+            : "Each world has its own tools and choices — drawing and stories never mix."}
+        </p>
       </div>
     </section>
   );
