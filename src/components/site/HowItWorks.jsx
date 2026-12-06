@@ -8,7 +8,7 @@ export function HowItWorks() {
   const steps = [1, 2, 3, 4, 5, 6];
 
   return (
-    <section className="relative overflow-hidden py-10">
+    <section id="how" className="relative overflow-hidden py-10">
       <div className="lq-section">
         <SectionHeading eyebrow="01 → 06" title={t("sec.howTitle")} subtitle={t("sec.howSub")} />
         <ol className="grid gap-4 md:grid-cols-3 lg:grid-cols-6">

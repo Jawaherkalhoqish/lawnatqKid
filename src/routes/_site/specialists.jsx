@@ -1,0 +1,148 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
+import { Loader2, Stethoscope, UserRound } from "lucide-react";
+import { base44 } from "@/api/base44Client";
+import { useI18n } from "@/lib/i18n";
+import { SectionHeading } from "@/components/site/SectionHeading";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+
+export const Route = createFileRoute("/_site/specialists")({
+  head: () => ({
+    meta: [
+      { title: "المختصون | لونُطق" },
+      {
+        name: "description",
+        content:
+          "دليل مختصي لونُطق المعتمدين: العلاج بالفن، العلاج الوظيفي، التخاطب والنطق واللغة، والإرشاد الأسري.",
+      },
+    ],
+  }),
+  component: SpecialistsPage,
+});
+
+function SpecialistsPage() {
+  const { t } = useI18n();
+  const [items, setItems] = useState(null);
+  const [field, setField] = useState("all");
+
+  useEffect(() => {
+    let active = true;
+    base44.entities.SpecialistProfile
+      .filter({ status: "approved" }, { sort: "-created_date", limit: 60 })
+      .then((page) => {
+        if (active) setItems(page?.items ?? []);
+      })
+      .catch(() => {
+        if (active) setItems([]);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const fields = useMemo(() => {
+    const values = (items ?? []).map((item) => item.specialty).filter(Boolean);
+    return Array.from(new Set(values));
+  }, [items]);
+
+  const shown = field === "all" ? items ?? [] : (items ?? []).filter((item) => item.specialty === field);
+
+  return (
+    <section className="lq-section py-12">
+      <SectionHeading
+        eyebrow={t("nav.specialists")}
+        title={t("spec.directoryTitle")}
+        subtitle={t("spec.directorySub")}
+      />
+      <p className="mx-auto -mt-4 mb-8 max-w-2xl text-center text-base leading-relaxed text-ink/60">
+        {t("spec.directoryIntro")}
+      </p>
+
+      {items === null ? (
+        <p className="flex items-center justify-center gap-2 py-10 text-sm font-bold text-ink/50">
+          <Loader2 className="h-4 w-4 animate-spin" />
+          {t("spec.loading")}
+        </p>
+      ) : items.length === 0 ? (
+        <div className="lq-card mx-auto max-w-xl p-8 text-center">
+          <span className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-grape/10 text-grape">
+            <Stethoscope className="h-7 w-7" />
+          </span>
+          <h3 className="text-xl font-black text-ink">{t("spec.emptyTitle")}</h3>
+          <p className="mt-2 text-sm leading-relaxed text-ink/60">{t("spec.emptyText")}</p>
+          <Button asChild className="mt-6 h-12 rounded-full px-6 font-black">
+            <Link to="/register" search={{ type: "specialist" }}>
+              <UserRound className="me-2 h-4 w-4" />
+              {t("spec.join")}
+            </Link>
+          </Button>
+        </div>
+      ) : (
+        <>
+          <div className="mb-6 flex flex-wrap justify-center gap-2">
+            {[{ key: "all", label: t("common.all") }, ...fields.map((value) => ({ key: value, label: value }))].map(
+              (chip) => (
+                <button
+                  key={chip.key}
+                  type="button"
+                  onClick={() => setField(chip.key)}
+                  className={`rounded-full border px-4 py-2 text-xs font-black transition ${
+                    field === chip.key
+                      ? "border-grape bg-grape text-white"
+                      : "border-border bg-white text-ink/60 hover:border-grape/40"
+                  }`}
+                >
+                  {chip.label}
+                </button>
+              ),
+            )}
+          </div>
+
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {shown.map((specialist) => (
+              <article key={specialist.id} className="lq-card lq-card-hover p-6">
+                <div className="mb-3 flex items-center gap-3">
+                  <span className="grid h-11 w-11 place-items-center rounded-2xl bg-grape/10 text-grape">
+                    <UserRound className="h-5 w-5" />
+                  </span>
+                  <div>
+                    <h3 className="text-lg font-black text-ink">{specialist.full_name}</h3>
+                    {specialist.specialty && (
+                      <Badge className="mt-1 rounded-full bg-mint/15 text-[11px] font-bold text-[#0d7a5c]">
+                        {specialist.specialty}
+                      </Badge>
+                    )}
+                  </div>
+                </div>
+                {specialist.bio && (
+                  <p className="text-sm leading-relaxed text-ink/65">{specialist.bio}</p>
+                )}
+                <dl className="mt-4 space-y-1.5 text-xs font-bold text-ink/55">
+                  {specialist.qualification && (
+                    <div>
+                      <dt className="inline text-ink/40">{t("auth.qualification")}: </dt>
+                      <dd className="inline">{specialist.qualification}</dd>
+                    </div>
+                  )}
+                  {specialist.workplace && (
+                    <div>
+                      <dt className="inline text-ink/40">{t("auth.workplace")}: </dt>
+                      <dd className="inline">{specialist.workplace}</dd>
+                    </div>
+                  )}
+                  {specialist.years_experience > 0 && (
+                    <div>
+                      <dt className="inline text-ink/40">{t("spec.experience")}: </dt>
+                      <dd className="inline">{specialist.years_experience}</dd>
+                    </div>
+                  )}
+                </dl>
+              </article>
+            ))}
+          </div>
+        </>
+      )}
+    </section>
+  );
+}

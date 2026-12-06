@@ -2,7 +2,7 @@ import { Image } from "@/components/ui/image";
 import { ASSETS } from "@/lib/assets";
 import { useI18n } from "@/lib/i18n";
 import { PillLink } from "@/components/site/SectionHeading";
-import { Globe2, HeartHandshake, ShieldCheck, Sparkles } from "lucide-react";
+import { Globe2, HeartHandshake, Sparkles } from "lucide-react";
 
 export function Hero() {
   const { t } = useI18n();
@@ -23,13 +23,6 @@ export function Hero() {
             {t("hero.tagline")}
           </p>
           <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-ink/65 lg:mx-0">{t("hero.intro")}</p>
-
-          <div className="mt-5 flex justify-center lg:justify-start">
-            <p className="flex items-start gap-2 rounded-2xl border border-sun/30 bg-sun/10 px-4 py-3 text-start text-sm font-bold leading-relaxed text-ink/75">
-              <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#b07d00]" />
-              {t("hero.disclaimer")}
-            </p>
-          </div>
 
           <div className="mt-7 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-center lg:justify-start">
             <PillLink to="/register">{t("hero.ctaStart")}</PillLink>

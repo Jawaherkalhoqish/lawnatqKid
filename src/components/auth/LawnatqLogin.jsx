@@ -63,8 +63,8 @@ export function LawnatqLogin({ returnTo = "/portal" }) {
       footer={
         <>
           {t("auth.noAccount")}{" "}
-          <Link to="/register" className="font-black text-grape hover:underline">
-            {t("auth.createAccount")}
+          <Link to="/register" search={{ type: accountType }} className="font-black text-grape hover:underline">
+            {accountType === "specialist" ? t("spec.join") : t("auth.createAccount")}
           </Link>
         </>
       }

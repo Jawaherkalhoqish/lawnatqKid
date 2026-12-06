@@ -29,11 +29,11 @@ const EMPTY = {
   terms: false,
 };
 
-export function LawnatqRegister({ returnTo = "/portal" }) {
+export function LawnatqRegister({ returnTo = "/portal", initialType = null }) {
   const { t, lang, isRTL } = useI18n();
   const Arrow = isRTL ? ArrowLeft : ArrowRight;
-  const [type, setType] = useState(null);
-  const [step, setStep] = useState("type");
+  const [type, setType] = useState(initialType);
+  const [step, setStep] = useState(initialType ? "form" : "type");
   const [form, setForm] = useState(EMPTY);
   const [documents, setDocuments] = useState([]);
   const [uploading, setUploading] = useState(false);

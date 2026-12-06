@@ -1,60 +1,57 @@
 import { Link } from "@tanstack/react-router";
-import { Mail, Sparkles } from "lucide-react";
+import { Globe2, HeartHandshake, Palette, ShieldCheck } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { Wordmark } from "@/components/site/Wordmark";
-import { NAV_LINKS } from "@/components/site/Navbar";
+
+const TAGS = [
+  { key: "footer.tag1", icon: Globe2 },
+  { key: "footer.tag2", icon: Palette },
+  { key: "footer.tag3", icon: HeartHandshake },
+  { key: "footer.tag4", icon: ShieldCheck },
+];
 
 export function Footer() {
   const { t } = useI18n();
+
   return (
     <footer className="relative mt-16 overflow-hidden border-t border-white/60 bg-white/70">
       <div className="lq-aura opacity-40" aria-hidden="true" />
-      <div className="lq-section relative grid gap-10 py-12 md:grid-cols-3">
-        <div>
-          <Wordmark />
-          <p className="mt-4 max-w-xs text-sm leading-relaxed text-ink/60">{t("footer.tag")}</p>
-        </div>
-        <div>
-          <h3 className="mb-3 text-sm font-black text-ink">{t("footer.quick")}</h3>
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-            {NAV_LINKS.slice(1).map((link) => (
-              <li key={link.to}>
-                <Link to={link.to} className="text-ink/65 hover:text-grape">
-                  {t(link.key)}
-                </Link>
+      <div className="lq-section relative py-12">
+        <div className="grid gap-8 md:grid-cols-[1.1fr_1fr] md:items-center">
+          <div>
+            <Wordmark withCharacter />
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-ink/60">{t("footer.tag")}</p>
+          </div>
+          <ul className="grid grid-cols-2 gap-3">
+            {TAGS.map(({ key, icon: Icon }) => (
+              <li
+                key={key}
+                className="flex items-center gap-2 rounded-2xl border border-border bg-white px-3 py-2.5 text-sm font-bold text-ink/70"
+              >
+                <Icon className="h-4 w-4 shrink-0 text-grape" aria-hidden="true" />
+                {t(key)}
               </li>
             ))}
           </ul>
         </div>
-        <div>
-          <h3 className="mb-3 text-sm font-black text-ink">{t("nav.contact")}</h3>
-          <a
-            href="mailto:lonotq@gmail.com"
-            className="mb-2 flex items-center gap-2 text-sm font-bold text-ink/70 hover:text-grape"
-          >
-            <Mail className="h-4 w-4" />
-            lonotq@gmail.com
-          </a>
-          <a
-            href="https://x.com/lonotqkid?s=11&t=WaOpSAeWu5oeQi45kse21w"
-            target="_blank"
-            rel="noreferrer"
-            className="flex items-center gap-2 text-sm font-bold text-ink/70 hover:text-grape"
-          >
-            <Sparkles className="h-4 w-4" />X / @lonotqkid
-          </a>
-          <div className="mt-4 flex gap-4 text-xs font-bold text-ink/50">
+
+        <p className="mt-8 rounded-3xl border border-sun/25 bg-sun/10 px-4 py-4 text-center text-xs font-bold leading-relaxed text-ink/70">
+          {t("footer.disclaimer")}
+        </p>
+
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-xs font-bold text-ink/45">
+          <span>
+            © {new Date().getFullYear()} لونُطق | LAWNATQ — {t("footer.rights")}
+          </span>
+          <span className="flex gap-4">
             <Link to="/terms" className="hover:text-grape">
               {t("footer.terms")}
             </Link>
             <Link to="/privacy" className="hover:text-grape">
               {t("footer.privacy")}
             </Link>
-          </div>
+          </span>
         </div>
-      </div>
-      <div className="lq-section relative border-t border-border py-5 text-center text-xs text-ink/45">
-        © {new Date().getFullYear()} لونُطق | LAWNATQ — {t("footer.rights")}
       </div>
     </footer>
   );
