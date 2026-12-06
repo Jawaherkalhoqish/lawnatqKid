@@ -18,6 +18,7 @@ import {
 import { useAuth } from "@/lib/AuthContext";
 import { useI18n } from "@/lib/i18n";
 import { ADMIN_ONLY_MESSAGE, isAdminUser } from "@/lib/adminAccess";
+import { isDevAdmin } from "@/lib/devAdmin";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 import { Button } from "@/components/ui/button";
 
@@ -30,7 +31,7 @@ function AdminLayout() {
   const { user, isLoadingAuth, logout } = useAuth();
   const { t, lang } = useI18n();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const allowed = isAdminUser(user);
+  const allowed = isAdminUser(user) || isDevAdmin();
 
   if (isLoadingAuth) {
     return (

@@ -15,6 +15,7 @@ import { useI18n } from "@/lib/i18n";
 import { isValidEmail } from "@/lib/validation";
 import { resolveHomePath } from "@/lib/roleHome";
 import { ADMIN_ONLY_MESSAGE } from "@/lib/adminAccess";
+import { DEV_ADMIN_ENABLED, startDevAdmin } from "@/lib/devAdmin";
 
 function adminError(raw, lang) {
   const ar = lang === "ar";
@@ -50,6 +51,15 @@ export function LawnatqLogin() {
   async function submit(event) {
     event.preventDefault();
     setError("");
+    if (DEV_ADMIN_ENABLED && accountType === "admin") {
+      if (!email.trim() || !password.trim()) {
+        setError(lang === "ar" ? "أدخل بريدًا إلكترونيًا وكلمة مرور." : "Enter an email and a password.");
+        return;
+      }
+      startDevAdmin();
+      window.location.href = "/admin";
+      return;
+    }
     if (!isValidEmail(email)) {
       setError(t("common.error"));
       return;
@@ -132,7 +142,7 @@ export function LawnatqLogin() {
           </Label>
           <Input
             id="email"
-            type="email"
+            type={DEV_ADMIN_ENABLED && accountType === "admin" ? "text" : "email"}
             dir="ltr"
             value={email}
             onChange={(e) => setEmail(e.target.value)}

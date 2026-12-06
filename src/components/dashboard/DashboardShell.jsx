@@ -4,6 +4,7 @@ import { Bell, LogOut, Menu, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { useI18n } from "@/lib/i18n";
 import { isAdminUser } from "@/lib/adminAccess";
+import { stopDevAdmin } from "@/lib/devAdmin";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { Wordmark } from "@/components/site/Wordmark";
@@ -44,7 +45,10 @@ export function DashboardShell({ nav, title, subtitle, roleLabel, actions, child
       <div className="border-t border-border p-3">
         <button
           type="button"
-          onClick={() => logout()}
+          onClick={() => {
+            stopDevAdmin();
+            logout();
+          }}
           className="flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-sm font-bold text-destructive/80 transition hover:bg-destructive/10"
         >
           <LogOut className="h-[18px] w-[18px]" />
