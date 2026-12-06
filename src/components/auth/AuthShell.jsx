@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import { useI18n } from "@/lib/i18n";
 import { Wordmark } from "@/components/site/Wordmark";
 
@@ -17,6 +18,9 @@ export function AuthShell({ title, subtitle, children, footer, wide = false }) {
         <div className="lq-card bg-white/95 p-6 sm:p-8">{children}</div>
         {footer && <div className="mt-5 text-center text-sm font-bold text-ink/60">{footer}</div>}
         <p className="mx-auto mt-6 max-w-sm text-center text-[11px] leading-relaxed text-ink/40">{t("hero.disclaimer")}</p>
+        <Link to="/" className="mt-3 block text-center text-xs font-bold text-ink/45 hover:text-grape">
+          {t("kid.home")}
+        </Link>
       </div>
     </div>
   );
