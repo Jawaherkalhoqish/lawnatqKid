@@ -15,7 +15,7 @@ export function ChildSelect({ value, onChange, allowAll = false, className }) {
         {allowAll && <SelectItem value="all">{t("common.all")}</SelectItem>}
         {items.map((child) => (
           <SelectItem key={child.id} value={child.id}>
-            {child.avatar || "🙂"} {child.name}
+            {child.name}
           </SelectItem>
         ))}
       </SelectContent>

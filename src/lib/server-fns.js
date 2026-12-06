@@ -15,13 +15,61 @@ async function logReminder(service, payload) {
   }
 }
 
-async function sendEmail(service, { to, subject, body }) {
+async function sendEmail(service, { to, subject, body, html }) {
   try {
-    await service.integrations.Core.SendEmail({ to, subject, body });
+    await service.integrations.Core.SendEmail(html ? { to, subject, html } : { to, subject, body });
     return { ok: true };
   } catch (err) {
     return { ok: false, message: err?.message || "send_failed" };
   }
+}
+
+// Clear, professional booking email: the request, its details and its status.
+function bookingEmailHtml({ parentName, childName, specialistName, date, time, modeLabel, priceLabel, notes, ar }) {
+  const rows = [
+    [ar ? "الطفل" : "Child", childName],
+    [ar ? "المختص" : "Specialist", specialistName],
+    [ar ? "التاريخ" : "Date", date],
+    [ar ? "الوقت" : "Time", `${time} (${ar ? "بتوقيت السعودية" : "Riyadh time"})`],
+    [ar ? "نوع الجلسة" : "Session", modeLabel],
+    [ar ? "السعر" : "Price", priceLabel],
+  ];
+  if (notes) rows.push([ar ? "ملاحظاتك" : "Your notes", notes]);
+
+  const rowsHtml = rows
+    .map(
+      ([label, value]) =>
+        `<tr><td style="padding:8px 12px;color:#6b6478;font-size:14px">${label}</td><td style="padding:8px 12px;font-weight:700;color:#1e152a;font-size:14px">${value}</td></tr>`,
+    )
+    .join("");
+
+  return `<!doctype html><html dir="${ar ? "rtl" : "ltr"}"><body style="margin:0;padding:24px;background:#faf5ff;font-family:Tajawal,Arial,sans-serif">
+  <div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e7dcf9;border-radius:24px;overflow:hidden">
+    <div style="background:#8a4fff;padding:22px 24px;color:#ffffff">
+      <p style="margin:0;font-size:20px;font-weight:800">لونُطق | LAWNATQ</p>
+      <p style="margin:6px 0 0;font-size:14px;opacity:.92">${ar ? "تأكيد استلام طلب الموعد" : "Appointment request received"}</p>
+    </div>
+    <div style="padding:24px">
+      <p style="margin:0 0 12px;font-size:16px;color:#1e152a">${ar ? `مرحبًا ${parentName}،` : `Hello ${parentName},`}</p>
+      <p style="margin:0 0 16px;font-size:14px;line-height:1.8;color:#4b4458">
+        ${
+          ar
+            ? `تم استلام طلب موعد لطفلك <strong>${childName}</strong> مع <strong>${specialistName}</strong>. سيصلك إشعار فور تأكيد المختص، وبعد التأكيد يمكنك إتمام الدفع من صفحة مواعيدك.`
+            : `We received your appointment request for <strong>${childName}</strong> with <strong>${specialistName}</strong>. You will be notified once the specialist confirms, and you can then complete the payment from your appointments page.`
+        }
+      </p>
+      <table style="width:100%;border-collapse:collapse;background:#faf5ff;border-radius:16px">${rowsHtml}</table>
+      <p style="margin:16px 0 0;display:inline-block;background:#fff8e5;color:#8a6400;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:800">
+        ${ar ? "الحالة: بانتظار تأكيد المختص" : "Status: awaiting specialist confirmation"}
+      </p>
+      <p style="margin:18px 0 0;font-size:13px;line-height:1.8;color:#6b6478">
+        ${ar ? "لا يتم الدفع عند طلب الموعد، فقط بعد موافقة المختص." : "No payment is taken at request time — only after the specialist approves."}
+      </p>
+      <a href="https://lawnatq-kids-art.base44.app/parent/appointments" style="display:inline-block;margin-top:18px;background:#8a4fff;color:#ffffff;text-decoration:none;border-radius:999px;padding:12px 22px;font-size:14px;font-weight:800">${ar ? "عرض مواعيدي" : "View my appointments"}</a>
+    </div>
+    <div style="background:#faf5ff;padding:16px 24px;text-align:center;font-size:12px;color:#6b6478">${ar ? "من فريق لونُطق" : "The LAWNATQ team"}</div>
+  </div>
+</body></html>`;
 }
 
 /* ------------------------------------------------------------------ */
@@ -175,9 +223,17 @@ export const bookAppointment = createServerFn({ method: "POST" })
     const emailResult = await sendEmail(service, {
       to: context.user.email,
       subject: ar ? "لونُطق — تأكيد استلام طلب الموعد" : "LAWNATQ — appointment request received",
-      body: ar
-        ? `مرحبًا ${parentName},\n\nتم استلام طلب موعد لـ ${child.name} مع ${specialist.full_name} بتاريخ ${when} بتوقيت السعودية (${modeLabel} · ${priceLabel})، وحالته الآن بانتظار تأكيد المختص.\n\nيمكنك إدارة الموعد من لوحة ولي الأمر في لونُطق.\n\nفريق لونُطق`
-        : `Hello ${parentName},\n\nWe received your appointment request for ${child.name} with ${specialist.full_name} on ${when} (Riyadh time), ${modeLabel} · ${priceLabel}. It is now pending the specialist's confirmation.\n\nYou can manage it from your parent dashboard in LAWNATQ.\n\nLAWNATQ team`,
+      html: bookingEmailHtml({
+        parentName,
+        childName: child.name,
+        specialistName: specialist.full_name,
+        date: data.date,
+        time: data.time,
+        modeLabel,
+        priceLabel,
+        notes: data.notes || "",
+        ar,
+      }),
     });
 
     await logReminder(service, {
@@ -361,10 +417,13 @@ export const updateMyAppointment = createServerFn({ method: "POST" })
 
     if (data.status && data.status !== appointment.status) {
       try {
+        const confirmed = data.status === "confirmed";
         await service.entities.Notification.create({
           user_id: appointment.parent_id,
-          title: "تحديث حالة الموعد",
-          body: `موعد ${appointment.child_name} بتاريخ ${appointment.date} الساعة ${appointment.time} أصبح: ${data.status}.`,
+          title: confirmed ? "تم تأكيد موعدك" : "تحديث حالة الموعد",
+          body: confirmed
+            ? `تم تأكيد موعد ${appointment.child_name} بتاريخ ${appointment.date} الساعة ${appointment.time}. يمكنك الآن إتمام الدفع من صفحة مواعيدك، وستُفتح المحادثة مع المختص بعد التأكيد.`
+            : `موعد ${appointment.child_name} بتاريخ ${appointment.date} الساعة ${appointment.time} أصبح: ${data.status}.`,
           kind: "appointment",
           link: "/parent/appointments",
         });
@@ -410,14 +469,18 @@ export const getSharedChildReport = createServerFn({ method: "POST" })
       ? await service.entities.ActivityLog.filter({ child_id: share.child_id })
       : [];
 
+    // The specialist's own notes for this child file (the report itself stays specialist-only).
+    const notes = await service.entities.SpecialistNote.filter({ share_id: share.id }).catch(() => []);
+
     return {
       ok: true,
-      share: { id: share.id, scope, status: share.status },
-      child: child ? { name: child.name, age: child.age, language: child.language, avatar: child.avatar } : null,
+      share: { id: share.id, scope, status: share.status, child_name: share.child_name || child?.name || "" },
+      child: child ? { name: child.name, age: child.age, language: child.language, photo: child.photo } : null,
       drawings,
       stories,
       moods,
       activities,
+      notes: Array.isArray(notes) ? notes : notes?.items ?? [],
     };
   });
 
@@ -949,7 +1012,7 @@ How to work:
 1. Scan the whole page: corners, edges, centre, background.
 2. List EVERY separate element you can actually see: each object, person, animal, tree, sun, house, vehicle, shape, line, scribble, letter, number, symbol or text.
    For each element give "name" (2-5 words) and "detail": 2 short sentences describing that part visually - what it is, its exact colours, where it sits on the page (top / bottom / left / right / centre), its size compared to the page, and the shapes, lines or strokes it is drawn with.
-3. Note the colours actually used.
+3. Note the colours actually used. The child draws with this approved palette only: red, yellow, blue, light green, dark green, sky blue, navy, purple, pink, black, light brown, dark brown, grey, mauve (each with a light, base and dark shade). Name each colour with these names when it matches.
 4. Write "summary": 3-5 sentences that walk through the whole drawing - the main subject first, then what surrounds it, then the background, then the general style (crayon, marker, pencil, digital brush, flat fills, outlines).
 
 Hard rules — visual description only:

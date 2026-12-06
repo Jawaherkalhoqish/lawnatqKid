@@ -4,22 +4,24 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
 import { useI18n } from "@/lib/i18n";
-import { COLORS } from "@/lib/kidData";
+import { DRAWING_PALETTE } from "@/lib/kidData";
 import { cn } from "@/lib/utils";
 
 const W = 900;
 const H = 675;
 
 export function DrawingCanvas({ templateSvg, onSave, saving }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const paintRef = useRef(null);
   const bgRef = useRef(null);
   const drawing = useRef(false);
   const history = useRef([]);
-  const [color, setColor] = useState("#8A4FFF");
+  const [colorKey, setColorKey] = useState(DRAWING_PALETTE[7].key);
+  const [color, setColor] = useState(DRAWING_PALETTE[7].shades[1]);
   const [size, setSize] = useState(10);
   const [tool, setTool] = useState("brush");
   const [ready, setReady] = useState(false);
+  const activeColor = DRAWING_PALETTE.find((item) => item.key === colorKey);
 
   useEffect(() => {
     const ctx = paintRef.current?.getContext("2d");
@@ -167,23 +169,49 @@ export function DrawingCanvas({ templateSvg, onSave, saving }) {
         <div>
           <p className="mb-2 text-xs font-bold text-ink/55">{t("kid.colors")}</p>
           <div className="flex flex-wrap gap-1.5">
-            {COLORS.map((hex) => (
+            {DRAWING_PALETTE.map((item) => (
               <button
-                key={hex}
+                key={item.key}
                 type="button"
                 onClick={() => {
-                  setColor(hex);
+                  setColorKey(item.key);
+                  setColor(item.shades[1]);
                   setTool("brush");
                 }}
-                aria-label={hex}
-                style={{ backgroundColor: hex }}
+                aria-label={item[lang]}
+                style={{ backgroundColor: item.shades[1] }}
                 className={cn(
                   "h-9 w-9 rounded-full border-2 transition",
-                  color === hex && tool === "brush" ? "scale-110 border-ink" : "border-white shadow",
+                  colorKey === item.key ? "scale-110 border-ink" : "border-white shadow",
                 )}
               />
             ))}
           </div>
+          {activeColor && (
+            <div className="mt-2 flex flex-wrap items-center gap-2 rounded-2xl bg-muted/60 px-3 py-2">
+              <span className="text-[11px] font-bold text-ink/55">
+                {activeColor[lang]} · {t("kid.shades")}
+              </span>
+              <div className="flex gap-1.5">
+                {activeColor.shades.map((hex) => (
+                  <button
+                    key={hex}
+                    type="button"
+                    onClick={() => {
+                      setColor(hex);
+                      setTool("brush");
+                    }}
+                    aria-label={hex}
+                    style={{ backgroundColor: hex }}
+                    className={cn(
+                      "h-7 w-7 rounded-full border-2 transition",
+                      color === hex && tool === "brush" ? "border-ink" : "border-white shadow",
+                    )}
+                  />
+                ))}
+              </div>
+            </div>
+          )}
         </div>
 
         <Button type="button" onClick={save} disabled={!ready || saving} className="h-12 w-full rounded-full text-base font-black">

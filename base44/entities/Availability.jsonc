@@ -1,7 +1,7 @@
 {
   "name": "Availability",
   "type": "object",
-  "description": "A recurring weekly availability window for a specialist (public directory information).",
+  "description": "A recurring weekly availability window for a specialist, with the price and session mode of that window (public directory information).",
   "properties": {
     "specialist_id": {
       "type": "string"
@@ -17,6 +17,24 @@
     "end_time": {
       "type": "string",
       "description": "HH:mm"
+    },
+    "price": {
+      "type": "number",
+      "default": 0,
+      "description": "Session price in SAR for this window (0 = free)"
+    },
+    "session_mode": {
+      "type": "string",
+      "enum": [
+        "in_person",
+        "online"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ],
+      "default": "in_person",
+      "description": "Whether sessions in this window are in person or online"
     }
   },
   "required": [

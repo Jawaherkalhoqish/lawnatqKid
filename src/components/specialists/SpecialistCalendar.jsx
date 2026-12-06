@@ -91,7 +91,7 @@ export function SpecialistCalendar({ specialist, onBooked }) {
           <SelectContent>
             {children.map((child) => (
               <SelectItem key={child.id} value={child.id}>
-                {child.avatar || "🙂"} {child.name}
+                {child.name}
               </SelectItem>
             ))}
           </SelectContent>

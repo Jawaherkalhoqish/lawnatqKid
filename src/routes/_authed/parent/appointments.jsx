@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { CalendarPlus, RefreshCcw, Video, XCircle } from "lucide-react";
+import { CalendarPlus, Check, CreditCard, RefreshCcw, Video, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
+import { AppointmentPaymentDialog } from "@/components/parent/AppointmentPaymentDialog";
 import { useRecords } from "@/hooks/useRecords";
 import { useI18n, formatDate } from "@/lib/i18n";
 import { googleCalendarUrl } from "@/lib/calendar";
@@ -27,6 +28,7 @@ const TONE = {
 function AppointmentsPage() {
   const { t, lang } = useI18n();
   const [tab, setTab] = useState("upcoming");
+  const [payTarget, setPayTarget] = useState(null);
   const { items, reload } = useRecords("Appointment", {}, { sort: "date" });
 
   const today = new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString().slice(0, 10);
@@ -102,6 +104,20 @@ function AppointmentsPage() {
                 </span>
                 {appointment.session_mode !== "online" && appointment.location && <span>· {appointment.location}</span>}
               </div>
+              {appointment.status === "confirmed" && appointment.payment_status === "paid" && (
+                <p className="mt-2 inline-flex items-center gap-1 rounded-full bg-mint/15 px-3 py-1 text-[10px] font-black text-mint">
+                  <Check className="h-3 w-3" /> {t("parent.paid")}
+                </p>
+              )}
+              {appointment.status === "confirmed" && appointment.payment_status !== "paid" && appointment.price > 0 && (
+                <div className="mt-2">
+                  <p className="text-[11px] font-bold text-ink/50">{t("parent.payConfirmed")}</p>
+                  <Button className="mt-1.5 h-10 rounded-full text-xs font-black" onClick={() => setPayTarget(appointment)}>
+                    <CreditCard className="me-1.5 h-3.5 w-3.5" />
+                    {t("parent.payNow")}
+                  </Button>
+                </div>
+              )}
               {appointment.status !== "cancelled" && (
                 <a
                   href={googleCalendarUrl(appointment, lang)}
@@ -143,6 +159,13 @@ function AppointmentsPage() {
           ))}
         </div>
       )}
+
+      <AppointmentPaymentDialog
+        appointment={payTarget}
+        open={!!payTarget}
+        onOpenChange={(value) => !value && setPayTarget(null)}
+        onPaid={reload}
+      />
     </div>
   );
 }

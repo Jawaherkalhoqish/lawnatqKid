@@ -42,7 +42,7 @@ function RootComponent() {
       <LanguageProvider>
         <AudioProvider>
           <Outlet />
-          <Toaster position="top-center" />
+          <Toaster position="top-center" offset={18} duration={6000} closeButton expand />
         </AudioProvider>
       </LanguageProvider>
     </AuthProvider>

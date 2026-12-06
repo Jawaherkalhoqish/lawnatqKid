@@ -5,6 +5,7 @@ import { base44 } from "@/api/base44Client";
 import { useI18n } from "@/lib/i18n";
 import { ASSETS } from "@/lib/assets";
 import { Image } from "@/components/ui/image";
+import { PrivateImage } from "@/components/media/PrivateImage";
 import { MoodPicker } from "@/components/kid/MoodPicker";
 
 export const Route = createFileRoute("/_authed/kid/$childId/")({
@@ -59,8 +60,13 @@ function KidHome() {
     <div className="space-y-6">
       <div className="lq-card relative overflow-hidden bg-gradient-to-br from-white via-[#FBF3FF] to-[#FFF3F7] p-5 text-center">
         <div className="lq-blob -left-6 -top-6 h-24 w-24 bg-coral/30" aria-hidden="true" />
+        <div className="relative mx-auto mb-2 grid h-16 w-16 place-items-center overflow-hidden rounded-3xl bg-gradient-to-br from-grape/20 via-coral/15 to-sky/20">
+          {child?.photo && (
+            <PrivateImage fileUri={child.photo} alt={child?.name || ""} className="h-full w-full" />
+          )}
+        </div>
         <h1 className="relative text-2xl font-black text-ink sm:text-3xl">
-          {t("kid.hello")} {child?.name} {child?.avatar || "🌟"}
+          {t("kid.hello")} {child?.name}
         </h1>
         <p className="relative mt-1 text-sm font-bold text-ink/55">{t("kid.choose")}</p>
       </div>

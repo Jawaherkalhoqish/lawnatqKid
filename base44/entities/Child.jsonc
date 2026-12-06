@@ -28,7 +28,11 @@
     },
     "avatar": {
       "type": "string",
-      "description": "Avatar emoji"
+      "description": "Legacy emoji avatar (no longer shown)"
+    },
+    "photo": {
+      "type": "string",
+      "description": "Private file URI of the photo the parent uploaded for the child"
     },
     "pin_code": {
       "type": "string",

@@ -153,7 +153,12 @@ function NotesPage() {
             </DialogTrigger>
             <DialogContent className="rounded-3xl sm:max-w-md">
               <DialogHeader>
-                <DialogTitle>{t("parent.shareReport")}</DialogTitle>
+                <DialogTitle>
+                  {t("parent.shareReport")}
+                  {children.find((item) => item.id === childId)?.name
+                    ? ` · ${children.find((item) => item.id === childId).name}`
+                    : ""}
+                </DialogTitle>
               </DialogHeader>
               <div className="space-y-4">
                 <div>

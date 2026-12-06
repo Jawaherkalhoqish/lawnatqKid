@@ -38,13 +38,17 @@ export const listChatThreads = createServerFn({ method: "GET" })
       ),
     );
 
+    // A conversation only opens once the specialist has accepted the request.
+    const accepted = appointments.filter((item) => ["confirmed", "completed"].includes(item.status));
+    const allowedPairs = new Set(accepted.map((item) => `${item.parent_id}|${item.specialist_id}`));
+
     const threads = new Map();
     const ensure = (key, seed) => {
       if (!threads.has(key)) threads.set(key, { key, ...seed, last: "", at: "", unread: 0 });
       return threads.get(key);
     };
 
-    for (const appointment of appointments) {
+    for (const appointment of accepted) {
       const key = isSpecialist ? appointment.parent_id : appointment.specialist_id;
       if (!key) continue;
       ensure(key, {
@@ -56,6 +60,7 @@ export const listChatThreads = createServerFn({ method: "GET" })
     }
 
     for (const message of messages) {
+      if (!allowedPairs.has(`${message.parent_id}|${message.specialist_id}`)) continue;
       const key = isSpecialist ? message.parent_id : message.specialist_id;
       const thread = ensure(key, {
         title: isSpecialist ? message.parent_name || "ولي أمر" : message.specialist_name || "مختص",
@@ -84,6 +89,15 @@ export const listChatMessages = createServerFn({ method: "POST" })
     const profile = await ownProfile(service, context.user.id);
     const allowed = (profile && profile.id === data.specialist_id) || data.parent_id === context.user.id;
     if (!allowed) throw Object.assign(new Error("Forbidden"), { status: 403 });
+
+    const accepted = toArray(
+      await service.entities.Appointment.filter({
+        parent_id: data.parent_id,
+        specialist_id: data.specialist_id,
+        status: { $in: ["confirmed", "completed"] },
+      }),
+    );
+    if (accepted.length === 0) throw Object.assign(new Error("Forbidden"), { status: 403 });
 
     return toArray(
       await service.entities.Message.filter(
@@ -138,8 +152,9 @@ export const sendChatMessage = createServerFn({ method: "POST" })
     const appointments = toArray(
       await service.entities.Appointment.filter({ parent_id: parentId, specialist_id: profile.id }),
     );
-    const appointment = appointments[0] || null;
-    if (!asSpecialist && !appointment) return { ok: false, reason: "no_appointment" };
+    // Chat stays closed until the specialist accepts the appointment request.
+    const appointment = appointments.find((item) => ["confirmed", "completed"].includes(item.status)) || null;
+    if (!appointment) return { ok: false, reason: "no_appointment" };
 
     const body = data.body.trim();
     if (!body) return { ok: false, reason: "empty" };

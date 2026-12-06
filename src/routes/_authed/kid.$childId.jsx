@@ -172,7 +172,9 @@ function KidLayout() {
             <p className="truncate text-sm font-black text-ink">
               {lang === "ar" ? `${t("kid.hello")} ${child.name}!` : `${t("kid.hello")}, ${child.name}!`}
             </p>
-            <p className="text-[10px] font-bold text-ink/40">{child.avatar} {child.age}</p>
+            <p className="text-[10px] font-bold text-ink/40">
+              {t("parent.age")}: {child.age}
+            </p>
           </div>
           <Link to="/kid/$childId" params={{ childId }}>
             <Button variant="outline" size="icon" className="h-11 w-11 rounded-2xl" aria-label={t("kid.home")}>

@@ -9,15 +9,27 @@ export const MOODS = [
 
 export const moodByKey = (key) => MOODS.find((m) => m.key === key) || null;
 
-export const AVATARS = ["🦄", "🐼", "🦊", "🐨", "🐧", "🦋", "🐳", "🌟", "🐰", "🦁", "🐝", "🐙"];
-
-export const COLORS = [
-  "#E53935", "#F06292", "#EC407A", "#FF6B8B", "#FF8A65", "#FB8C00",
-  "#FFB800", "#FDD835", "#FFF176", "#7CB342", "#8BC34A", "#00C896",
-  "#26A69A", "#26C6DA", "#38BDF8", "#1E88E5", "#1A237E", "#5E35B1",
-  "#8A4FFF", "#B39DDB", "#E1BEE7", "#8D6E63", "#9E9E9E", "#424242",
-  "#000000", "#FFFFFF", "#FF7043", "#A052FF", "#00BCD4", "#C0CA33",
+// Approved drawing palette — 14 base colours, each with a light, base and dark shade.
+// Only these colours are offered in free drawing and complete-the-drawing.
+export const DRAWING_PALETTE = [
+  { key: "red", ar: "أحمر", en: "Red", shades: ["#FFCDD2", "#E53935", "#B71C1C"] },
+  { key: "yellow", ar: "أصفر", en: "Yellow", shades: ["#FFF59D", "#FDD835", "#F9A825"] },
+  { key: "blue", ar: "أزرق", en: "Blue", shades: ["#90CAF9", "#1E88E5", "#0D47A1"] },
+  { key: "light_green", ar: "أخضر فاتح", en: "Light green", shades: ["#DCEDC8", "#8BC34A", "#558B2F"] },
+  { key: "dark_green", ar: "أخضر غامق", en: "Dark green", shades: ["#A5D6A7", "#2E7D32", "#1B5E20"] },
+  { key: "sky", ar: "سماوي", en: "Sky blue", shades: ["#B3E5FC", "#4FC3F7", "#0288D1"] },
+  { key: "navy", ar: "كحلي", en: "Navy", shades: ["#9FA8DA", "#303F9F", "#1A237E"] },
+  { key: "purple", ar: "بنفسجي", en: "Purple", shades: ["#D1B3FF", "#8A4FFF", "#5E35B1"] },
+  { key: "pink", ar: "بينك", en: "Pink", shades: ["#F8BBD0", "#EC407A", "#AD1457"] },
+  { key: "black", ar: "أسود", en: "Black", shades: ["#616161", "#212121", "#000000"] },
+  { key: "light_brown", ar: "بني فاتح", en: "Light brown", shades: ["#E7D7C9", "#C8A27A", "#A1887F"] },
+  { key: "dark_brown", ar: "بني غامق", en: "Dark brown", shades: ["#8D6E63", "#5D4037", "#3E2723"] },
+  { key: "gray", ar: "رمادي", en: "Grey", shades: ["#E0E0E0", "#9E9E9E", "#616161"] },
+  { key: "mauve", ar: "موف", en: "Mauve", shades: ["#E1BEE7", "#B39DDB", "#7B1FA2"] },
 ];
+
+// Names handed to the drawing analysis so it describes the same approved colours.
+export const PALETTE_NAMES = DRAWING_PALETTE.map((color) => color.en);
 
 export const WEEKDAYS = [
   { value: 0, ar: "الأحد", en: "Sunday" },

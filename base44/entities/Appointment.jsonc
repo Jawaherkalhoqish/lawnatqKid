@@ -1,7 +1,7 @@
 {
   "name": "Appointment",
   "type": "object",
-  "description": "An appointment booked by a parent with an approved specialist.",
+  "description": "An appointment booked by a parent with an approved specialist. Payment happens only after the specialist confirms the request.",
   "properties": {
     "parent_id": {
       "type": "string"
@@ -54,6 +54,23 @@
         "purple"
       ],
       "default": "pending"
+    },
+    "payment_status": {
+      "type": "string",
+      "enum": [
+        "unpaid",
+        "paid"
+      ],
+      "enumColors": [
+        "yellow",
+        "green"
+      ],
+      "default": "unpaid",
+      "description": "Payment is only requested after the specialist confirms the appointment"
+    },
+    "paid_at": {
+      "type": "string",
+      "format": "date-time"
     },
     "notes": {
       "type": "string"

@@ -1,5 +1,6 @@
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 import { AuthGateError, requireSignedIn } from "@/components/auth/AuthGate";
+import NotificationToaster from "@/components/notifications/NotificationToaster";
 import { DEV_ADMIN_USER, isDevAdmin } from "@/lib/devAdmin";
 
 // The real gate first: a signed-in visitor (any role) passes exactly as before.
@@ -20,5 +21,10 @@ export const Route = createFileRoute("/_authed")({
   ssr: false,
   beforeLoad: gate,
   errorComponent: AuthGateError,
-  component: () => <Outlet />,
+  component: () => (
+    <>
+      <NotificationToaster />
+      <Outlet />
+    </>
+  ),
 });

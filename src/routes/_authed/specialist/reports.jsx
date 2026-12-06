@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { FileHeart, Loader2, Send } from "lucide-react";
 import { toast } from "sonner";
 import { addSpecialistNote, getSharedChildReport, listMyShares } from "@/lib/server-fns";
-import { useI18n, formatDate } from "@/lib/i18n";
+import { useI18n, formatDate, formatDateTime } from "@/lib/i18n";
 import { PrivateImage } from "@/components/media/PrivateImage";
 import { moodByKey } from "@/lib/kidData";
 import { EmptyState } from "@/components/dashboard/Panels";
@@ -49,6 +49,12 @@ function SharedReports() {
     }
   }
 
+  async function reloadReport() {
+    if (!report) return;
+    const result = await getSharedChildReport({ data: { share_id: report.share.id } }).catch(() => null);
+    if (result?.ok) setReport(result);
+  }
+
   async function saveNote() {
     if (!note.trim() || !report) return;
     setBusy(true);
@@ -60,6 +66,7 @@ function SharedReports() {
       }
       toast.success(t("common.saved"));
       setNote("");
+      await reloadReport();
     } catch (err) {
       toast.error(err?.message || t("common.error"));
     } finally {
@@ -102,26 +109,48 @@ function SharedReports() {
       )}
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto rounded-3xl sm:max-w-2xl">
+        <DialogContent className="max-h-[90vh] overflow-y-auto rounded-3xl sm:max-w-3xl">
           <DialogHeader>
-            <DialogTitle>{report?.child?.name || "—"}</DialogTitle>
+            <DialogTitle>
+              {report?.child?.name || report?.share?.child_name || "—"} · {t("spec.childFile")}
+            </DialogTitle>
           </DialogHeader>
           {!report ? (
             <p className="py-6 text-center text-sm font-bold text-ink/40">{t("common.loading")}</p>
           ) : (
-            <div className="space-y-4">
-              <p className="text-xs font-bold text-ink/50">
-                {t("spec.shareScopeLabel")}: {(report.share.scope || []).join(" · ")}
-              </p>
+            <div className="space-y-5">
+              <div className="flex flex-wrap items-center gap-2 rounded-2xl bg-muted/60 px-4 py-3">
+                {report.child && (
+                  <p className="text-sm font-black text-ink">
+                    {report.child.name} · {t("parent.age")} {report.child.age}
+                  </p>
+                )}
+                <span className="text-[11px] font-bold text-ink/45">
+                  {t("spec.shareScopeLabel")}: {(report.share.scope || []).join(" · ")}
+                </span>
+              </div>
 
               {report.drawings.length > 0 && (
                 <section>
                   <h3 className="mb-2 text-sm font-black text-ink">{t("parent.drawings")}</h3>
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                  <div className="space-y-3">
                     {report.drawings.map((drawing) => (
                       <div key={drawing.id} className="overflow-hidden rounded-2xl border border-border">
-                        <PrivateImage fileUri={drawing.image_url} alt={drawing.title || ""} className="h-24 w-full" />
-                        <p className="truncate px-2 py-1 text-[10px] font-bold text-ink/60">{drawing.title || "—"}</p>
+                        <div className="aspect-[4/3] w-full bg-white">
+                          <PrivateImage
+                            fileUri={drawing.image_url}
+                            alt={drawing.title || ""}
+                            fittingType="fit"
+                            className="h-full w-full"
+                          />
+                        </div>
+                        <div className="px-3 py-2">
+                          <p className="text-xs font-black text-ink">{drawing.title || "—"}</p>
+                          <p className="text-[10px] font-bold text-ink/40">{formatDate(drawing.created_date, lang)}</p>
+                          {drawing.description && (
+                            <p className="mt-1 text-[11px] leading-relaxed text-ink/60">“{drawing.description}”</p>
+                          )}
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -131,10 +160,15 @@ function SharedReports() {
               {report.stories.length > 0 && (
                 <section>
                   <h3 className="mb-2 text-sm font-black text-ink">{t("parent.stories")}</h3>
-                  <ul className="space-y-1">
+                  <ul className="space-y-2">
                     {report.stories.map((story) => (
-                      <li key={story.id} className="rounded-2xl bg-muted/60 px-3 py-2 text-xs font-bold text-ink/65">
-                        {story.title}
+                      <li key={story.id} className="rounded-2xl bg-muted/60 px-3 py-2">
+                        <p className="text-xs font-black text-ink">{story.title}</p>
+                        {(story.pages || []).length > 0 && (
+                          <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-ink/55">
+                            {(story.pages || []).map((page) => page.text).join(" ")}
+                          </p>
+                        )}
                       </li>
                     ))}
                   </ul>
@@ -154,6 +188,38 @@ function SharedReports() {
                 </section>
               )}
 
+              {(report.activities || []).length > 0 && (
+                <section>
+                  <h3 className="mb-2 text-sm font-black text-ink">{t("spec.childActivity")}</h3>
+                  <ul className="space-y-1">
+                    {report.activities.slice(0, 20).map((activity) => (
+                      <li key={activity.id} className="flex items-center justify-between gap-2 rounded-xl bg-muted/50 px-3 py-1.5">
+                        <span className="truncate text-[11px] font-bold text-ink/65">{activity.title || activity.activity_type}</span>
+                        <span className="shrink-0 text-[10px] font-bold text-ink/40">
+                          {formatDate(activity.completed_at || activity.created_date, lang)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
+
+              <section>
+                <h3 className="mb-2 text-sm font-black text-ink">{t("spec.childNotes")}</h3>
+                {(report.notes || []).length === 0 ? (
+                  <p className="rounded-2xl bg-muted/50 px-3 py-2 text-[11px] font-bold text-ink/45">{t("parent.empty")}</p>
+                ) : (
+                  <ul className="space-y-2">
+                    {(report.notes || []).map((item) => (
+                      <li key={item.id} className="rounded-2xl bg-sky/10 px-3 py-2">
+                        <p className="text-xs leading-relaxed text-ink/80">{item.content}</p>
+                        <p className="mt-1 text-[10px] font-bold text-ink/40">{formatDateTime(item.created_date, lang)}</p>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+
               <section>
                 <h3 className="mb-2 text-sm font-black text-ink">{t("spec.addNote")}</h3>
                 <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} className="rounded-2xl" maxLength={2000} placeholder={t("spec.writeNote")} />
@@ -161,6 +227,7 @@ function SharedReports() {
                   {busy ? <Loader2 className="me-2 h-4 w-4 animate-spin" /> : <Send className="me-2 h-4 w-4" />}
                   {t("common.submit")}
                 </Button>
+                <p className="mt-2 text-[10px] font-bold leading-relaxed text-ink/40">{t("spec.noteVisibility")}</p>
               </section>
             </div>
           )}

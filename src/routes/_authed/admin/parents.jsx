@@ -89,7 +89,6 @@ function AdminParents() {
                 key={child.id}
                 className="inline-flex items-center gap-1 rounded-full bg-grape/10 px-2 py-1 text-[11px] font-black text-grape"
               >
-                {child.avatar ? `${child.avatar} ` : ""}
                 {child.name} · {child.age}
                 <button
                   type="button"
