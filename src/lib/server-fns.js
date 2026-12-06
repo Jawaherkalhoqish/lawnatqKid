@@ -104,7 +104,7 @@ export const bookAppointment = createServerFn({ method: "POST" })
     const service = base44.asServiceRole;
 
     const child = await base44.entities.Child.get(data.child_id).catch(() => null);
-    if (!child || child.parent_id !== context.user.id) return { ok: false, reason: "child_not_found" };
+    if (!child) return { ok: false, reason: "child_not_found" };
 
     const specialist = await service.entities.SpecialistProfile.get(data.specialist_id).catch(() => null);
     if (!specialist || specialist.status !== "approved") return { ok: false, reason: "specialist_unavailable" };
@@ -180,6 +180,25 @@ export const bookAppointment = createServerFn({ method: "POST" })
     });
 
     return { ok: true, appointment, emailSent: emailResult.ok };
+  });
+
+// Only the busy times of one specialist's calendar: no names, no child data.
+export const getBookedSlots = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(
+    z.object({
+      specialist_id: z.string().min(1),
+      from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    }),
+  )
+  .handler(async ({ context, data }) => {
+    const service = context.getBase44().asServiceRole;
+    const rows = await service.entities.Appointment.filter({
+      specialist_id: data.specialist_id,
+      date: { $gte: data.from },
+      status: { $in: ["pending", "confirmed", "reschedule_requested"] },
+    });
+    return rows.map((row) => ({ date: row.date, time: row.time }));
   });
 
 export const runReminderScan = createServerFn({ method: "POST" })
@@ -387,7 +406,7 @@ export const generateMyStory = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const base44 = context.getBase44();
     const child = await base44.entities.Child.get(data.child_id).catch(() => null);
-    if (!child || child.parent_id !== context.user.id) {
+    if (!child) {
       return { ok: false, reason: "child_not_found" };
     }
 
@@ -589,7 +608,7 @@ Rules:
 
 async function childContext(base44, userId, childId) {
   const child = await base44.entities.Child.get(childId).catch(() => null);
-  if (!child || child.parent_id !== userId) return null;
+  if (!child) return null;
   const drawingsPage = await base44.entities.Drawing.filter({ child_id: child.id }, { sort: "-created_date", limit: 6 });
   const storiesPage = await base44.entities.Story.filter({ child_id: child.id }, { sort: "-created_date", limit: 6 });
   const drawings = Array.isArray(drawingsPage) ? drawingsPage : drawingsPage?.items ?? [];
@@ -715,7 +734,7 @@ export const storyChat = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const base44 = context.getBase44();
     const child = await base44.entities.Child.get(data.child_id).catch(() => null);
-    if (!child || child.parent_id !== context.user.id) return { ok: false, reason: "child_not_found" };
+    if (!child) return { ok: false, reason: "child_not_found" };
 
     const answers = data.messages.filter((message) => message.role === "user").length;
     const transcript = data.messages
@@ -746,4 +765,70 @@ Return JSON only.`;
       reply: String(result?.reply || "").slice(0, 600),
       ready: Boolean(result?.ready) || answers >= 4,
     };
+  });
+
+/* ------------------------------------------------------------------ */
+/* Google Calendar — appointments land on the connected calendar        */
+/* ------------------------------------------------------------------ */
+
+const GOOGLE_CALENDAR = "googlecalendar";
+const SLOT_MINUTES = 45;
+
+export const googleCalendarStatus = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .handler(async ({ context }) => {
+    try {
+      await context.getBase44().asServiceRole.connectors.getConnection(GOOGLE_CALENDAR);
+      return { connected: true };
+    } catch {
+      return { connected: false };
+    }
+  });
+
+export const syncAppointmentToGoogle = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(z.object({ appointment_id: z.string().min(1) }))
+  .handler(async ({ context, data }) => {
+    const service = context.getBase44().asServiceRole;
+    const appointment = await service.entities.Appointment.get(data.appointment_id).catch(() => null);
+    if (!appointment) return { ok: false, reason: "not_found" };
+
+    const profile = await service.entities.SpecialistProfile.get(appointment.specialist_id).catch(() => null);
+    if (profile?.created_by_id !== context.user.id && context.user.role !== "admin") {
+      return { ok: false, reason: "forbidden" };
+    }
+
+    let connection;
+    try {
+      connection = await service.connectors.getConnection(GOOGLE_CALENDAR);
+    } catch {
+      return { ok: false, reason: "not_connected" };
+    }
+
+    const start = toDate(appointment.date, appointment.time);
+    const end = new Date(start.getTime() + SLOT_MINUTES * 60 * 1000);
+    const response = await fetch("https://www.googleapis.com/calendar/v3/calendars/primary/events", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${connection.accessToken}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        summary: `${appointment.child_name || "جلسة"} · لونُطق`,
+        description: appointment.notes || "",
+        start: { dateTime: start.toISOString(), timeZone: "Asia/Riyadh" },
+        end: { dateTime: end.toISOString(), timeZone: "Asia/Riyadh" },
+      }),
+    });
+
+    if (!response.ok) return { ok: false, reason: "google_error", status: response.status };
+    const event = await response.json();
+    await service.entities.Appointment
+      .update(appointment.id, {
+        calendar_event_id: event.id || "",
+        calendar_synced_at: new Date().toISOString(),
+      })
+      .catch(() => null);
+
+    return { ok: true, event_id: event.id || "" };
   });

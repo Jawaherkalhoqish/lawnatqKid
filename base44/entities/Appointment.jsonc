@@ -20,7 +20,7 @@
     },
     "specialist_id": {
       "type": "string",
-      "description": "User id of the specialist"
+      "description": "Id of the SpecialistProfile record"
     },
     "specialist_name": {
       "type": "string"
@@ -60,6 +60,14 @@
     },
     "specialist_note": {
       "type": "string"
+    },
+    "calendar_event_id": {
+      "type": "string",
+      "description": "Google Calendar event id after the appointment was pushed to the calendar"
+    },
+    "calendar_synced_at": {
+      "type": "string",
+      "format": "date-time"
     }
   },
   "required": [

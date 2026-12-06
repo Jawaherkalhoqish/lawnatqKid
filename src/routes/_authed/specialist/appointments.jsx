@@ -1,8 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Check, CheckCircle2, X } from "lucide-react";
+import { CalendarPlus, Check, CheckCircle2, X } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
+import { syncAppointmentToGoogle } from "@/lib/server-fns";
 import { useRecords } from "@/hooks/useRecords";
 import { useI18n, formatDate } from "@/lib/i18n";
 import { EmptyState } from "@/components/dashboard/Panels";
@@ -38,6 +39,26 @@ function SpecialistAppointments() {
     await base44.entities.Appointment.update(appointment.id, { status });
     toast.success(t("common.saved"));
     reload();
+  }
+
+  async function pushToGoogle(appointment) {
+    try {
+      const result = await syncAppointmentToGoogle({ data: { appointment_id: appointment.id } });
+      if (result?.ok) {
+        toast.success(t("spec.googleSynced"));
+        reload();
+        return;
+      }
+      toast.error(
+        result?.reason === "not_connected"
+          ? lang === "ar"
+            ? "لم يُربط تقويم جوجل بعد."
+            : "Google Calendar is not connected yet."
+          : t("common.error"),
+      );
+    } catch (error) {
+      toast.error(error?.message || t("common.error"));
+    }
   }
 
   async function saveNote(appointment) {

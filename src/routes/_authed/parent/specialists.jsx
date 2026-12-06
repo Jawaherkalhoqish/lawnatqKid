@@ -4,7 +4,7 @@ import { CalendarPlus, Stethoscope } from "lucide-react";
 import { useRecords } from "@/hooks/useRecords";
 import { useI18n } from "@/lib/i18n";
 import { WEEKDAYS } from "@/lib/kidData";
-import { BookAppointmentDialog } from "@/components/parent/BookAppointmentDialog";
+import { SpecialistCalendar } from "@/components/specialists/SpecialistCalendar";
 import { EmptyState } from "@/components/dashboard/Panels";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -22,7 +22,9 @@ function SpecialistsDirectory() {
   const [booking, setBooking] = useState(null);
 
   function windowsFor(specialist) {
-    return availability.filter((slot) => slot.specialist_id === specialist.created_by_id);
+    return availability.filter(
+      (slot) => slot.specialist_id === specialist.created_by_id || slot.specialist_id === specialist.id,
+    );
   }
 
   return (
@@ -111,13 +113,16 @@ function SpecialistsDirectory() {
         </DialogContent>
       </Dialog>
 
-      {booking && (
-        <BookAppointmentDialog
-          specialist={booking}
-          open={!!booking}
-          onOpenChange={(value) => !value && setBooking(null)}
-        />
-      )}
+      <Dialog open={!!booking} onOpenChange={(value) => !value && setBooking(null)}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto rounded-3xl sm:max-w-xl">
+          <DialogHeader>
+            <DialogTitle>
+              {t("spec.book")} · {booking?.full_name}
+            </DialogTitle>
+          </DialogHeader>
+          {booking && <SpecialistCalendar specialist={booking} onBooked={() => setBooking(null)} />}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

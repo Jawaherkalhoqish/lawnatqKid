@@ -7,6 +7,9 @@ import { SectionHeading } from "@/components/site/SectionHeading";
 import { SpecialistFields } from "@/components/site/SpecialistFields";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { SpecialistCalendar } from "@/components/specialists/SpecialistCalendar";
+import { useAuth } from "@/lib/AuthContext";
 
 export const Route = createFileRoute("/_site/specialists")({
   head: () => ({
@@ -24,8 +27,19 @@ export const Route = createFileRoute("/_site/specialists")({
 
 function SpecialistsPage() {
   const { t } = useI18n();
+  const { isAuthenticated, isLoadingAuth, navigateToLogin } = useAuth();
   const [items, setItems] = useState(null);
   const [field, setField] = useState("all");
+  const [booking, setBooking] = useState(null);
+
+  function openBooking(specialist) {
+    if (isLoadingAuth) return;
+    if (!isAuthenticated) {
+      navigateToLogin();
+      return;
+    }
+    setBooking(specialist);
+  }
 
   useEffect(() => {
     let active = true;
@@ -142,11 +156,13 @@ function SpecialistsPage() {
                     </div>
                   )}
                 </dl>
-                <Button asChild variant="outline" className="mt-5 h-11 w-full rounded-full font-black">
-                  <Link to="/parent/specialists">
-                    <CalendarCheck className="me-2 h-4 w-4" />
-                    {t("spec.book")}
-                  </Link>
+                <Button
+                  type="button"
+                  className="mt-5 h-11 w-full rounded-full font-black"
+                  onClick={() => openBooking(specialist)}
+                >
+                  <CalendarCheck className="me-2 h-4 w-4" />
+                  {t("spec.book")}
                 </Button>
               </article>
             ))}
@@ -154,6 +170,17 @@ function SpecialistsPage() {
         </>
       )}
       </div>
+
+      <Dialog open={!!booking} onOpenChange={(value) => !value && setBooking(null)}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto rounded-3xl sm:max-w-xl">
+          <DialogHeader>
+            <DialogTitle>
+              {t("spec.book")} · {booking?.full_name}
+            </DialogTitle>
+          </DialogHeader>
+          {booking && <SpecialistCalendar specialist={booking} onBooked={() => setBooking(null)} />}
+        </DialogContent>
+      </Dialog>
     </section>
   );
 }

@@ -22,3 +22,16 @@ export function slotsForDate(availability, dateStr, stepMinutes = 45) {
 export function todayIso() {
   return new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
+
+// The next `count` days (Asia/Riyadh), starting today, as YYYY-MM-DD strings.
+export function nextDays(count = 21) {
+  const [year, month, day] = todayIso().split("-").map(Number);
+  const start = Date.UTC(year, month - 1, day);
+  return Array.from({ length: count }, (_, index) =>
+    new Date(start + index * 24 * 60 * 60 * 1000).toISOString().slice(0, 10),
+  );
+}
+
+export function weekdayOf(dateStr) {
+  return new Date(`${dateStr}T00:00:00+03:00`).getDay();
+}
