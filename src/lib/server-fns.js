@@ -943,7 +943,7 @@ export const analyzeDrawing = createServerFn({ method: "POST" })
 How to work:
 1. Scan the whole page: corners, edges, centre, background.
 2. List EVERY separate element you can actually see: each object, person, animal, tree, sun, house, vehicle, shape, line, scribble, letter, number, symbol or text.
-   For each element give "name" (2-5 words) and "detail": where it is on the page (top / bottom / left / right / centre), its colours, its size compared to the page, and how it is drawn.
+   For each element give "name" (2-5 words) and "detail": a warm, vivid description of that one part in 2 short sentences - what it is, its colours, where it sits on the page (top / bottom / left / right / centre), its size compared to the page, and the most charming thing about the way it is drawn. Stay faithful to the picture while making the wording lively and creative.
 3. Note the colours actually used.
 4. Write "summary": 3-5 sentences that walk through the whole drawing - the main subject first, then what surrounds it, then the background, then the general style (crayon, marker, pencil, digital brush, flat fills, outlines).
 
@@ -989,20 +989,25 @@ Return JSON only.`;
     const list = (value, max, length) =>
       Array.isArray(value) ? value.slice(0, max).map((item) => String(item).slice(0, length)) : [];
 
-    return {
-      ok: true,
+    const analysis = {
       summary,
       parts: Array.isArray(result?.parts)
         ? result.parts
             .slice(0, 12)
             .map((part) => ({
               name: String(part?.name || "").slice(0, 60),
-              detail: String(part?.detail || "").slice(0, 200),
+              detail: String(part?.detail || "").slice(0, 240),
             }))
             .filter((part) => part.name)
         : [],
       colors: list(result?.colors, 10, 20),
       themes: list(result?.themes, 5, 40),
       words: list(result?.words, 6, 40),
+      at: new Date().toISOString(),
     };
+
+    // Cached on the drawing so the parent sees it instantly next time.
+    await base44.entities.Drawing.update(drawing.id, { analysis }).catch(() => null);
+
+    return { ok: true, ...analysis };
   });

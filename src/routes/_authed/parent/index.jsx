@@ -7,6 +7,7 @@ import { useI18n, formatDate } from "@/lib/i18n";
 import { StatCard, Panel, EmptyState } from "@/components/dashboard/Panels";
 import { Button } from "@/components/ui/button";
 import { PrivateImage } from "@/components/media/PrivateImage";
+import { CreativityCharts } from "@/components/parent/CreativityCharts";
 
 export const Route = createFileRoute("/_authed/parent/")({
   component: ParentOverview,
@@ -40,6 +41,8 @@ function ParentOverview() {
         <StatCard icon={BookOpen} label={t("parent.storiesCount")} value={counts.stories} tone="bg-sky/10 text-sky" />
         <StatCard icon={ListChecks} label={t("parent.completedCount")} value={counts.activities} tone="bg-mint/10 text-mint" />
       </div>
+
+      <CreativityCharts />
 
       <div className="grid gap-5 lg:grid-cols-2">
         <Panel

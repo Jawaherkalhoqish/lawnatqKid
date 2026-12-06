@@ -66,7 +66,16 @@ export function ActivityDrawings({ childId }) {
     }
   }
 
-  const activeAnalysis = active ? analysis[active.id] : null;
+  function openDrawing(drawing) {
+    setActive(drawing);
+    if (drawing.analysis?.summary) {
+      setAnalysis((prev) => ({ ...prev, [drawing.id]: drawing.analysis }));
+      return;
+    }
+    runAnalysis(drawing);
+  }
+
+  const activeAnalysis = active ? analysis[active.id] || active.analysis : null;
 
   return (
     <section className="space-y-4">
@@ -99,7 +108,7 @@ export function ActivityDrawings({ childId }) {
             <button
               key={drawing.id}
               type="button"
-              onClick={() => setActive(drawing)}
+              onClick={() => openDrawing(drawing)}
               className="lq-card lq-card-hover overflow-hidden text-start"
             >
               <PrivateImage fileUri={drawing.image_url} alt={drawing.title || ""} className="h-44 w-full" />
@@ -153,7 +162,11 @@ export function ActivityDrawings({ childId }) {
                     ) : (
                       <Sparkles className="me-1.5 h-3.5 w-3.5" />
                     )}
-                    {analyzing ? t("parent.analyzing") : t("parent.analyzeDrawing")}
+                    {analyzing
+                      ? t("parent.analyzing")
+                      : activeAnalysis
+                        ? t("parent.reanalyze")
+                        : t("parent.analyzeDrawing")}
                   </Button>
                 </div>
 

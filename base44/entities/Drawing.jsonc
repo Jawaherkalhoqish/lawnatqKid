@@ -42,6 +42,51 @@
     "language": {
       "type": "string",
       "default": "ar"
+    },
+    "analysis": {
+      "type": "object",
+      "description": "Cached descriptive analysis of the drawing: summary, every part, colours, themes and the child's words. Descriptive only, never a diagnosis.",
+      "properties": {
+        "summary": {
+          "type": "string"
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "detail": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "colors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "themes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "words": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
     }
   },
   "required": [
