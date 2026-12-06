@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Apple, Check, CreditCard, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { base44 } from "@/api/base44Client";
+import { useServerFn } from "@tanstack/react-start";
+import { payAppointment } from "@/lib/server-fns";
 import { useI18n, formatDate } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,6 +11,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 // Payment is only offered after the specialist confirms the appointment.
 export function AppointmentPaymentDialog({ appointment, open, onOpenChange, onPaid }) {
   const { t, lang } = useI18n();
+  const payNow = useServerFn(payAppointment);
   const [step, setStep] = useState("pay");
   const [busy, setBusy] = useState(false);
   const [card, setCard] = useState({ name: "", number: "", expiry: "", cvc: "" });
@@ -26,10 +28,17 @@ export function AppointmentPaymentDialog({ appointment, open, onOpenChange, onPa
     if (!appointment || busy) return;
     setBusy(true);
     try {
-      await base44.entities.Appointment.update(appointment.id, {
-        payment_status: "paid",
-        paid_at: new Date().toISOString(),
-      });
+      const result = await payNow({ data: { appointment_id: appointment.id } });
+      if (!result?.ok) {
+        toast.error(
+          result?.reason === "not_confirmed"
+            ? lang === "ar"
+              ? "الموعد لم يُؤكَّد بعد من المختص."
+              : "The appointment is not confirmed yet."
+            : t("common.error"),
+        );
+        return;
+      }
       setStep("done");
       toast.success(lang === "ar" ? "تم الدفع بنجاح" : "Payment successful");
       onPaid?.();

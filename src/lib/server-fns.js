@@ -72,6 +72,35 @@ function bookingEmailHtml({ parentName, childName, specialistName, date, time, m
 </body></html>`;
 }
 
+// Payment confirmation: the amount received, the appointment and its status.
+function paymentEmailHtml({ parentName, childName, specialistName, date, time, priceLabel, ar }) {
+  return `<!doctype html><html dir="${ar ? "rtl" : "ltr"}"><body style="margin:0;padding:24px;background:#faf5ff;font-family:Tajawal,Arial,sans-serif">
+  <div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e7dcf9;border-radius:24px;overflow:hidden">
+    <div style="background:#8a4fff;padding:22px 24px;color:#ffffff">
+      <p style="margin:0;font-size:20px;font-weight:800">لونُطق | LAWNATQ</p>
+      <p style="margin:6px 0 0;font-size:14px;opacity:.92">${ar ? "تأكيد الدفع" : "Payment confirmed"}</p>
+    </div>
+    <div style="padding:24px">
+      <p style="margin:0 0 12px;font-size:16px;color:#1e152a">${ar ? `مرحبًا ${parentName}،` : `Hello ${parentName},`}</p>
+      <p style="margin:0 0 16px;font-size:14px;line-height:1.8;color:#4b4458">
+        ${
+          ar
+            ? `تم استلام مبلغ <strong>${priceLabel}</strong> بنجاح لموعد <strong>${childName}</strong> مع <strong>${specialistName}</strong>. موعدك مؤكد الآن.`
+            : `We received <strong>${priceLabel}</strong> for <strong>${childName}</strong>'s appointment with <strong>${specialistName}</strong>. Your appointment is now confirmed.`
+        }
+      </p>
+      <table style="width:100%;border-collapse:collapse;background:#faf5ff;border-radius:16px">
+        <tr><td style="padding:8px 12px;color:#6b6478;font-size:14px">${ar ? "التاريخ" : "Date"}</td><td style="padding:8px 12px;font-weight:700;color:#1e152a;font-size:14px">${date}</td></tr>
+        <tr><td style="padding:8px 12px;color:#6b6478;font-size:14px">${ar ? "الوقت" : "Time"}</td><td style="padding:8px 12px;font-weight:700;color:#1e152a;font-size:14px">${time} (${ar ? "بتوقيت السعودية" : "Riyadh time"})</td></tr>
+        <tr><td style="padding:8px 12px;color:#6b6478;font-size:14px">${ar ? "المبلغ المدفوع" : "Amount paid"}</td><td style="padding:8px 12px;font-weight:800;color:#0f9b78;font-size:14px">${priceLabel}</td></tr>
+      </table>
+      <a href="https://lawnatq-kids-art.base44.app/parent/appointments" style="display:inline-block;margin-top:18px;background:#8a4fff;color:#ffffff;text-decoration:none;border-radius:999px;padding:12px 22px;font-size:14px;font-weight:800">${ar ? "عرض مواعيدي" : "View my appointments"}</a>
+    </div>
+    <div style="background:#faf5ff;padding:16px 24px;text-align:center;font-size:12px;color:#6b6478">${ar ? "من فريق لونُطق" : "The LAWNATQ team"}</div>
+  </div>
+</body></html>`;
+}
+
 /* ------------------------------------------------------------------ */
 /* Specialist application + profile                                     */
 /* ------------------------------------------------------------------ */
@@ -268,6 +297,91 @@ export const bookAppointment = createServerFn({ method: "POST" })
     });
 
     return { ok: true, appointment, emailSent: emailResult.ok };
+  });
+
+// Payment is completed only after the specialist confirms the appointment.
+// The status, the specialist's notification and the parent's receipt are all
+// written server-side so nothing stays "unpaid" after a successful payment.
+export const payAppointment = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(z.object({ appointment_id: z.string().min(1) }))
+  .handler(async ({ context, data }) => {
+    const base44 = context.getBase44();
+    const service = base44.asServiceRole;
+
+    const appointment = await service.entities.Appointment.get(data.appointment_id).catch(() => null);
+    if (!appointment) return { ok: false, reason: "not_found" };
+    if (appointment.parent_id !== context.user.id) return { ok: false, reason: "forbidden" };
+    if (appointment.status !== "confirmed") return { ok: false, reason: "not_confirmed" };
+    if (appointment.payment_status === "paid") {
+      return { ok: true, alreadyPaid: true, appointment };
+    }
+
+    const paidAt = new Date().toISOString();
+    const updated = await service.entities.Appointment.update(appointment.id, {
+      payment_status: "paid",
+      paid_at: paidAt,
+    });
+
+    const ar = true;
+    const priceLabel = appointment.price > 0 ? `${appointment.price} ${ar ? "ر.س" : "SAR"}` : ar ? "مجانًا" : "free";
+
+    // The specialist learns the amount was received.
+    const specialist = await service.entities.SpecialistProfile.get(appointment.specialist_id).catch(() => null);
+    if (specialist?.created_by_id) {
+      await service.entities.Notification
+        .create({
+          user_id: specialist.created_by_id,
+          title: ar ? "تم استلام مبلغ الموعد" : "Appointment payment received",
+          body: ar
+            ? `تم استلام مبلغ ${priceLabel} لموعد ${appointment.child_name} بتاريخ ${appointment.date} الساعة ${appointment.time}.`
+            : `Received ${priceLabel} for ${appointment.child_name}'s appointment on ${appointment.date} at ${appointment.time}.`,
+          kind: "appointment",
+          link: "/specialist/appointments",
+        })
+        .catch(() => null);
+    }
+
+    // The parent gets an in-app confirmation and an email receipt.
+    await service.entities.Notification
+      .create({
+        user_id: appointment.parent_id,
+        title: ar ? "تم الدفع بنجاح" : "Payment successful",
+        body: ar
+          ? `تم استلام مبلغ ${priceLabel} لموعد ${appointment.child_name} مع ${appointment.specialist_name}.`
+          : `We received ${priceLabel} for ${appointment.child_name}'s appointment with ${appointment.specialist_name}.`,
+        kind: "appointment",
+        link: "/parent/appointments",
+      })
+      .catch(() => null);
+
+    const parentProfiles = await base44.entities.ParentProfile.filter({ created_by_id: context.user.id }).catch(() => []);
+    const parentName = parentProfiles[0]?.full_name || context.user.full_name || context.user.email;
+
+    const emailResult = await sendEmail(service, {
+      to: context.user.email,
+      subject: ar ? "لونُطق — تم الدفع بنجاح" : "LAWNATQ — payment confirmed",
+      html: paymentEmailHtml({
+        parentName,
+        childName: appointment.child_name,
+        specialistName: appointment.specialist_name,
+        date: appointment.date,
+        time: appointment.time,
+        priceLabel,
+        ar,
+      }),
+    });
+
+    await logReminder(service, {
+      appointment_id: appointment.id,
+      user_id: appointment.parent_id,
+      kind: "confirmation",
+      channel: "email",
+      status: emailResult.ok ? "sent" : "failed",
+      detail: emailResult.ok ? "payment receipt accepted by the provider" : emailResult.message,
+    });
+
+    return { ok: true, appointment: updated, emailSent: emailResult.ok };
   });
 
 // Only the busy times of one specialist's calendar: no names, no child data.
@@ -485,24 +599,40 @@ export const getSharedChildReport = createServerFn({ method: "POST" })
       ? await service.entities.ActivityLog.filter({ child_id: share.child_id })
       : [];
 
-    // The specialist's own notes for this child file (the report itself stays specialist-only).
-    const notes = await service.entities.SpecialistNote.filter({ share_id: share.id }).catch(() => []);
+    // The specialist's own notes and reports for this child file.
+    const noteRows = await service.entities.SpecialistNote.filter({ share_id: share.id }).catch(() => []);
+    const noteList = Array.isArray(noteRows) ? noteRows : noteRows?.items ?? [];
+
+    // The responsible parent, shown at the top of the child's file.
+    const parentRows = await service.entities.ParentProfile.filter({ created_by_id: share.parent_id }).catch(() => []);
+    const parentProfile = Array.isArray(parentRows) ? parentRows[0] : parentRows?.items?.[0];
 
     return {
       ok: true,
       share: { id: share.id, scope, status: share.status, child_name: share.child_name || child?.name || "" },
       child: child ? { name: child.name, age: child.age, language: child.language, photo: child.photo } : null,
+      parent: parentProfile
+        ? { full_name: parentProfile.full_name || "", email: parentProfile.email || "", phone: parentProfile.phone || "" }
+        : null,
       drawings,
       stories,
       moods,
       activities,
-      notes: Array.isArray(notes) ? notes : notes?.items ?? [],
+      notes: noteList.filter((item) => item.kind !== "report"),
+      reports: noteList.filter((item) => item.kind === "report"),
     };
   });
 
 export const addSpecialistNote = createServerFn({ method: "POST" })
   .middleware([requireUser])
-  .validator(z.object({ share_id: z.string().min(1), content: z.string().min(2).max(2000) }))
+  .validator(
+    z.object({
+      share_id: z.string().min(1),
+      content: z.string().min(2).max(2000),
+      kind: z.enum(["note", "report"]).optional().default("note"),
+      title: z.string().max(160).optional().default(""),
+    }),
+  )
   .handler(async ({ context, data }) => {
     const base44 = context.getBase44();
     const service = base44.asServiceRole;
@@ -520,18 +650,44 @@ export const addSpecialistNote = createServerFn({ method: "POST" })
       child_id: share.child_id,
       child_name: share.child_name || "",
       share_id: share.id,
+      kind: data.kind,
+      title: data.title || "",
       content: data.content,
     });
 
     await service.entities.Notification.create({
       user_id: share.parent_id,
-      title: "ملاحظة جديدة من المختص",
-      body: `${specialistName} أضاف ملاحظة عن ${share.child_name || "طفلك"}.`,
+      title: data.kind === "report" ? "تقرير جديد من المختص" : "ملاحظة جديدة من المختص",
+      body:
+        data.kind === "report"
+          ? `${specialistName} أضاف تقريرًا عن ${share.child_name || "طفلك"} في ملفه.`
+          : `${specialistName} أضاف ملاحظة عن ${share.child_name || "طفلك"}.`,
       kind: "specialist_note",
       link: "/parent/notes",
     });
 
     return { ok: true, note };
+  });
+
+// Editing a saved note or report inside the child's file.
+export const updateSpecialistNote = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(
+    z.object({
+      id: z.string().min(1),
+      content: z.string().min(2).max(2000),
+      title: z.string().max(160).optional(),
+    }),
+  )
+  .handler(async ({ context, data }) => {
+    const service = context.getBase44().asServiceRole;
+    const note = await service.entities.SpecialistNote.get(data.id).catch(() => null);
+    if (!note || note.specialist_id !== context.user.id) return { ok: false, reason: "forbidden" };
+
+    const patch = { content: data.content };
+    if (data.title !== undefined) patch.title = data.title;
+    const updated = await service.entities.SpecialistNote.update(note.id, patch);
+    return { ok: true, note: updated };
   });
 
 /* ------------------------------------------------------------------ */

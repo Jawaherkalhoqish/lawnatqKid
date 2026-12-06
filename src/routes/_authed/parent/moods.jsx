@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ShieldCheck } from "lucide-react";
 import { useRecords } from "@/hooks/useRecords";
 import { useI18n, formatDateTime } from "@/lib/i18n";
@@ -13,8 +13,12 @@ export const Route = createFileRoute("/_authed/parent/moods")({
 
 function MoodsPage() {
   const { t, lang } = useI18n();
-  const [childId, setChildId] = useState("all");
-  const query = childId === "all" ? {} : { child_id: childId };
+  const [childId, setChildId] = useState("");
+  const { items: children } = useRecords("Child", {}, { sort: "-created_date" });
+  useEffect(() => {
+    if (!childId && children[0]) setChildId(children[0].id);
+  }, [children, childId]);
+  const query = { child_id: childId || "none" };
   const { items } = useRecords("MoodLog", query, { sort: "-created_date", limit: 100 });
 
   const counts = MOODS.map((mood) => ({ ...mood, count: items.filter((item) => item.mood === mood.key).length }));
@@ -22,7 +26,7 @@ function MoodsPage() {
 
   return (
     <div className="space-y-5">
-      <ChildSelect value={childId} onChange={setChildId} allowAll />
+      <ChildSelect value={childId} onChange={setChildId} />
 
       <div className="lq-card flex items-start gap-3 border-sun/40 bg-sun/10 p-4">
         <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#b07d00]" />

@@ -233,6 +233,7 @@ function NotesPage() {
           <ul className="space-y-2">
             {notes.items.map((note) => (
               <li key={note.id} className="rounded-2xl bg-sky/10 px-3 py-2">
+                {note.title && <p className="text-xs font-black text-ink">{note.title}</p>}
                 <p className="text-sm leading-relaxed text-ink/80">{note.content}</p>
                 <p className="mt-1 text-[11px] font-bold text-ink/45">
                   {note.specialist_name} · {formatDate(note.created_date, lang)}

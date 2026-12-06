@@ -1,7 +1,7 @@
 {
   "name": "SpecialistNote",
   "type": "object",
-  "description": "A specialist's note or recommendation to a parent, written after data was shared.",
+  "description": "A specialist's note or report written inside a child's file.",
   "properties": {
     "specialist_id": {
       "type": "string"
@@ -20,6 +20,23 @@
     },
     "share_id": {
       "type": "string"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "note",
+        "report"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ],
+      "default": "note",
+      "description": "note = a short note for the parent, report = a structured report kept in the child file"
+    },
+    "title": {
+      "type": "string",
+      "description": "Report title (reports only)"
     },
     "content": {
       "type": "string"

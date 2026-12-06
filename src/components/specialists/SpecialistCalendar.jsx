@@ -50,6 +50,17 @@ export function SpecialistCalendar({ specialist, onBooked }) {
   const slots = slotsForDate(availability, date);
   const isTaken = (slot) => taken.some((row) => row.date === date && row.time === slot);
 
+  // The price and mode belong to the availability window the parent picked.
+  const selectedWindow = time
+    ? availability.find(
+        (slot) =>
+          Number(slot.weekday) === weekdayOf(date) && time >= slot.start_time && time < slot.end_time,
+      ) || null
+    : null;
+  const effectivePrice = Number(selectedWindow?.price ?? specialist?.price) || 0;
+  const effectiveMode =
+    selectedWindow?.session_mode && selectedWindow.session_mode !== "both" ? selectedWindow.session_mode : mode;
+
   async function submit() {
     if (!childId) {
       toast.error(t("spec.selectChildFirst"));
@@ -115,8 +126,8 @@ export function SpecialistCalendar({ specialist, onBooked }) {
 
       <div className="rounded-2xl bg-grape/5 px-3 py-2 text-[11px] font-bold leading-relaxed text-ink/60">
         <p className="font-black text-grape">
-          {specialist?.price > 0 ? `${specialist.price} ${t("common.sar")}` : t("spec.free")} ·{" "}
-          {mode === "online" ? t("spec.online") : t("spec.inPerson")}
+          {effectivePrice > 0 ? `${effectivePrice} ${t("common.sar")}` : t("spec.free")} ·{" "}
+          {effectiveMode === "online" ? t("spec.online") : t("spec.inPerson")}
         </p>
         {mode === "in_person" && specialist?.location && (
           <p className="mt-0.5">
@@ -197,6 +208,18 @@ export function SpecialistCalendar({ specialist, onBooked }) {
           maxLength={800}
         />
       </div>
+
+      <div className="flex items-center justify-between gap-3 rounded-2xl border border-grape/30 bg-grape/5 px-4 py-3">
+        <span className="text-xs font-black text-ink/70">{t("spec.price")}</span>
+        <span className="font-display text-lg font-black text-grape">
+          {effectivePrice > 0 ? `${effectivePrice} ${t("common.sar")}` : t("spec.free")}
+        </span>
+      </div>
+      <p className="text-center text-[11px] font-bold leading-relaxed text-ink/45">
+        {lang === "ar"
+          ? "لا يُطلب الدفع الآن — يتم الدفع بعد تأكيد المختص للموعد."
+          : "No payment now — payment is due after the specialist confirms the appointment."}
+      </p>
 
       <p className="rounded-2xl bg-muted/70 px-3 py-2 text-[11px] font-bold text-ink/50">Asia/Riyadh · GMT+3</p>
 

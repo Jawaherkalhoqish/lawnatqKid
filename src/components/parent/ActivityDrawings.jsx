@@ -16,7 +16,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 
 export function ActivityDrawings({ childId }) {
   const { t, lang } = useI18n();
-  const query = childId === "all" ? {} : { child_id: childId };
+  const query = { child_id: childId || "none" };
   const { items, reload } = useRecords("Drawing", query, { sort: "-created_date", limit: 60 });
   const { items: children } = useRecords("Child", {}, { sort: "-created_date" });
 
@@ -27,7 +27,7 @@ export function ActivityDrawings({ childId }) {
   const [analyzing, setAnalyzing] = useState(false);
 
   async function handleUploaded(fileUri) {
-    const child = uploadChild || children[0]?.id;
+    const child = uploadChild || childId || children[0]?.id;
     if (!child) {
       toast.error(t("parent.noChildren"));
       return;
@@ -93,7 +93,7 @@ export function ActivityDrawings({ childId }) {
               <DialogTitle>{t("parent.uploadDrawing")}</DialogTitle>
             </DialogHeader>
             <div className="space-y-3">
-              <ChildSelect value={uploadChild || children[0]?.id || ""} onChange={setUploadChild} />
+              <ChildSelect value={uploadChild || childId || children[0]?.id || ""} onChange={setUploadChild} />
               <DrawingUploader onUploaded={handleUploaded} />
             </div>
           </DialogContent>

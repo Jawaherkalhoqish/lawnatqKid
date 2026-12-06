@@ -104,9 +104,9 @@ function AppointmentsPage() {
                 </span>
                 {appointment.session_mode !== "online" && appointment.location && <span>· {appointment.location}</span>}
               </div>
-              {appointment.status === "confirmed" && appointment.payment_status === "paid" && (
+              {appointment.payment_status === "paid" && (
                 <p className="mt-2 inline-flex items-center gap-1 rounded-full bg-mint/15 px-3 py-1 text-[10px] font-black text-mint">
-                  <Check className="h-3 w-3" /> {t("parent.paid")}
+                  <Check className="h-3 w-3" /> {t("parent.paymentSuccess")}
                 </p>
               )}
               {appointment.status === "confirmed" && appointment.payment_status !== "paid" && appointment.price > 0 && (

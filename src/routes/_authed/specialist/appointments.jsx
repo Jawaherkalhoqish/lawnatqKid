@@ -160,6 +160,11 @@ function SpecialistAppointments() {
                   {appointment.price > 0 ? `${appointment.price} ${t("common.sar")}` : t("spec.free")}
                 </span>
                 {appointment.session_mode !== "online" && appointment.location && <span>· {appointment.location}</span>}
+                {appointment.payment_status === "paid" && (
+                  <Badge className="rounded-full bg-mint/15 text-[10px] font-black text-mint">
+                    {t("spec.paymentReceived")}
+                  </Badge>
+                )}
               </div>
               {appointment.status !== "cancelled" && (
                 <a

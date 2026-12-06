@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 
 export function ActivityStories({ childId }) {
   const { t, lang } = useI18n();
-  const query = childId === "all" ? {} : { child_id: childId };
+  const query = { child_id: childId || "none" };
   const { items, reload } = useRecords("Story", query, { sort: "-created_date", limit: 60 });
   const [active, setActive] = useState(null);
   const [page, setPage] = useState(0);
