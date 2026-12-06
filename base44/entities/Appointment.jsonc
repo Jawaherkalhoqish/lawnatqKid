@@ -61,6 +61,31 @@
     "specialist_note": {
       "type": "string"
     },
+    "price": {
+      "type": "number",
+      "default": 0,
+      "description": "Session price in SAR, taken from the specialist at booking time"
+    },
+    "session_mode": {
+      "type": "string",
+      "enum": [
+        "in_person",
+        "online"
+      ],
+      "enumColors": [
+        "blue",
+        "purple"
+      ],
+      "default": "in_person"
+    },
+    "location": {
+      "type": "string",
+      "description": "Place of an in-person session"
+    },
+    "meeting_link": {
+      "type": "string",
+      "description": "Session link for an online session, sent by the specialist"
+    },
     "calendar_event_id": {
       "type": "string",
       "description": "Google Calendar event id after the appointment was pushed to the calendar"

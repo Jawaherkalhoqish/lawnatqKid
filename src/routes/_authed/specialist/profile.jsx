@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export const Route = createFileRoute("/_authed/specialist/profile")({
   component: SpecialistProfilePage,
@@ -35,6 +36,10 @@ function SpecialistProfilePage() {
         workplace: profile.workplace || "",
         years_experience: profile.years_experience || 0,
         bio: profile.bio || "",
+        price: profile.price ?? "",
+        session_mode: profile.session_mode || "in_person",
+        location: profile.location || "",
+        meeting_link: profile.meeting_link || "",
       });
     }
   }, [profile]);
@@ -45,7 +50,12 @@ function SpecialistProfilePage() {
     setBusy(true);
     try {
       await updateSpecialistProfile({
-        data: { id: profile.id, ...form, years_experience: Number(form.years_experience) || 0 },
+        data: {
+          id: profile.id,
+          ...form,
+          years_experience: Number(form.years_experience) || 0,
+          price: Number(form.price) || 0,
+        },
       });
       toast.success(t("common.saved"));
       reload();
@@ -150,6 +160,46 @@ function SpecialistProfilePage() {
               max="60"
               value={form.years_experience}
               onChange={(e) => setForm({ ...form, years_experience: e.target.value })}
+              className="lq-input"
+            />
+          </Field>
+          <Field label={`${t("spec.price")} (${t("common.sar")})`}>
+            <Input
+              type="number"
+              min="0"
+              max="100000"
+              value={form.price}
+              onChange={(e) => setForm({ ...form, price: e.target.value })}
+              dir="ltr"
+              className="lq-input"
+            />
+          </Field>
+          <Field label={t("spec.mode")}>
+            <Select value={form.session_mode} onValueChange={(value) => setForm({ ...form, session_mode: value })}>
+              <SelectTrigger className="lq-input">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="in_person">{t("spec.inPerson")}</SelectItem>
+                <SelectItem value="online">{t("spec.online")}</SelectItem>
+                <SelectItem value="both">{t("spec.both")}</SelectItem>
+              </SelectContent>
+            </Select>
+          </Field>
+          <Field label={t("spec.location")}>
+            <Input
+              value={form.location}
+              onChange={(e) => setForm({ ...form, location: e.target.value })}
+              placeholder={t("spec.locationHint")}
+              className="lq-input"
+            />
+          </Field>
+          <Field label={t("spec.meetingLink")}>
+            <Input
+              value={form.meeting_link}
+              onChange={(e) => setForm({ ...form, meeting_link: e.target.value })}
+              placeholder="https://meet.google.com/..."
+              dir="ltr"
               className="lq-input"
             />
           </Field>

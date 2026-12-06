@@ -69,6 +69,10 @@ export const updateSpecialistProfile = createServerFn({ method: "POST" })
       years_experience: z.number().min(0).max(60).optional(),
       bio: z.string().max(1500).optional(),
       avatar: z.string().max(700).optional(),
+      price: z.number().min(0).max(100000).optional(),
+      session_mode: z.enum(["in_person", "online", "both"]).optional(),
+      location: z.string().max(200).optional(),
+      meeting_link: z.string().max(600).optional(),
       documents: z.array(z.string().max(700)).max(8).optional(),
     }),
   )
@@ -98,6 +102,7 @@ export const bookAppointment = createServerFn({ method: "POST" })
       date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
       time: z.string().regex(/^\d{2}:\d{2}$/),
       notes: z.string().max(800).optional().default(""),
+      session_mode: z.enum(["in_person", "online"]).optional(),
       lang: z.enum(["ar", "en"]).optional().default("ar"),
     }),
   )
@@ -124,6 +129,12 @@ export const bookAppointment = createServerFn({ method: "POST" })
     const parentProfiles = await base44.entities.ParentProfile.filter({ created_by_id: context.user.id });
     const parentName = parentProfiles[0]?.full_name || context.user.full_name || context.user.email;
     const when = `${data.date} ${data.time}`;
+    const ar = data.lang === "ar";
+    const offered = specialist.session_mode || "in_person";
+    const mode = offered === "both" ? (data.session_mode === "online" ? "online" : "in_person") : offered;
+    const price = Number(specialist.price) || 0;
+    const modeLabel = mode === "online" ? (ar ? "عن بعد" : "online") : (ar ? "حضوري" : "in person");
+    const priceLabel = price > 0 ? `${price} ${ar ? "ر.س" : "SAR"}` : ar ? "مجانًا" : "free";
 
     const appointment = await base44.entities.Appointment.create({
       parent_id: context.user.id,
@@ -138,15 +149,18 @@ export const bookAppointment = createServerFn({ method: "POST" })
       timezone: "Asia/Riyadh",
       status: "pending",
       notes: data.notes || "",
+      price,
+      session_mode: mode,
+      location: mode === "in_person" ? specialist.location || "" : "",
+      meeting_link: mode === "online" ? specialist.meeting_link || "" : "",
     });
 
-    const ar = data.lang === "ar";
     await service.entities.Notification.create({
       user_id: context.user.id,
       title: ar ? "تم استلام طلب الموعد" : "Appointment request received",
       body: ar
-        ? `طلب موعد لـ ${child.name} مع ${specialist.full_name} بتاريخ ${when} بتوقيت السعودية. الحالة: بانتظار التأكيد.`
-        : `Request for ${child.name} with ${specialist.full_name} on ${when} (Riyadh time). Status: pending.`,
+        ? `طلب موعد لـ ${child.name} مع ${specialist.full_name} بتاريخ ${when} بتوقيت السعودية (${modeLabel} · ${priceLabel}). الحالة: بانتظار التأكيد.`
+        : `Request for ${child.name} with ${specialist.full_name} on ${when} (Riyadh time), ${modeLabel} · ${priceLabel}. Status: pending.`,
       kind: "appointment",
       link: "/parent/appointments",
     });
@@ -162,8 +176,8 @@ export const bookAppointment = createServerFn({ method: "POST" })
       to: context.user.email,
       subject: ar ? "لونُطق — تأكيد استلام طلب الموعد" : "LAWNATQ — appointment request received",
       body: ar
-        ? `مرحبًا ${parentName},\n\nتم استلام طلب موعد لـ ${child.name} مع ${specialist.full_name} بتاريخ ${when} بتوقيت السعودية، وحالته الآن بانتظار تأكيد المختص.\n\nيمكنك إدارة الموعد من لوحة ولي الأمر في لونُطق.\n\nفريق لونُطق`
-        : `Hello ${parentName},\n\nWe received your appointment request for ${child.name} with ${specialist.full_name} on ${when} (Riyadh time). It is now pending the specialist's confirmation.\n\nYou can manage it from your parent dashboard in LAWNATQ.\n\nLAWNATQ team`,
+        ? `مرحبًا ${parentName},\n\nتم استلام طلب موعد لـ ${child.name} مع ${specialist.full_name} بتاريخ ${when} بتوقيت السعودية (${modeLabel} · ${priceLabel})، وحالته الآن بانتظار تأكيد المختص.\n\nيمكنك إدارة الموعد من لوحة ولي الأمر في لونُطق.\n\nفريق لونُطق`
+        : `Hello ${parentName},\n\nWe received your appointment request for ${child.name} with ${specialist.full_name} on ${when} (Riyadh time), ${modeLabel} · ${priceLabel}. It is now pending the specialist's confirmation.\n\nYou can manage it from your parent dashboard in LAWNATQ.\n\nLAWNATQ team`,
     });
 
     await logReminder(service, {
@@ -323,6 +337,8 @@ export const updateMyAppointment = createServerFn({ method: "POST" })
       id: z.string().min(1),
       status: z.enum(["pending", "confirmed", "completed", "cancelled", "reschedule_requested"]).optional(),
       specialist_note: z.string().max(1000).optional(),
+      meeting_link: z.string().max(600).optional(),
+      location: z.string().max(200).optional(),
     }),
   )
   .handler(async ({ context, data }) => {
@@ -337,6 +353,8 @@ export const updateMyAppointment = createServerFn({ method: "POST" })
     const patch = {};
     if (data.status) patch.status = data.status;
     if (data.specialist_note !== undefined) patch.specialist_note = data.specialist_note;
+    if (data.meeting_link !== undefined) patch.meeting_link = data.meeting_link;
+    if (data.location !== undefined) patch.location = data.location;
     if (Object.keys(patch).length === 0) return { ok: false, reason: "empty" };
 
     const updated = await service.entities.Appointment.update(appointment.id, patch);

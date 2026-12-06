@@ -18,6 +18,7 @@ export function SpecialistCalendar({ specialist, onBooked }) {
   const [time, setTime] = useState("");
   const [childId, setChildId] = useState("");
   const [notes, setNotes] = useState("");
+  const [mode, setMode] = useState(specialist?.session_mode === "online" ? "online" : "in_person");
   const [busy, setBusy] = useState(false);
   const [taken, setTaken] = useState([]);
 
@@ -61,7 +62,7 @@ export function SpecialistCalendar({ specialist, onBooked }) {
     setBusy(true);
     try {
       const result = await bookAppointment({
-        data: { child_id: childId, specialist_id: specialist.id, date, time, notes, lang },
+        data: { child_id: childId, specialist_id: specialist.id, date, time, notes, session_mode: mode, lang },
       });
       if (!result?.ok) {
         toast.error(result?.reason === "slot_taken" ? t("spec.slotTaken") : t("common.error"));
@@ -95,6 +96,34 @@ export function SpecialistCalendar({ specialist, onBooked }) {
             ))}
           </SelectContent>
         </Select>
+      </div>
+
+      {specialist?.session_mode === "both" && (
+        <div>
+          <Label className="mb-1.5 block text-sm font-bold text-ink/70">{t("spec.mode")}</Label>
+          <Select value={mode} onValueChange={setMode}>
+            <SelectTrigger className="lq-input">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="in_person">{t("spec.inPerson")}</SelectItem>
+              <SelectItem value="online">{t("spec.online")}</SelectItem>
+            </SelectContent>
+          </Select>
+        </div>
+      )}
+
+      <div className="rounded-2xl bg-grape/5 px-3 py-2 text-[11px] font-bold leading-relaxed text-ink/60">
+        <p className="font-black text-grape">
+          {specialist?.price > 0 ? `${specialist.price} ${t("common.sar")}` : t("spec.free")} ·{" "}
+          {mode === "online" ? t("spec.online") : t("spec.inPerson")}
+        </p>
+        {mode === "in_person" && specialist?.location && (
+          <p className="mt-0.5">
+            {t("spec.location")}: {specialist.location}
+          </p>
+        )}
+        {mode === "online" && <p className="mt-0.5">{t("spec.noLinkYet")}</p>}
       </div>
 
       <div>

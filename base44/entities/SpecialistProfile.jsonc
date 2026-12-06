@@ -32,6 +32,34 @@
       "type": "string",
       "description": "Public profile photo URL"
     },
+    "price": {
+      "type": "number",
+      "default": 0,
+      "description": "Session price in SAR (0 = free)"
+    },
+    "session_mode": {
+      "type": "string",
+      "enum": [
+        "in_person",
+        "online",
+        "both"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "green"
+      ],
+      "default": "in_person",
+      "description": "Whether sessions are in person, online, or both"
+    },
+    "location": {
+      "type": "string",
+      "description": "Place of in-person sessions, e.g. \u0645\u0631\u0643\u0632 \u0627\u0644\u0645\u0648\u0633\u0649"
+    },
+    "meeting_link": {
+      "type": "string",
+      "description": "Default session link for online sessions"
+    },
     "documents": {
       "type": "array",
       "items": {

@@ -62,6 +62,12 @@ function SpecialistsDirectory() {
               <p className="mt-2 text-[11px] font-bold text-ink/45">
                 {specialist.qualification} · {specialist.years_experience || 0} {t("spec.experience")}
               </p>
+              <p className="mt-1 text-[11px] font-black text-grape">
+                {specialist.price > 0 ? `${specialist.price} ${t("common.sar")}` : t("spec.free")} · {modeLabel(specialist.session_mode, t)}
+              </p>
+              {specialist.location && (
+                <p className="mt-0.5 text-[11px] font-bold text-ink/45">{specialist.location}</p>
+              )}
               <div className="mt-2 flex flex-wrap gap-1">
                 {windowsFor(specialist).slice(0, 3).map((slot) => (
                   <span key={slot.id} className="rounded-full bg-muted px-2 py-1 text-[10px] font-bold text-ink/55">
@@ -94,6 +100,12 @@ function SpecialistsDirectory() {
               <Row label={t("auth.qualification")} value={active.qualification} />
               <Row label={t("auth.workplace")} value={active.workplace || "—"} />
               <Row label={t("spec.experience")} value={String(active.years_experience || 0)} />
+              <Row
+                label={t("spec.price")}
+                value={active.price > 0 ? `${active.price} ${t("common.sar")}` : t("spec.free")}
+              />
+              <Row label={t("spec.mode")} value={modeLabel(active.session_mode, t)} />
+              {active.location && <Row label={t("spec.location")} value={active.location} />}
               <div className="rounded-2xl bg-muted/60 p-3">
                 <p className="mb-1 text-[10px] font-black text-ink/45">{t("auth.bio")}</p>
                 <p className="leading-relaxed text-ink/75">{active.bio || "—"}</p>
@@ -144,4 +156,10 @@ function Row({ label, value }) {
       <span className="text-xs font-black text-ink/80">{value}</span>
     </div>
   );
+}
+
+function modeLabel(mode, t) {
+  if (mode === "online") return t("spec.online");
+  if (mode === "both") return t("spec.both");
+  return t("spec.inPerson");
 }

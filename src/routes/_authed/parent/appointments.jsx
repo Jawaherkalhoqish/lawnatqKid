@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { CalendarPlus, RefreshCcw, XCircle } from "lucide-react";
+import { CalendarPlus, RefreshCcw, Video, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import { useRecords } from "@/hooks/useRecords";
@@ -91,6 +91,29 @@ function AppointmentsPage() {
                   {t("spec.sessionNote")}: {appointment.specialist_note}
                 </p>
               )}
+              <div className="mt-2 flex flex-wrap items-center gap-2 text-xs font-bold text-ink/60">
+                <Badge className="rounded-full bg-grape/10 text-[10px] font-black text-grape">
+                  {appointment.session_mode === "online" ? t("spec.online") : t("spec.inPerson")}
+                </Badge>
+                <span className="font-black text-ink/70">
+                  {appointment.price > 0 ? `${appointment.price} ${t("common.sar")}` : t("spec.free")}
+                </span>
+                {appointment.session_mode !== "online" && appointment.location && <span>· {appointment.location}</span>}
+              </div>
+              {appointment.session_mode === "online" &&
+                (appointment.meeting_link ? (
+                  <a
+                    href={appointment.meeting_link}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-2 inline-flex h-10 items-center rounded-full bg-grape px-4 text-xs font-black text-white"
+                  >
+                    <Video className="me-1.5 h-3.5 w-3.5" />
+                    {t("spec.joinSession")}
+                  </a>
+                ) : (
+                  <p className="mt-2 text-[11px] font-bold text-ink/45">{t("spec.noLinkYet")}</p>
+                ))}
               {tab === "upcoming" && (
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Button variant="outline" className="h-10 rounded-full text-xs font-black" onClick={() => requestChange(appointment)}>

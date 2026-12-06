@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
-import { CalendarPlus, Check, CheckCircle2, X } from "lucide-react";
+import { CalendarPlus, Check, CheckCircle2, Video, X } from "lucide-react";
 import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { listMyAppointments, syncAppointmentToGoogle, updateMyAppointment } from "@/lib/server-fns";
@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 
 export const Route = createFileRoute("/_authed/specialist/appointments")({
   component: SpecialistAppointments,
@@ -30,6 +31,7 @@ function SpecialistAppointments() {
   const saveAppointment = useServerFn(updateMyAppointment);
   const [items, setItems] = useState([]);
   const [noteDraft, setNoteDraft] = useState({});
+  const [linkDraft, setLinkDraft] = useState({});
 
   const reload = useCallback(async () => {
     try {
@@ -77,6 +79,23 @@ function SpecialistAppointments() {
             : "Google Calendar is not connected yet."
           : t("common.error"),
       );
+    } catch (error) {
+      toast.error(error?.message || t("common.error"));
+    }
+  }
+
+  async function saveLink(appointment) {
+    const link = (linkDraft[appointment.id] ?? appointment.meeting_link ?? "").trim();
+    if (!link) return;
+    try {
+      const result = await saveAppointment({ data: { id: appointment.id, meeting_link: link } });
+      if (!result?.ok) {
+        toast.error(t("common.error"));
+        return;
+      }
+      setLinkDraft((prev) => ({ ...prev, [appointment.id]: "" }));
+      toast.success(t("common.saved"));
+      await reload();
     } catch (error) {
       toast.error(error?.message || t("common.error"));
     }
@@ -132,8 +151,34 @@ function SpecialistAppointments() {
                 </Badge>
               </div>
 
+              <div className="mt-2 flex flex-wrap items-center gap-2 text-xs font-bold text-ink/60">
+                <Badge className="rounded-full bg-grape/10 text-[10px] font-black text-grape">
+                  {appointment.session_mode === "online" ? t("spec.online") : t("spec.inPerson")}
+                </Badge>
+                <span className="font-black text-ink/70">
+                  {appointment.price > 0 ? `${appointment.price} ${t("common.sar")}` : t("spec.free")}
+                </span>
+                {appointment.session_mode !== "online" && appointment.location && <span>· {appointment.location}</span>}
+              </div>
+
               {appointment.notes && (
                 <p className="mt-2 rounded-2xl bg-muted/60 px-3 py-2 text-xs leading-relaxed text-ink/65">{appointment.notes}</p>
+              )}
+
+              {appointment.session_mode === "online" && (
+                <div className="mt-3">
+                  <Input
+                    value={linkDraft[appointment.id] ?? appointment.meeting_link ?? ""}
+                    onChange={(e) => setLinkDraft((prev) => ({ ...prev, [appointment.id]: e.target.value }))}
+                    placeholder="https://meet.google.com/..."
+                    dir="ltr"
+                    className="lq-input"
+                  />
+                  <Button variant="ghost" className="mt-2 h-9 rounded-full text-xs font-black" onClick={() => saveLink(appointment)}>
+                    <Video className="me-1.5 h-3.5 w-3.5" />
+                    {t("spec.sendLink")}
+                  </Button>
+                </div>
               )}
 
               {tab === "upcoming" && (

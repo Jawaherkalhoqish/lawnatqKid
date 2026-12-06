@@ -52,6 +52,28 @@ export function SpecialistCard({ specialist, onBook }) {
             <dd className="inline">{specialist.years_experience}</dd>
           </div>
         )}
+        <div>
+          <dt className="inline text-ink/40">{t("spec.price")}: </dt>
+          <dd className="inline">
+            {specialist.price > 0 ? `${specialist.price} ${t("common.sar")}` : t("spec.free")}
+          </dd>
+        </div>
+        <div>
+          <dt className="inline text-ink/40">{t("spec.mode")}: </dt>
+          <dd className="inline">
+            {specialist.session_mode === "online"
+              ? t("spec.online")
+              : specialist.session_mode === "both"
+                ? t("spec.both")
+                : t("spec.inPerson")}
+          </dd>
+        </div>
+        {specialist.location && (
+          <div>
+            <dt className="inline text-ink/40">{t("spec.location")}: </dt>
+            <dd className="inline">{specialist.location}</dd>
+          </div>
+        )}
       </dl>
 
       <Button type="button" className="mt-5 h-11 w-full rounded-full font-black" onClick={() => onBook(specialist)}>
