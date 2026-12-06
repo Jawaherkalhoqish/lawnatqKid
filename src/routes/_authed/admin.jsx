@@ -1,5 +1,21 @@
 import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
-import { ClipboardList, LayoutDashboard, Loader2, ShieldAlert, UserCheck, Users } from "lucide-react";
+import {
+  BarChart3,
+  Bell,
+  CalendarDays,
+  ClipboardList,
+  CreditCard,
+  LayoutDashboard,
+  Loader2,
+  MessageSquare,
+  Palette,
+  Settings,
+  ShieldAlert,
+  ShieldCheck,
+  UserCheck,
+  Users,
+  UsersRound,
+} from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { useI18n } from "@/lib/i18n";
 import { ADMIN_ONLY_MESSAGE, isPrimaryAdmin } from "@/lib/adminAccess";
@@ -56,9 +72,18 @@ function AdminLayout() {
 
   const nav = [
     { to: "/admin", label: lang === "ar" ? "نظرة عامة" : "Overview", icon: LayoutDashboard },
+    { to: "/admin/reports", label: lang === "ar" ? "التقارير والإحصائيات" : "Reports & statistics", icon: BarChart3 },
+    { to: "/admin/parents", label: lang === "ar" ? "أولياء الأمور والأطفال" : "Parents & children", icon: UsersRound },
     { to: "/admin/requests", label: lang === "ar" ? "طلبات المختصين" : "Specialist requests", icon: ClipboardList },
     { to: "/admin/specialists", label: lang === "ar" ? "المختصون المعتمدون" : "Approved specialists", icon: Users },
     { to: "/admin/team", label: lang === "ar" ? "طلبات الفريق" : "Team requests", icon: UserCheck },
+    { to: "/admin/content", label: lang === "ar" ? "المحتوى الإبداعي" : "Creative content", icon: Palette },
+    { to: "/admin/appointments", label: lang === "ar" ? "المواعيد والحجوزات" : "Appointments", icon: CalendarDays },
+    { to: "/admin/subscriptions", label: lang === "ar" ? "الاشتراكات والباقات" : "Subscriptions", icon: CreditCard },
+    { to: "/admin/messages", label: lang === "ar" ? "رسائل التواصل" : "Contact messages", icon: MessageSquare },
+    { to: "/admin/notifications", label: lang === "ar" ? "الإشعارات" : "Notifications", icon: Bell },
+    { to: "/admin/site", label: lang === "ar" ? "إعدادات الموقع" : "Site settings", icon: Settings },
+    { to: "/admin/access", label: lang === "ar" ? "الصلاحيات والوصول" : "Access & permissions", icon: ShieldCheck },
   ];
 
   const current = [...nav].reverse().find((item) => pathname === item.to || pathname.startsWith(`${item.to}/`));
@@ -67,7 +92,7 @@ function AdminLayout() {
     <DashboardShell
       nav={nav}
       title={current?.label || (lang === "ar" ? "لوحة الإدارة" : "Admin dashboard")}
-      subtitle={lang === "ar" ? "مراجعة واعتماد حسابات المختصين وأعضاء الفريق" : "Review and approve specialist and team accounts"}
+      subtitle={lang === "ar" ? "لوحة تحكم مركزية لكل أقسام منصة لونُطق" : "One control centre for every part of LAWNATQ"}
       roleLabel={lang === "ar" ? "إدارة لونُطق" : "LAWNATQ admin"}
     >
       <Outlet />

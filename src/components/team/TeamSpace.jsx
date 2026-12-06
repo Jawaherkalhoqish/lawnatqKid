@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { BookOpen, HeartHandshake, Palette, Sparkles, Users } from "lucide-react";
 import { useI18n, formatDate } from "@/lib/i18n";
-import { teamAreaLabel } from "@/lib/teamFields";
+import { permissionLabel, teamAreaLabel } from "@/lib/teamFields";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
 
 const LINKS = [
@@ -47,6 +47,23 @@ export function TeamSpace({ application }) {
           </div>
           {application.skills && (
             <p className="mt-3 rounded-2xl bg-muted/60 p-3 text-sm leading-relaxed text-ink/75">{application.skills}</p>
+          )}
+        </div>
+
+        <div className="lq-card p-5">
+          <p className="mb-2 text-sm font-black text-ink">{L("مجالات عملي في الفريق", "My areas in the team")}</p>
+          {(application.permissions || []).length === 0 ? (
+            <p className="text-xs font-bold text-ink/50">
+              {L("لم تُحدَّد مجالات العمل بعد من قبل الإدارة.", "The admin has not set your working areas yet.")}
+            </p>
+          ) : (
+            <div className="flex flex-wrap gap-1.5">
+              {application.permissions.map((key) => (
+                <span key={key} className="rounded-full bg-grape/10 px-3 py-1 text-[11px] font-black text-grape">
+                  {permissionLabel(key, lang)}
+                </span>
+              ))}
+            </div>
           )}
         </div>
 

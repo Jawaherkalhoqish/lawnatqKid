@@ -28,6 +28,13 @@
       "type": "string",
       "description": "Optional link to previous work"
     },
+    "permissions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Platform areas this member may work on, set by the admin"
+    },
     "status": {
       "type": "string",
       "enum": [

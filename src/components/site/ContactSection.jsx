@@ -2,6 +2,7 @@ import { ArrowLeft, ArrowRight, Mail } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { ASSETS } from "@/lib/assets";
 import { useI18n } from "@/lib/i18n";
+import { ContactForm } from "@/components/site/ContactForm";
 
 const EMAIL = "lonotq@gmail.com";
 const X_URL = "https://x.com/lonotqkid?s=11&t=WaOpSAeWu5oeQi45kse21w";
@@ -55,6 +56,8 @@ export function ContactSection({ heading = true }) {
             </a>
           </div>
         </div>
+
+        <ContactForm />
 
         <div className="mx-auto mt-7 max-w-2xl">
           <div className="flex items-center gap-3" aria-hidden="true">

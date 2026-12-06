@@ -14,6 +14,7 @@ const SAFE_FIELDS = [
   "skills",
   "motivation",
   "portfolio_url",
+  "permissions",
   "status",
   "review_note",
   "rejection_reason",

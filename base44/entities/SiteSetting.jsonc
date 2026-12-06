@@ -1,0 +1,41 @@
+{
+  "name": "SiteSetting",
+  "type": "object",
+  "description": "Editable public site settings managed from the admin dashboard.",
+  "properties": {
+    "support_email": {
+      "type": "string"
+    },
+    "support_phone": {
+      "type": "string"
+    },
+    "announcement_ar": {
+      "type": "string"
+    },
+    "announcement_en": {
+      "type": "string"
+    },
+    "announcement_active": {
+      "type": "boolean",
+      "default": false
+    }
+  },
+  "rls": {
+    "read": {},
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}
