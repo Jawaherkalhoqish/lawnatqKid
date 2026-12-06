@@ -118,7 +118,7 @@ export function LawnatqRegister({ returnTo = "/portal", initialType = null }) {
           user_id: (await base44.auth.me()).id,
           language: lang,
         });
-        window.location.href = "/parent";
+        window.location.href = returnTo || "/parent";
       } else {
         const result = await submitSpecialistApplication({
           data: {

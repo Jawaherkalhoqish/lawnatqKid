@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { useI18n } from "@/lib/i18n";
 import { isValidEmail } from "@/lib/validation";
 import { resolveHomePath } from "@/lib/roleHome";
+import { safeReturnTo } from "@/lib/authReturnTo";
 import { ADMIN_ONLY_MESSAGE } from "@/lib/adminAccess";
 import { DEV_ADMIN_ENABLED, startDevAdmin } from "@/lib/devAdmin";
 
@@ -79,7 +80,10 @@ export function LawnatqLogin({ initialType = null }) {
         setBusy(false);
         return;
       }
-      window.location.href = home;
+      // A page that sent the visitor here (for example a plan they chose) wins
+      // over the role home, so they land back where they were.
+      const requested = accountType === "admin" ? "/" : safeReturnTo();
+      window.location.href = requested !== "/" ? requested : home;
     } catch (err) {
       const raw = String(err?.message || "");
       setError(accountType === "admin" ? adminError(raw, lang) : raw || t("common.error"));
@@ -90,7 +94,7 @@ export function LawnatqLogin({ initialType = null }) {
   if (mfaChallenge) {
     return (
       <MfaScreen>
-        <MfaFlow challenge={mfaChallenge} returnTo="/portal" />
+        <MfaFlow challenge={mfaChallenge} returnTo={safeReturnTo() !== "/" ? safeReturnTo() : "/portal"} />
       </MfaScreen>
     );
   }
@@ -103,7 +107,14 @@ export function LawnatqLogin({ initialType = null }) {
         accountType === "admin" ? null : (
           <>
             {t("auth.noAccount")}{" "}
-            <Link to="/register" search={{ type: accountType }} className="font-black text-grape hover:underline">
+            <Link
+              to="/register"
+              search={{
+                type: accountType,
+                returnTo: safeReturnTo() !== "/" ? safeReturnTo() : undefined,
+              }}
+              className="font-black text-grape hover:underline"
+            >
               {accountType === "specialist" ? t("spec.join") : t("auth.createAccount")}
             </Link>
           </>

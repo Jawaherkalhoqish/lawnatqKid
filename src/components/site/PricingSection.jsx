@@ -104,7 +104,8 @@ export function PricingSection({ compact = false, headingAs = "h2" }) {
               )}
 
               <Link
-                to="/register"
+                to="/parent/subscription"
+                search={{ plan: plan.id }}
                 className={cn(
                   "mt-5 flex h-12 items-center justify-center rounded-full text-sm font-black transition",
                   plan.cta,

@@ -1,6 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Hero } from "@/components/site/Hero";
-import { ValueSections } from "@/components/site/ValueSections";
 import { HowItWorks } from "@/components/site/HowItWorks";
 import { WorldsGrid } from "@/components/site/WorldsGrid";
 import { ParentsFeatures } from "@/components/site/ParentsFeatures";
@@ -31,7 +30,6 @@ function HomePage() {
       <ParentsFeatures />
       <SpecialistsSection />
       <PricingSection />
-      <ValueSections />
       <ContactSection showForm={false} />
     </>
   );

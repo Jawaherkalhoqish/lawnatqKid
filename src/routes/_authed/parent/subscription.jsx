@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Check, Crown, Sparkles, Sun } from "lucide-react";
+import { Check, Crown, Loader2, Lock, Sparkles, Sun } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import { useRecords } from "@/hooks/useRecords";
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 export const Route = createFileRoute("/_authed/parent/subscription")({
+  validateSearch: (search) => ({ plan: typeof search.plan === "string" ? search.plan : undefined }),
   component: SubscriptionPage,
 });
 
@@ -20,10 +21,12 @@ const PLANS = [
 
 function SubscriptionPage() {
   const { t, lang } = useI18n();
+  const { plan: planParam } = Route.useSearch();
   const { items, reload } = useRecords("Subscription", {}, { sort: "-created_date", limit: 1 });
   const current = items[0];
   const [pendingPlan, setPendingPlan] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [paypalPending, setPaypalPending] = useState(false);
 
   const expired = current?.end_date ? new Date(current.end_date).getTime() < Date.now() : false;
 
@@ -33,35 +36,41 @@ function SubscriptionPage() {
     }
   }, [current, expired, reload]);
 
-  async function activate() {
-    if (!pendingPlan) return;
+  // Arriving from the plans section on the public site opens that plan straight away.
+  useEffect(() => {
+    const match = PLANS.find((plan) => plan.id === planParam);
+    if (!match) return;
+    if (match.price === 0) return;
+    setPendingPlan(match);
+  }, [planParam]);
+
+  function isCurrentPlan(plan) {
+    return Boolean(current && current.plan === plan.id && current.status === "active" && !expired);
+  }
+
+  async function saveSubscription(plan) {
+    const me = await base44.auth.me();
+    const start = new Date();
+    const end = new Date(start.getTime() + plan.days * 24 * 60 * 60 * 1000);
+    const payload = {
+      plan: plan.id,
+      status: "active",
+      start_date: start.toISOString(),
+      end_date: end.toISOString(),
+      amount: plan.price,
+    };
+    if (current) {
+      await base44.entities.Subscription.update(current.id, payload);
+    } else {
+      await base44.entities.Subscription.create({ ...payload, parent_id: me.id });
+    }
+  }
+
+  async function startTrial() {
     setBusy(true);
     try {
-      const me = await base44.auth.me();
-      const start = new Date();
-      const end = new Date(start.getTime() + pendingPlan.days * 24 * 60 * 60 * 1000);
-      if (current) {
-        await base44.entities.Subscription.update(current.id, {
-          plan: pendingPlan.id,
-          status: "active",
-          start_date: start.toISOString(),
-          end_date: end.toISOString(),
-          amount: pendingPlan.price,
-          simulated: true,
-        });
-      } else {
-        await base44.entities.Subscription.create({
-          parent_id: me.id,
-          plan: pendingPlan.id,
-          status: "active",
-          start_date: start.toISOString(),
-          end_date: end.toISOString(),
-          amount: pendingPlan.price,
-          simulated: true,
-        });
-      }
-      toast.success(t("parent.paySuccess"));
-      setPendingPlan(null);
+      await saveSubscription(PLANS[0]);
+      toast.success(t("plan.trialStarted"));
       reload();
     } catch (err) {
       toast.error(err?.message || t("common.error"));
@@ -70,12 +79,28 @@ function SubscriptionPage() {
     }
   }
 
+  function choosePlan(plan) {
+    if (isCurrentPlan(plan)) return;
+    if (plan.price === 0) {
+      startTrial();
+      return;
+    }
+    setPaypalPending(false);
+    setPendingPlan(plan);
+  }
+
+  async function payWithPaypal() {
+    // The PayPal checkout is connected from the payment setup; until that
+    // connection is active the plan is not activated and nothing is charged.
+    setPaypalPending(true);
+  }
+
   return (
     <div className="space-y-5">
       <div className="lq-card bg-gradient-to-br from-[#F3E9FF] via-white to-[#EAF6FF] p-6">
         <p className="text-xs font-black text-ink/45">{t("parent.plan")}</p>
         <p className="mt-1 font-display text-2xl font-black text-ink">
-          {current ? t(PLANS.find((p) => p.id === current.plan)?.nameKey || "plan.trial") : "—"}
+          {current ? t(PLANS.find((plan) => plan.id === current.plan)?.nameKey || "plan.trial") : "—"}
         </p>
         {current && (
           <div className="mt-2 space-y-1 text-xs font-bold text-ink/60">
@@ -85,9 +110,7 @@ function SubscriptionPage() {
             <p>
               {formatDate(current.start_date, lang)} → {formatDate(current.end_date, lang)}
             </p>
-            <p className="text-ink/45">
-              {t(`status.${expired ? "expired" : current.status}`)} · {current.simulated ? t("plan.note") : ""}
-            </p>
+            <p className="text-ink/45">{t(`status.${expired ? "expired" : current.status}`)}</p>
           </div>
         )}
       </div>
@@ -107,8 +130,13 @@ function SubscriptionPage() {
                 <Check className="h-3 w-3" /> {t("plan.save")}
               </p>
             )}
-            <Button className="mt-4 h-11 w-full rounded-full font-black" onClick={() => setPendingPlan(plan)}>
-              {t("plan.choose")}
+            <Button
+              className="mt-4 h-11 w-full rounded-full font-black"
+              variant={isCurrentPlan(plan) ? "outline" : "default"}
+              disabled={isCurrentPlan(plan) || busy}
+              onClick={() => choosePlan(plan)}
+            >
+              {isCurrentPlan(plan) ? t("plan.current") : plan.id === "trial" ? t("plan.startTrial") : t("plan.choose")}
             </Button>
           </div>
         ))}
@@ -119,23 +147,37 @@ function SubscriptionPage() {
       <Dialog open={!!pendingPlan} onOpenChange={(value) => !value && setPendingPlan(null)}>
         <DialogContent className="rounded-3xl sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>{pendingPlan ? t(pendingPlan.nameKey) : ""}</DialogTitle>
+            <DialogTitle>{t("plan.checkoutTitle")}</DialogTitle>
             <DialogDescription className="text-xs font-bold leading-relaxed text-ink/55">
-              {t("parent.simulateNote")}
+              {t("plan.securePay")}
             </DialogDescription>
           </DialogHeader>
-          <div className="rounded-2xl bg-muted/70 p-4 text-center">
-            <p className="font-display text-3xl font-black text-ink">
-              {pendingPlan?.id === "trial" ? t("plan.trialPrice") : `${pendingPlan?.price} ${t("common.sar")}`}
-            </p>
-            <p className="mt-1 text-[11px] font-bold text-ink/45">{t("plan.note")}</p>
+
+          <div className="rounded-2xl bg-muted/70 p-4">
+            <p className="text-[11px] font-black text-ink/45">{t("plan.summary")}</p>
+            <div className="mt-2 flex items-center justify-between gap-3">
+              <p className="text-sm font-black text-ink">{pendingPlan ? t(pendingPlan.nameKey) : ""}</p>
+              <p className="font-display text-xl font-black text-ink">
+                {pendingPlan ? `${pendingPlan.price} ${t("common.sar")}` : ""}
+              </p>
+            </div>
+            <p className="mt-3 text-[11px] font-black text-ink/45">{t("plan.payment")}</p>
+            <p className="mt-1 text-sm font-black text-[#003087]">PayPal</p>
           </div>
+
+          {paypalPending && (
+            <p className="rounded-2xl bg-sun/15 px-4 py-3 text-xs font-bold leading-relaxed text-ink/70">
+              {t("plan.paypalSoon")}
+            </p>
+          )}
+
           <DialogFooter className="gap-2">
             <Button variant="outline" className="h-11 rounded-full font-bold" onClick={() => setPendingPlan(null)}>
               {t("common.cancel")}
             </Button>
-            <Button className="h-11 rounded-full font-black" onClick={activate} disabled={busy}>
-              {t("parent.applePay")}
+            <Button className="h-11 rounded-full font-black" onClick={payWithPaypal} disabled={busy}>
+              {busy ? <Loader2 className="me-2 h-4 w-4 animate-spin" /> : <Lock className="me-2 h-4 w-4" />}
+              {t("plan.payWithPaypal")}
             </Button>
           </DialogFooter>
         </DialogContent>
