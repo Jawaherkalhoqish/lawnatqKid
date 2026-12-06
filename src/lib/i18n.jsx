@@ -463,6 +463,7 @@ const T = {
   "common.no": ["لا", "No"],
   "common.search": ["بحث", "Search"],
   "common.back": ["رجوع", "Back"],
+  "common.prev": ["السابق", "Previous"],
   "common.next": ["التالي", "Next"],
   "common.submit": ["إرسال", "Submit"],
   "common.optional": ["اختياري", "Optional"],

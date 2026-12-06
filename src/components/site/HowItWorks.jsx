@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { DoorOpen, HeartHandshake, Palette, Sparkles, UserPlus, UserRoundPlus } from "lucide-react";
+import { ChevronLeft, ChevronRight, DoorOpen, HeartHandshake, Palette, Sparkles, UserPlus, UserRoundPlus } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { SectionHeading } from "@/components/site/SectionHeading";
 import { cn } from "@/lib/utils";
@@ -14,13 +14,17 @@ const STEPS = [
 ];
 
 export function HowItWorks() {
-  const { t } = useI18n();
+  const { t, isRTL } = useI18n();
   const sectionRef = useRef(null);
-  const cardRefs = useRef([]);
-  const autoScrollRef = useRef(false);
+  const trackRef = useRef(null);
   const [shown, setShown] = useState(false);
   const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
+
+  const scrollSteps = (direction) => {
+    const node = trackRef.current;
+    if (!node) return;
+    node.scrollBy({ left: (isRTL ? -1 : 1) * direction * 290, behavior: "smooth" });
+  };
 
   useEffect(() => {
     const node = sectionRef.current;
@@ -41,31 +45,30 @@ export function HowItWorks() {
     return () => observer.disconnect();
   }, []);
 
-  // Gentle auto-play: the steps glide one by one, and stop while the visitor is interacting.
-  useEffect(() => {
-    if (!shown || paused) return;
-    if (typeof window === "undefined") return;
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches) return;
-
-    const timer = setInterval(() => {
-      autoScrollRef.current = true;
-      setActive((prev) => (prev + 1) % STEPS.length);
-    }, 2800);
-    return () => clearInterval(timer);
-  }, [shown, paused]);
-
-  useEffect(() => {
-    if (!autoScrollRef.current) return;
-    const card = cardRefs.current[active];
-    if (!card) return;
-    card.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
-  }, [active]);
-
   return (
     <section id="how" ref={sectionRef} className="relative overflow-hidden py-14">
       <div className="lq-aura opacity-25" aria-hidden="true" />
       <div className="lq-section relative">
         <SectionHeading title={t("sec.howTitle")} subtitle={t("sec.howSub")} />
+
+        <div className="mb-4 flex items-center justify-end gap-2">
+          <button
+            type="button"
+            onClick={() => scrollSteps(-1)}
+            aria-label={t("common.prev")}
+            className="grid h-11 w-11 place-items-center rounded-full border border-border bg-white text-ink/60 transition hover:border-grape/40 hover:text-grape"
+          >
+            {isRTL ? <ChevronRight className="h-5 w-5" /> : <ChevronLeft className="h-5 w-5" />}
+          </button>
+          <button
+            type="button"
+            onClick={() => scrollSteps(1)}
+            aria-label={t("common.next")}
+            className="grid h-11 w-11 place-items-center rounded-full border border-border bg-white text-ink/60 transition hover:border-grape/40 hover:text-grape"
+          >
+            {isRTL ? <ChevronLeft className="h-5 w-5" /> : <ChevronRight className="h-5 w-5" />}
+          </button>
+        </div>
 
         <div className="relative">
           <span
@@ -74,10 +77,7 @@ export function HowItWorks() {
           />
 
           <div
-            onMouseEnter={() => setPaused(true)}
-            onMouseLeave={() => setPaused(false)}
-            onTouchStart={() => setPaused(true)}
-            onTouchEnd={() => setPaused(false)}
+            ref={trackRef}
             className="lq-no-scrollbar -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-4 sm:mx-0 sm:px-0"
           >
             {STEPS.map((step, index) => {
@@ -85,9 +85,6 @@ export function HowItWorks() {
               return (
                 <article
                   key={step.n}
-                  ref={(node) => {
-                    cardRefs.current[index] = node;
-                  }}
                   onMouseEnter={() => setActive(index)}
                   onClick={() => setActive(index)}
                   style={{
