@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
@@ -12,9 +12,13 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
-export function SaveDrawingDialog({ open, onOpenChange, childId, imageData, activityType, templateKey, onSaved }) {
+export function SaveDrawingDialog({ open, onOpenChange, childId, imageData, activityType, templateKey, onSaved, defaultTitle = "" }) {
   const { t, lang } = useI18n();
-  const [title, setTitle] = useState("");
+  const [title, setTitle] = useState(defaultTitle || "");
+
+  useEffect(() => {
+    if (open && defaultTitle) setTitle(defaultTitle);
+  }, [open, defaultTitle]);
   const [description, setDescription] = useState("");
   const [moodAfter, setMoodAfter] = useState("");
   const [busy, setBusy] = useState(false);

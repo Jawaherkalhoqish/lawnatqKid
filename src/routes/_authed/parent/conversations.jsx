@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Copy, MessageCircleHeart } from "lucide-react";
+import { useState } from "react";
+import { Copy, Loader2, MessageCircleHeart, Sparkles } from "lucide-react";
 import { toast } from "sonner";
+import { parentIdeas } from "@/lib/server-fns";
 import { useRecords } from "@/hooks/useRecords";
 import { useI18n } from "@/lib/i18n";
 import { CONVERSATION_STARTERS } from "@/lib/kidData";
@@ -14,6 +16,22 @@ export const Route = createFileRoute("/_authed/parent/conversations")({
 function ConversationsPage() {
   const { t, lang } = useI18n();
   const drawings = useRecords("Drawing", {}, { sort: "-created_date", limit: 4 });
+  const [starters, setStarters] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const list = starters ?? CONVERSATION_STARTERS[lang];
+
+  async function refresh() {
+    setBusy(true);
+    try {
+      const result = await parentIdeas({ data: { kind: "conversation", lang } });
+      if (!result?.ok || result.items.length === 0) throw new Error("empty");
+      setStarters(result.items.map((item) => item.text));
+    } catch {
+      toast.error(t("common.error"));
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <div className="space-y-5">
@@ -23,8 +41,14 @@ function ConversationsPage() {
           {t("parent.startConversation")}
         </h2>
         <p className="mt-1 text-xs font-bold text-ink/55">{t("parent.conversationIntro")}</p>
-        <div className="mt-4 grid gap-2 sm:grid-cols-2">
-          {CONVERSATION_STARTERS[lang].map((line) => (
+
+        <Button onClick={refresh} disabled={busy} className="mt-4 h-11 w-full rounded-full font-black">
+          {busy ? <Loader2 className="me-2 h-4 w-4 animate-spin" /> : <Sparkles className="me-2 h-4 w-4" />}
+          {busy ? t("parent.aiThinking") : t("parent.aiConversation")}
+        </Button>
+
+        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+          {list.map((line) => (
             <button
               key={line}
               type="button"
@@ -59,9 +83,6 @@ function ConversationsPage() {
             ))}
           </ul>
         )}
-        <Button variant="outline" className="mt-4 h-11 w-full rounded-full font-black" onClick={() => window.print()}>
-          {t("common.save")}
-        </Button>
       </div>
     </div>
   );

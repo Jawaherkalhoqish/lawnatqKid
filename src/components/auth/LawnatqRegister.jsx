@@ -12,8 +12,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useI18n } from "@/lib/i18n";
-import { isStrongPassword, isValidEmail, isValidPhone } from "@/lib/validation";
+import { SPECIALIST_FIELDS } from "@/lib/specialistFields";
+import { isStrongPassword, isValidEmail } from "@/lib/validation";
 
 const EMPTY = {
   full_name: "",
@@ -47,8 +49,10 @@ export function LawnatqRegister({ returnTo = "/portal", initialType = null }) {
   };
 
   function validate() {
-    if (!isValidEmail(form.email)) return lang === "ar" ? "صيغة البريد الإلكتروني غير صحيحة." : "Email format is invalid.";
-    if (!isValidPhone(form.phone)) return lang === "ar" ? "رقم الجوال غير صحيح." : "Phone number is invalid.";
+    const name = form.full_name.trim();
+    if (name.length < 2 || /[\d٠-٩]/.test(name)) return t("auth.invalidName");
+    if (!isValidEmail(form.email.trim())) return t("auth.invalidEmail");
+    if (form.phone && !/^\d{7,15}$/.test(form.phone)) return t("auth.invalidPhone");
     if (!isStrongPassword(form.password)) return t("auth.weakPassword");
     if (form.password !== form.confirm) return t("auth.passwordMismatch");
     if (!form.terms) return t("auth.needTerms");
@@ -261,41 +265,77 @@ export function LawnatqRegister({ returnTo = "/portal", initialType = null }) {
       {error && <div className="mb-4 rounded-2xl bg-destructive/10 px-4 py-3 text-sm font-bold text-destructive">{error}</div>}
 
       <form onSubmit={createAccount} className="space-y-4">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label={t("auth.fullName")}>
-            <Input value={form.full_name} onChange={set("full_name")} className="lq-input" required />
-          </Field>
-          <Field label={t("auth.phone")}>
-            <Input value={form.phone} onChange={set("phone")} dir="ltr" className="lq-input" required />
-          </Field>
-        </div>
+        <Field label={t("auth.fullName")}>
+          <Input
+            value={form.full_name}
+            onChange={(event) =>
+              setForm((prev) => ({ ...prev, full_name: event.target.value.replace(/[0-9٠-٩]/g, "") }))
+            }
+            className="lq-input"
+            maxLength={80}
+            autoComplete="name"
+            required
+          />
+        </Field>
         <Field label={t("auth.email")}>
-          <Input type="email" value={form.email} onChange={set("email")} dir="ltr" className="lq-input" required />
+          <Input
+            type="email"
+            value={form.email}
+            onChange={set("email")}
+            dir="ltr"
+            className="lq-input"
+            autoComplete="email"
+            required
+          />
+        </Field>
+        <Field label={`${t("auth.phone")} · ${t("common.optional")}`}>
+          <Input
+            value={form.phone}
+            onChange={(event) =>
+              setForm((prev) => ({ ...prev, phone: event.target.value.replace(/\D/g, "").slice(0, 15) }))
+            }
+            dir="ltr"
+            inputMode="numeric"
+            className="lq-input"
+            autoComplete="tel"
+          />
         </Field>
 
         {isSpecialist && (
           <>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Field label={t("auth.specialty")}>
-                <Input value={form.specialty} onChange={set("specialty")} className="lq-input" required />
-              </Field>
-              <Field label={t("auth.qualification")}>
-                <Input value={form.qualification} onChange={set("qualification")} className="lq-input" required />
-              </Field>
-              <Field label={t("auth.workplace")}>
-                <Input value={form.workplace} onChange={set("workplace")} className="lq-input" />
-              </Field>
-              <Field label={t("auth.experience")}>
-                <Input
-                  type="number"
-                  min="0"
-                  max="60"
-                  value={form.years_experience}
-                  onChange={set("years_experience")}
-                  className="lq-input"
-                />
-              </Field>
-            </div>
+            <Field label={t("auth.specialty")}>
+              <Select
+                value={form.specialty}
+                onValueChange={(value) => setForm((prev) => ({ ...prev, specialty: value }))}
+              >
+                <SelectTrigger className="lq-input">
+                  <SelectValue placeholder={t("auth.specialty")} />
+                </SelectTrigger>
+                <SelectContent>
+                  {SPECIALIST_FIELDS.map((field) => (
+                    <SelectItem key={field.key} value={lang === "ar" ? field.ar : field.en}>
+                      {lang === "ar" ? field.ar : field.en}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Field>
+            <Field label={t("auth.qualification")}>
+              <Input value={form.qualification} onChange={set("qualification")} className="lq-input" required />
+            </Field>
+            <Field label={t("auth.workplace")}>
+              <Input value={form.workplace} onChange={set("workplace")} className="lq-input" />
+            </Field>
+            <Field label={t("auth.experience")}>
+              <Input
+                type="number"
+                min="0"
+                max="60"
+                value={form.years_experience}
+                onChange={set("years_experience")}
+                className="lq-input"
+              />
+            </Field>
             <Field label={t("auth.bio")}>
               <Textarea value={form.bio} onChange={set("bio")} rows={3} className="rounded-2xl" />
             </Field>
@@ -329,14 +369,12 @@ export function LawnatqRegister({ returnTo = "/portal", initialType = null }) {
           </>
         )}
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label={t("auth.password")}>
-            <PasswordField value={form.password} onChange={(v) => setForm((p) => ({ ...p, password: v }))} />
-          </Field>
-          <Field label={t("auth.confirmPassword")}>
-            <PasswordField value={form.confirm} onChange={(v) => setForm((p) => ({ ...p, confirm: v }))} />
-          </Field>
-        </div>
+        <Field label={t("auth.password")}>
+          <PasswordField value={form.password} onChange={(v) => setForm((p) => ({ ...p, password: v }))} />
+        </Field>
+        <Field label={t("auth.confirmPassword")}>
+          <PasswordField value={form.confirm} onChange={(v) => setForm((p) => ({ ...p, confirm: v }))} />
+        </Field>
         <PasswordRules value={form.password} />
 
         <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-border bg-muted/60 p-3">

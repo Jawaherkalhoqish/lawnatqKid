@@ -15,7 +15,8 @@ function StoriesWorld() {
   return (
     <div className="space-y-5">
       <div className="text-center">
-        <h1 className="text-2xl font-black text-ink">{t("act.stories")}</h1>
+        <Image src={ASSETS.stories} alt={t("act.stories")} fittingType="fit" className="mx-auto h-40" />
+        <h1 className="mt-1 text-2xl font-black text-ink">{t("act.stories")}</h1>
         <p className="mt-1 text-sm font-bold text-ink/55">{t("act.storiesDesc")}</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -30,7 +31,9 @@ function StoriesWorld() {
             {t("kid.myStory")}
           </p>
           <p className="mt-1 text-xs font-bold text-ink/55">
-            {lang === "ar" ? "أسئلة بسيطة، ثم قصة من إجاباتك ورسمتك." : "Simple questions, then a story from your answers and drawing."}
+            {lang === "ar"
+              ? "مساعد ذكي يسألك عن يومك، ثم يصنع قصتك من إجاباتك."
+              : "A smart helper asks about your day, then builds your story from your answers."}
           </p>
         </Link>
         <Link

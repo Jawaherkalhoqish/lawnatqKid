@@ -575,3 +575,175 @@ export const requestDataDeletion = createServerFn({ method: "POST" })
 
     return { ok: true, emailed: email.ok };
   });
+
+/* ------------------------------------------------------------------ */
+/* Parent AI assistant + ideas — supportive, never diagnostic           */
+/* ------------------------------------------------------------------ */
+
+const PARENT_GUARDRAILS = `You support parents inside LAWNATQ, a creative platform where children draw and tell stories.
+Rules:
+- Never diagnose, assess, classify or interpret the child's personality, feelings, colours or behaviour.
+- Never mention disorders, therapy plans or medical advice.
+- Only describe what the child made and offer warm, practical, playful ideas for the parent.
+- Keep answers short (2-4 sentences), supportive and concrete.`;
+
+async function childContext(base44, userId, childId) {
+  const child = await base44.entities.Child.get(childId).catch(() => null);
+  if (!child || child.parent_id !== userId) return null;
+  const drawingsPage = await base44.entities.Drawing.filter({ child_id: child.id }, { sort: "-created_date", limit: 6 });
+  const storiesPage = await base44.entities.Story.filter({ child_id: child.id }, { sort: "-created_date", limit: 6 });
+  const drawings = Array.isArray(drawingsPage) ? drawingsPage : drawingsPage?.items ?? [];
+  const stories = Array.isArray(storiesPage) ? storiesPage : storiesPage?.items ?? [];
+  const lines = [
+    `Child: ${child.name}, age ${child.age}`,
+    drawings.length
+      ? `Drawings: ${drawings
+          .map((item) => `"${item.title || "—"}"${item.description ? ` (child's own words: ${item.description})` : ""}`)
+          .join("; ")}`
+      : "Drawings: none yet",
+    stories.length ? `Stories: ${stories.map((item) => `"${item.title}"`).join("; ")}` : "Stories: none yet",
+  ].join("\n");
+  return { child, lines };
+}
+
+export const parentAssistant = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(
+    z.object({
+      messages: z
+        .array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().min(1).max(1200) }))
+        .min(1)
+        .max(12),
+      child_id: z.string().max(60).optional().default(""),
+      lang: z.enum(["ar", "en"]).optional().default("ar"),
+    }),
+  )
+  .handler(async ({ context, data }) => {
+    const base44 = context.getBase44();
+    const info = data.child_id ? await childContext(base44, context.user.id, data.child_id) : null;
+    if (data.child_id && !info) return { ok: false, reason: "child_not_found" };
+
+    const transcript = data.messages
+      .map((message) => `${message.role === "user" ? "Parent" : "You"}: ${message.content}`)
+      .join("\n");
+    const language = data.lang === "ar" ? "Arabic" : "English";
+
+    const prompt = `${PARENT_GUARDRAILS}
+
+Reply in ${language}.
+${info ? `The parent's child context (reference only):\n${info.lines}\n` : ""}
+Conversation:
+${transcript}
+You:`;
+
+    const reply = await base44.asServiceRole.integrations.Core.InvokeLLM({ prompt });
+    return { ok: true, reply: String(reply || "").trim().slice(0, 2000) };
+  });
+
+export const parentIdeas = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(
+    z.object({
+      kind: z.enum(["conversation", "activity"]),
+      child_id: z.string().max(60).optional().default(""),
+      lang: z.enum(["ar", "en"]).optional().default("ar"),
+    }),
+  )
+  .handler(async ({ context, data }) => {
+    const base44 = context.getBase44();
+    const info = data.child_id ? await childContext(base44, context.user.id, data.child_id) : null;
+    const language = data.lang === "ar" ? "Arabic" : "English";
+
+    const instruction =
+      data.kind === "conversation"
+        ? `Write 4 short, warm questions a parent can ask their child about the activities above. Each question 8-16 words, open-ended, playful, never about problems, fears or analysing feelings. Put the question itself in "text" and a 2-3 word theme in "title".`
+        : `Write 4 short, practical creative activities a parent can do at home with the child, inspired by the activities above. Each has a short "title" (2-4 words) and "text" (1-2 sentences).`;
+
+    const prompt = `${PARENT_GUARDRAILS}
+
+Reply in ${language}.
+${info ? `${info.lines}\n` : ""}
+${instruction}
+Return JSON only.`;
+
+    const result = await base44.asServiceRole.integrations.Core.InvokeLLM({
+      prompt,
+      response_json_schema: {
+        type: "object",
+        properties: {
+          items: {
+            type: "array",
+            items: {
+              type: "object",
+              properties: { title: { type: "string" }, text: { type: "string" } },
+              required: ["title", "text"],
+            },
+          },
+        },
+        required: ["items"],
+      },
+    });
+
+    const items = Array.isArray(result?.items)
+      ? result.items
+          .slice(0, 4)
+          .map((item) => ({
+            title: String(item?.title || "").slice(0, 90),
+            text: String(item?.text || "").slice(0, 400),
+          }))
+          .filter((item) => item.text.length > 0)
+      : [];
+
+    return { ok: items.length > 0, items };
+  });
+
+/* ------------------------------------------------------------------ */
+/* Kid story chat — AI asks about the day, then the story is written    */
+/* ------------------------------------------------------------------ */
+
+export const storyChat = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(
+    z.object({
+      child_id: z.string().min(1),
+      messages: z
+        .array(z.object({ role: z.enum(["user", "assistant"]), content: z.string().max(600) }))
+        .max(14),
+      lang: z.enum(["ar", "en"]).optional().default("ar"),
+    }),
+  )
+  .handler(async ({ context, data }) => {
+    const base44 = context.getBase44();
+    const child = await base44.entities.Child.get(data.child_id).catch(() => null);
+    if (!child || child.parent_id !== context.user.id) return { ok: false, reason: "child_not_found" };
+
+    const answers = data.messages.filter((message) => message.role === "user").length;
+    const transcript = data.messages
+      .map((message) => `${message.role === "user" ? "Child" : "You"}: ${message.content}`)
+      .join("\n");
+    const language = data.lang === "ar" ? "Arabic" : "English";
+
+    const prompt = `You are "لونُطق", a gentle story friend talking with a child aged 5-10 (name: ${child.name}).
+Reply in ${language}.
+Ask ONE very short question at a time (max 20 words) about the child's day: what they did, who they were with, something that made them smile or laugh.
+Keep it playful and safe. Never ask about fears, sadness, problems, family conflict or anything sensitive. Never analyse or diagnose the child.
+When the child has answered at least 3 questions, stop asking and set "ready" to true with a short happy closing line.
+Conversation so far:
+${transcript || "(nothing yet)"}
+Return JSON only.`;
+
+    const result = await base44.asServiceRole.integrations.Core.InvokeLLM({
+      prompt,
+      response_json_schema: {
+        type: "object",
+        properties: { reply: { type: "string" }, ready: { type: "boolean" } },
+        required: ["reply", "ready"],
+      },
+    });
+
+    return {
+      ok: true,
+      reply: String(result?.reply || "").slice(0, 600),
+      ready: Boolean(result?.ready) || answers >= 4,
+    };
+  });

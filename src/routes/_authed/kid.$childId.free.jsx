@@ -6,11 +6,13 @@ import { SaveDrawingDialog } from "@/components/kid/SaveDrawingDialog";
 import { Celebration } from "@/components/kid/Celebration";
 
 export const Route = createFileRoute("/_authed/kid/$childId/free")({
+  validateSearch: (search) => (typeof search.title === "string" ? { title: search.title } : {}),
   component: FreeDrawing,
 });
 
 function FreeDrawing() {
   const { childId } = useParams({ from: "/_authed/kid/$childId/free" });
+  const { title } = Route.useSearch();
   const { t } = useI18n();
   const [imageData, setImageData] = useState("");
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -36,6 +38,7 @@ function FreeDrawing() {
         childId={childId}
         imageData={imageData}
         activityType="free"
+        defaultTitle={title || ""}
         onSaved={() => setCelebrate(true)}
       />
       <Celebration open={celebrate} onClose={() => setCelebrate(false)} />

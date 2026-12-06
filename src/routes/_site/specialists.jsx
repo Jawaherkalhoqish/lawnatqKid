@@ -4,6 +4,7 @@ import { CalendarCheck, Loader2, Stethoscope, UserRound } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useI18n } from "@/lib/i18n";
 import { SectionHeading } from "@/components/site/SectionHeading";
+import { SpecialistFields } from "@/components/site/SpecialistFields";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 
@@ -59,7 +60,10 @@ function SpecialistsPage() {
         {t("spec.directoryIntro")}
       </p>
 
-      {items === null ? (
+      <SpecialistFields />
+
+      <div className="mt-12">
+        {items === null ? (
         <p className="flex items-center justify-center gap-2 py-10 text-sm font-bold text-ink/50">
           <Loader2 className="h-4 w-4 animate-spin" />
           {t("spec.loading")}
@@ -149,6 +153,7 @@ function SpecialistsPage() {
           </div>
         </>
       )}
+      </div>
     </section>
   );
 }

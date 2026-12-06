@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Stethoscope, UserRoundPlus } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { SectionHeading } from "@/components/site/SectionHeading";
+import { SpecialistFields } from "@/components/site/SpecialistFields";
 
 export function SpecialistsSection() {
   const { t, isRTL } = useI18n();
@@ -47,6 +48,8 @@ export function SpecialistsSection() {
             </Link>
           </article>
         </div>
+
+        <SpecialistFields />
       </div>
     </section>
   );

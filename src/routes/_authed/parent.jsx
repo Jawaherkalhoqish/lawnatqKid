@@ -13,6 +13,7 @@ import {
   NotebookPen,
   Palette,
   Settings,
+  Sparkles,
   Stethoscope,
 } from "lucide-react";
 import { DashboardShell } from "@/components/dashboard/DashboardShell";
@@ -28,6 +29,7 @@ function ParentLayout() {
 
   const nav = [
     { to: "/parent", label: t("parent.home"), icon: LayoutDashboard },
+    { to: "/parent/assistant", label: t("parent.assistant"), icon: Sparkles },
     { to: "/parent/children", label: t("parent.children"), icon: Baby },
     { to: "/parent/drawings", label: t("parent.drawings"), icon: Palette },
     { to: "/parent/stories", label: t("parent.stories"), icon: BookOpen },

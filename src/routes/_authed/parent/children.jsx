@@ -5,7 +5,6 @@ import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import { useRecords } from "@/hooks/useRecords";
 import { useI18n } from "@/lib/i18n";
-import { AVATARS } from "@/lib/kidData";
 import { EmptyState } from "@/components/dashboard/Panels";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -172,23 +171,6 @@ function ChildrenPage() {
                     <SelectItem value="en">English</SelectItem>
                   </SelectContent>
                 </Select>
-              </div>
-            </div>
-            <div>
-              <Label className="mb-1.5 block text-sm font-bold text-ink/70">{t("parent.avatar")}</Label>
-              <div className="flex flex-wrap gap-2">
-                {AVATARS.map((avatar) => (
-                  <button
-                    key={avatar}
-                    type="button"
-                    onClick={() => setForm({ ...form, avatar })}
-                    className={`grid h-11 w-11 place-items-center rounded-2xl border text-xl transition ${
-                      form.avatar === avatar ? "border-grape bg-grape/10" : "border-border bg-white"
-                    }`}
-                  >
-                    {avatar}
-                  </button>
-                ))}
               </div>
             </div>
             <div>

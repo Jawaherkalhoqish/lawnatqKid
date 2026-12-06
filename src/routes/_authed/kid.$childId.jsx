@@ -7,6 +7,7 @@ import { Image } from "@/components/ui/image";
 import { ASSETS } from "@/lib/assets";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 export const Route = createFileRoute("/_authed/kid/$childId")({
   component: KidLayout,
@@ -21,6 +22,9 @@ function KidLayout() {
   const [unlocked, setUnlocked] = useState(false);
   const [pin, setPin] = useState("");
   const [error, setError] = useState("");
+  const [exitOpen, setExitOpen] = useState(false);
+  const [exitPin, setExitPin] = useState("");
+  const [exitError, setExitError] = useState("");
 
   useEffect(() => {
     base44.entities.Child.get(childId)
@@ -44,6 +48,56 @@ function KidLayout() {
       setPin("");
     }
   }
+
+  function openExit() {
+    setExitPin("");
+    setExitError("");
+    setExitOpen(true);
+  }
+
+  function submitExit(event) {
+    event.preventDefault();
+    if (exitPin === child?.pin_code) {
+      setExitOpen(false);
+      navigate({ to: "/parent" });
+    } else {
+      setExitError(t("kid.pinWrong"));
+      setExitPin("");
+    }
+  }
+
+  const exitDialog = (
+    <Dialog open={exitOpen} onOpenChange={setExitOpen}>
+      <DialogContent className="rounded-3xl sm:max-w-sm">
+        <DialogHeader>
+          <DialogTitle>{t("kid.exitPinTitle")}</DialogTitle>
+        </DialogHeader>
+        <p className="text-xs font-bold leading-relaxed text-ink/55">{t("kid.exitPinSub")}</p>
+        {!child?.pin_code ? (
+          <p className="mt-3 rounded-2xl bg-sun/15 px-3 py-2 text-xs font-bold leading-relaxed text-ink/70">
+            {t("kid.noPinSet")}
+          </p>
+        ) : (
+          <form onSubmit={submitExit} className="mt-3 space-y-3">
+            {exitError && (
+              <p className="rounded-2xl bg-destructive/10 px-3 py-2 text-xs font-bold text-destructive">{exitError}</p>
+            )}
+            <Input
+              value={exitPin}
+              onChange={(event) => setExitPin(event.target.value.replace(/\D/g, "").slice(0, 4))}
+              inputMode="numeric"
+              dir="ltr"
+              placeholder="••••"
+              className="lq-input text-center text-xl tracking-[0.6em]"
+            />
+            <Button type="submit" disabled={exitPin.length < 4} className="h-11 w-full rounded-full font-black">
+              {t("kid.enter")}
+            </Button>
+          </form>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
 
   if (loading) {
     return <div className="grid min-h-screen place-items-center bg-cream text-sm font-bold text-ink/40">{t("common.loading")}</div>;
@@ -84,10 +138,15 @@ function KidLayout() {
               {t("kid.enter")}
             </Button>
           </form>
-          <Link to="/parent/children" className="mt-4 block text-xs font-bold text-ink/40 hover:text-grape">
+          <button
+            type="button"
+            onClick={openExit}
+            className="mt-4 block w-full text-xs font-bold text-ink/40 hover:text-grape"
+          >
             {t("kid.exit")}
-          </Link>
+          </button>
         </div>
+        {exitDialog}
       </div>
     );
   }
@@ -117,13 +176,18 @@ function KidLayout() {
           >
             <ArrowLeft className="h-4 w-4 rtl:rotate-180" />
           </Button>
-          <Link to="/parent" className="hidden sm:block">
-            <Button variant="ghost" size="icon" className="h-11 w-11 rounded-2xl" aria-label={t("kid.exit")}>
-              <LogOut className="h-4 w-4" />
-            </Button>
-          </Link>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-11 w-11 rounded-2xl"
+            aria-label={t("kid.exit")}
+            onClick={openExit}
+          >
+            <LogOut className="h-4 w-4" />
+          </Button>
         </div>
       </header>
+      {exitDialog}
       <main className="mx-auto w-full max-w-5xl px-4 py-5">
         <Outlet />
       </main>
