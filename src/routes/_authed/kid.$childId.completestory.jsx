@@ -3,10 +3,13 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import { STORY_STARTERS } from "@/lib/storyStarters";
+import { LINA_STORY } from "@/lib/linaStory";
 import { useI18n } from "@/lib/i18n";
 import { StoryReader } from "@/components/kid/StoryReader";
+import { LinaStory } from "@/components/kid/LinaStory";
 import { Celebration } from "@/components/kid/Celebration";
 import { Button } from "@/components/ui/button";
+import { Image } from "@/components/ui/image";
 
 export const Route = createFileRoute("/_authed/kid/$childId/completestory")({
   component: CompleteStory,
@@ -15,6 +18,7 @@ export const Route = createFileRoute("/_authed/kid/$childId/completestory")({
 function CompleteStory() {
   const { childId } = useParams({ from: "/_authed/kid/$childId/completestory" });
   const { t, lang } = useI18n();
+  const [lina, setLina] = useState(false);
   const [starter, setStarter] = useState(null);
   const [stepId, setStepId] = useState(null);
   const [path, setPath] = useState([]);
@@ -62,6 +66,10 @@ function CompleteStory() {
     setCelebrate(true);
   }
 
+  if (lina) {
+    return <LinaStory childId={childId} onExit={() => setLina(false)} />;
+  }
+
   if (!starter) {
     return (
       <div className="space-y-4">
@@ -69,6 +77,26 @@ function CompleteStory() {
           <h1 className="text-2xl font-black text-ink">{t("kid.completeStory")}</h1>
           <p className="text-xs font-bold text-ink/50">{lang === "ar" ? "اختر قصة لتبدأ" : "Pick a story to begin"}</p>
         </div>
+        <button
+          type="button"
+          onClick={() => setLina(true)}
+          className="lq-card lq-card-hover block w-full overflow-hidden p-0 text-start"
+        >
+          <span className="relative block aspect-[16/9] w-full bg-muted">
+            <Image
+              src={LINA_STORY.cover}
+              alt={LINA_STORY[lang]}
+              fittingType="fill"
+              className="h-full w-full object-cover"
+            />
+          </span>
+          <span className="block px-4 py-4">
+            <span className="block text-lg font-black text-ink">{LINA_STORY[lang]}</span>
+            <span className="block text-[11px] font-bold text-ink/55">
+              {lang === "ar" ? "قصة تفاعلية تختار فيها المسار" : "An interactive story where you choose the path"}
+            </span>
+          </span>
+        </button>
         <div className="grid gap-3 sm:grid-cols-2">
           {STORY_STARTERS.map((item) => (
             <button
