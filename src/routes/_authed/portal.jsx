@@ -15,9 +15,10 @@ function PortalRoute() {
   useEffect(() => {
     let alive = true;
     (async () => {
+      const me = await base44.auth.me();
       const [specialists, parents] = await Promise.all([
-        base44.entities.SpecialistProfile.list(),
-        base44.entities.ParentProfile.list(),
+        base44.entities.SpecialistProfile.filter({ created_by_id: me.id }),
+        base44.entities.ParentProfile.filter({ created_by_id: me.id }),
       ]);
       if (!alive) return;
       if (specialists.length > 0) {

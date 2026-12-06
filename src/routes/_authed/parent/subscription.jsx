@@ -13,9 +13,9 @@ export const Route = createFileRoute("/_authed/parent/subscription")({
 });
 
 const PLANS = [
-  { id: "trial", nameKey: "plan.trial", price: 0, days: 7, icon: Sparkles, tone: "from-[#EAFBF6] to-[#EAF6FF]" },
-  { id: "monthly", nameKey: "plan.monthly", price: 29.99, days: 30, icon: Sun, tone: "from-[#FFF8E5] to-[#FFF0F4]" },
-  { id: "yearly", nameKey: "plan.yearly", price: 299.99, days: 365, icon: Crown, tone: "from-[#F3E9FF] to-[#FFE9F1]" },
+  { id: "trial", nameKey: "plan.trial", price: 0, days: 7, icon: Sparkles, tone: "from-[#F0F5F1] to-[#EFF5F4]" },
+  { id: "monthly", nameKey: "plan.monthly", price: 29.99, days: 30, icon: Sun, tone: "from-[#FBF1EF] to-[#FAF4EC]" },
+  { id: "yearly", nameKey: "plan.yearly", price: 299.99, days: 365, icon: Crown, tone: "from-[#F7F1F8] to-[#FBF1EF]" },
 ];
 
 function SubscriptionPage() {

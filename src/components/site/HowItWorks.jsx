@@ -15,7 +15,7 @@ export function HowItWorks() {
   const { t } = useI18n();
 
   return (
-    <section className="relative overflow-hidden py-10" id="how">
+    <section className="relative scroll-mt-24 overflow-hidden py-10" id="how">
       <div className="lq-section">
         <SectionHeading eyebrow="LAWNATQ" title={t("sec.howTitle")} subtitle={t("sec.howSub")} />
         <div className="lq-scroll-x -mx-5 px-5 sm:mx-0 sm:px-0 lg:grid lg:grid-cols-6 lg:gap-4 lg:overflow-visible">
