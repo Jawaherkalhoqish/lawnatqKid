@@ -18,12 +18,12 @@ export function SpecialistsSection() {
           {t("spec.sectionIntro")}
         </p>
 
-        <div className="grid items-stretch gap-6 lg:grid-cols-2">
-          <div className="overflow-hidden rounded-[30px] border border-white/80 bg-white p-2 shadow-[0_30px_64px_-38px_rgba(138,79,255,0.7)]">
+        <div className="grid items-center gap-6 lg:grid-cols-2">
+          <div className="mx-auto w-full max-w-md overflow-hidden rounded-[30px] border border-white/80 bg-white p-2 shadow-[0_30px_64px_-38px_rgba(138,79,255,0.7)] lg:max-w-none">
             <Image
               src={ASSETS.creativeLearning}
               alt={t("nav.specialists")}
-              className="h-[280px] w-full rounded-[24px] object-cover sm:h-[360px] lg:h-full lg:min-h-[420px]"
+              className="aspect-[4/3] w-full rounded-[24px] object-cover"
             />
           </div>
 
