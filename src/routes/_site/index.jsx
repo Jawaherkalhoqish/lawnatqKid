@@ -32,7 +32,7 @@ function HomePage() {
       <ParentsFeatures />
       <SpecialistsSection />
       <PricingSection />
-      <ContactSection />
+      <ContactSection showForm={false} />
     </>
   );
 }

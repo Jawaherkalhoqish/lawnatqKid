@@ -42,7 +42,7 @@ export function HowItWorks() {
     <section id="how" ref={sectionRef} className="relative overflow-hidden py-14">
       <div className="lq-aura opacity-25" aria-hidden="true" />
       <div className="lq-section relative">
-        <SectionHeading eyebrow="01 → 06" title={t("sec.howTitle")} subtitle={t("sec.howSub")} />
+        <SectionHeading title={t("sec.howTitle")} subtitle={t("sec.howSub")} />
 
         <div className="relative">
           <span

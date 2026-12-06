@@ -15,12 +15,12 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-white/60 bg-white/90 backdrop-blur-xl">
-      <div className="lq-section flex h-[76px] items-center gap-3">
+      <div className="lq-section grid h-[76px] grid-cols-[auto_1fr] items-center gap-3 lg:grid-cols-[1fr_auto_1fr]">
         <Link to="/" className="shrink-0" aria-label="LAWNATQ">
           <Wordmark />
         </Link>
 
-        <nav className="hidden flex-1 items-center justify-center gap-1 lg:flex" aria-label={t("nav.menu")}>
+        <nav className="hidden items-center justify-center gap-1 lg:flex" aria-label={t("nav.menu")}>
           {NAV_LINKS.map((link) => (
             <Link
               key={`${link.to}${link.hash ? `#${link.hash}` : ""}`}
@@ -40,7 +40,7 @@ export function Navbar() {
           ))}
         </nav>
 
-        <div className="flex shrink-0 items-center gap-2">
+        <div className="flex shrink-0 items-center justify-end gap-2">
           {isAuthenticated ? (
             <Button asChild className="h-11 rounded-full px-5 font-bold">
               <Link to="/portal">{t("nav.dashboard")}</Link>
