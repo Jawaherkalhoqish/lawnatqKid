@@ -31,7 +31,6 @@ function AdminAccess() {
   const [users, setUsers] = useState(null);
   const [search, setSearch] = useState("");
   const [inviteEmail, setInviteEmail] = useState("");
-  const [inviteRole, setInviteRole] = useState("user");
   const [busy, setBusy] = useState(false);
   const L = (ar, en) => (lang === "ar" ? ar : en);
 
@@ -58,7 +57,7 @@ function AdminAccess() {
     if (!inviteEmail.trim()) return;
     setBusy(true);
     try {
-      await base44.users.inviteUser(inviteEmail.trim(), inviteRole);
+      await base44.users.inviteUser(inviteEmail.trim(), "user");
       toast.success(L("تم إرسال الدعوة", "Invitation sent"));
       setInviteEmail("");
       await load();
@@ -138,15 +137,6 @@ function AdminAccess() {
             className="lq-input"
           />
         </div>
-        <Select value={inviteRole} onValueChange={setInviteRole}>
-          <SelectTrigger className="lq-input w-[150px]">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="user">{L("مستخدم", "User")}</SelectItem>
-            <SelectItem value="admin">{L("مسؤول", "Admin")}</SelectItem>
-          </SelectContent>
-        </Select>
         <Button type="submit" disabled={busy} className="h-12 rounded-full px-6 font-black">
           {busy ? <Loader2 className="me-2 h-4 w-4 animate-spin" /> : <UserPlus className="me-2 h-4 w-4" />}
           {L("إرسال الدعوة", "Invite")}

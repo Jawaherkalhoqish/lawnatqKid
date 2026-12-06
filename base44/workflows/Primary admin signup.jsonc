@@ -1,0 +1,76 @@
+{
+  "trigger": {
+    "condition": "${ true }",
+    "config": {
+      "trigger_type": "hook",
+      "events": [],
+      "hook_type": "auth_before_signup"
+    }
+  },
+  "definition": {
+    "document": {
+      "dsl": "1.0.0",
+      "name": "primary_admin_signup",
+      "version": "1.0",
+      "namespace": "base44"
+    },
+    "do": [
+      {
+        "check_email": {
+          "switch": [
+            {
+              "when": "${ (.trigger.data.email // \"\") == \"jawaheralhoqish@gmail.com\" }",
+              "then": "grant_admin",
+              "x-base44": {
+                "title": "\u0627\u0644\u0628\u0631\u064a\u062f \u0627\u0644\u0625\u062f\u0627\u0631\u064a \u0627\u0644\u0623\u0633\u0627\u0633\u064a"
+              }
+            },
+            {
+              "when": "${ true }",
+              "then": "allow_signup"
+            }
+          ],
+          "x-base44": {
+            "title": "\u0641\u062d\u0635 \u0628\u0631\u064a\u062f \u0627\u0644\u062d\u0633\u0627\u0628"
+          }
+        }
+      },
+      {
+        "grant_admin": {
+          "call": "calculate_field",
+          "with": {
+            "field": "response",
+            "value": {
+              "allow": true,
+              "app_user_fields": {
+                "role": "admin"
+              }
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "\u0645\u0646\u062d \u062f\u0648\u0631 \u0627\u0644\u0625\u062f\u0627\u0631\u0629",
+            "description": "\u0627\u0644\u062d\u0633\u0627\u0628 \u0627\u0644\u0623\u0633\u0627\u0633\u064a \u0641\u0642\u0637"
+          }
+        }
+      },
+      {
+        "allow_signup": {
+          "call": "calculate_field",
+          "with": {
+            "field": "response",
+            "value": {
+              "allow": true
+            }
+          },
+          "then": "end",
+          "x-base44": {
+            "title": "\u0645\u062a\u0627\u0628\u0639\u0629 \u0627\u0644\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u0639\u0627\u062f\u064a"
+          }
+        }
+      }
+    ]
+  },
+  "description": "The designated LAWNATQ admin email receives the app admin role the moment it creates its own account with an email verification code. No invitation is needed, and every other signup continues exactly as before.",
+  "name": "Primary admin signup"
+}
