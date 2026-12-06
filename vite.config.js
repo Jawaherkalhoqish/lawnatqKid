@@ -47,7 +47,6 @@ export default defineConfig({
   optimizeDeps: {
     include: [...PREBUNDLE, ...BROWSER_PREBUNDLE],
   },
-
   plugins: [
     base44({
       hmrNotifier: true,
