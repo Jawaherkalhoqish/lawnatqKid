@@ -56,10 +56,6 @@ export function Hero() {
                 className="relative z-10 h-[260px] w-full sm:h-[380px] lg:h-[460px]"
               />
             </div>
-            <div className="absolute -bottom-5 start-4 z-20 flex items-center gap-2 rounded-2xl border border-white bg-white/95 px-4 py-2.5 shadow-lg">
-              <span className="grid h-8 w-8 place-items-center rounded-xl bg-mint/15 text-mint">♥</span>
-              <span className="text-xs font-black text-ink/70">{t("sec.aboutTitle")}</span>
-            </div>
           </div>
         </div>
       </div>
