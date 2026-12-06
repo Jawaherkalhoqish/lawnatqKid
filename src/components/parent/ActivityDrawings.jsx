@@ -1,32 +1,30 @@
-import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Plus } from "lucide-react";
+import { Loader2, Plus, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import { useRecords } from "@/hooks/useRecords";
 import { useI18n, formatDate } from "@/lib/i18n";
 import { ACTIVITY_LABELS } from "@/lib/kidData";
+import { analyzeDrawing } from "@/lib/server-fns";
 import { PrivateImage } from "@/components/media/PrivateImage";
 import { DrawingUploader } from "@/components/parent/DrawingUploader";
 import { ChildSelect } from "@/components/parent/ChildSelect";
 import { EmptyState } from "@/components/dashboard/Panels";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
-export const Route = createFileRoute("/_authed/parent/drawings")({
-  component: DrawingsPage,
-});
-
-function DrawingsPage() {
+export function ActivityDrawings({ childId }) {
   const { t, lang } = useI18n();
-  const [childId, setChildId] = useState("all");
   const query = childId === "all" ? {} : { child_id: childId };
-  const { items, reload } = useRecords("Drawing", query, { sort: "-created_date" });
+  const { items, reload } = useRecords("Drawing", query, { sort: "-created_date", limit: 60 });
   const { items: children } = useRecords("Child", {}, { sort: "-created_date" });
+
   const [open, setOpen] = useState(false);
   const [uploadChild, setUploadChild] = useState("");
   const [active, setActive] = useState(null);
+  const [analysis, setAnalysis] = useState({});
+  const [analyzing, setAnalyzing] = useState(false);
 
   async function handleUploaded(fileUri) {
     const child = uploadChild || children[0]?.id;
@@ -52,10 +50,28 @@ function DrawingsPage() {
     reload();
   }
 
+  async function runAnalysis(drawing) {
+    setAnalyzing(true);
+    try {
+      const result = await analyzeDrawing({ data: { drawing_id: drawing.id, lang } });
+      if (!result?.ok) {
+        toast.error(t("common.error"));
+        return;
+      }
+      setAnalysis((prev) => ({ ...prev, [drawing.id]: result }));
+    } catch (err) {
+      toast.error(err?.message || t("common.error"));
+    } finally {
+      setAnalyzing(false);
+    }
+  }
+
+  const activeAnalysis = active ? analysis[active.id] : null;
+
   return (
-    <div className="space-y-5">
+    <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <ChildSelect value={childId} onChange={setChildId} allowAll />
+        <h3 className="text-base font-black text-ink">{t("parent.drawings")}</h3>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <Button className="h-11 rounded-full font-black">
@@ -70,7 +86,6 @@ function DrawingsPage() {
             <div className="space-y-3">
               <ChildSelect value={uploadChild || children[0]?.id || ""} onChange={setUploadChild} />
               <DrawingUploader onUploaded={handleUploaded} />
-              <p className="text-[11px] font-bold text-ink/40">UploadPrivateFile — stored privately</p>
             </div>
           </DialogContent>
         </Dialog>
@@ -94,7 +109,9 @@ function DrawingsPage() {
                 <Badge className="mt-2 rounded-full bg-grape/10 text-[10px] font-black text-grape">
                   {(ACTIVITY_LABELS[drawing.activity_type === "free" ? "free_drawing" : drawing.activity_type === "complete" ? "complete_drawing" : "upload"] || {})[lang] || drawing.activity_type}
                 </Badge>
-                {drawing.description && <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-ink/60">{drawing.description}</p>}
+                {drawing.description && (
+                  <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-ink/60">{drawing.description}</p>
+                )}
               </div>
             </button>
           ))}
@@ -108,30 +125,62 @@ function DrawingsPage() {
           </DialogHeader>
           {active && (
             <div className="space-y-3">
-              <PrivateImage fileUri={active.image_url} alt={active.title || ""} fittingType="fit" className="w-full rounded-2xl" />
-              <dl className="grid grid-cols-2 gap-2 text-sm">
-                <Info label={t("parent.date")} value={formatDate(active.created_date, lang)} />
-                <Info label={t("parent.type")} value={active.activity_type} />
-              </dl>
+              <PrivateImage
+                fileUri={active.image_url}
+                alt={active.title || ""}
+                fittingType="fit"
+                className="w-full rounded-2xl"
+              />
+              <p className="text-xs font-bold text-ink/45">{formatDate(active.created_date, lang)}</p>
               {active.description && (
                 <div className="rounded-2xl bg-muted/70 p-4">
                   <p className="mb-1 text-xs font-black text-ink/50">{t("parent.childWords")}</p>
                   <p className="text-sm leading-relaxed text-ink/75">{active.description}</p>
                 </div>
               )}
+
+              <div className="rounded-2xl border border-grape/25 bg-grape/5 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-xs font-black text-ink/60">{t("parent.analysisTitle")}</p>
+                  <Button
+                    size="sm"
+                    onClick={() => runAnalysis(active)}
+                    disabled={analyzing}
+                    className="h-9 rounded-full text-xs font-black"
+                  >
+                    {analyzing ? (
+                      <Loader2 className="me-1.5 h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Sparkles className="me-1.5 h-3.5 w-3.5" />
+                    )}
+                    {analyzing ? t("parent.analyzing") : t("parent.analyzeDrawing")}
+                  </Button>
+                </div>
+
+                {activeAnalysis ? (
+                  <div className="mt-3 space-y-2">
+                    <p className="text-sm leading-loose text-ink/80">{activeAnalysis.summary}</p>
+                    {activeAnalysis.themes?.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5">
+                        {activeAnalysis.themes.map((theme) => (
+                          <Badge key={theme} className="rounded-full bg-grape/10 text-[10px] font-black text-grape">
+                            {theme}
+                          </Badge>
+                        ))}
+                      </div>
+                    )}
+                    {activeAnalysis.words?.length > 0 && (
+                      <p className="text-xs font-bold text-ink/55">{activeAnalysis.words.join(" · ")}</p>
+                    )}
+                  </div>
+                ) : (
+                  <p className="mt-2 text-[11px] font-bold leading-relaxed text-ink/50">{t("parent.analysisHint")}</p>
+                )}
+              </div>
             </div>
           )}
         </DialogContent>
       </Dialog>
-    </div>
-  );
-}
-
-function Info({ label, value }) {
-  return (
-    <div className="rounded-2xl bg-muted/60 px-3 py-2">
-      <dt className="text-[10px] font-bold text-ink/45">{label}</dt>
-      <dd className="text-xs font-black text-ink/80">{value}</dd>
-    </div>
+    </section>
   );
 }

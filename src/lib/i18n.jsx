@@ -297,6 +297,13 @@ const T = {
   "parent.children": ["ملفات أطفالي", "My children"],
   "parent.drawings": ["الرسومات", "Drawings"],
   "parent.stories": ["القصص", "Stories"],
+  "parent.activity": ["نشاط طفلي", "My child's activity"],
+  "parent.activitySub": ["رسومات طفلك وقصصه في مكان واحد.", "Your child's drawings and stories in one place."],
+  "parent.analyzeDrawing": ["تحليل الرسمة", "Analyze drawing"],
+  "parent.analyzing": ["جارٍ تحليل الرسمة…", "Analyzing the drawing…"],
+  "parent.analysisTitle": ["تحليل وصفي للرسمة", "Descriptive analysis"],
+  "parent.analysisHint": ["وصف لما في الرسمة وكلمات طفلك، دون أي تشخيص.", "A description of the drawing and your child's words, with no diagnosis."],
+  "parent.analysisThemes": ["المواضيع", "Themes"],
   "parent.activity": ["سجل الأنشطة", "Activity log"],
   "parent.moods": ["متابعة المشاعر", "Mood check-ins"],
   "parent.notes": ["الملاحظات وتحليل الرسومات", "Notes & drawing review"],
@@ -556,25 +563,32 @@ export function useI18n() {
   return ctx;
 }
 
-export function formatDate(value, lang) {
+// One date and time format for the whole platform: Riyadh time, Latin digits.
+const DATE_TZ = "Asia/Riyadh";
+const dateLocale = (lang) => (lang === "ar" ? "ar-u-ca-gregory-nu-latn" : "en-GB");
+
+export function formatDate(value, lang = "ar") {
   if (!value) return "—";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleDateString(lang === "ar" ? "ar-u-ca-gregory-nu-latn" : "en-GB", {
+  return date.toLocaleDateString(dateLocale(lang), {
     day: "2-digit",
     month: "short",
     year: "numeric",
+    timeZone: DATE_TZ,
   });
 }
 
-export function formatDateTime(value, lang) {
+export function formatDateTime(value, lang = "ar") {
   if (!value) return "—";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleString(lang === "ar" ? "ar-u-ca-gregory-nu-latn" : "en-GB", {
+  return date.toLocaleString(dateLocale(lang), {
     day: "2-digit",
     month: "short",
+    year: "numeric",
     hour: "2-digit",
     minute: "2-digit",
+    timeZone: DATE_TZ,
   });
 }

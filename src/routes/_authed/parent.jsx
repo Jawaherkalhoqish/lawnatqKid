@@ -2,7 +2,6 @@ import { createFileRoute, Outlet, useRouterState } from "@tanstack/react-router"
 import {
   Baby,
   Bell,
-  BookOpen,
   CalendarDays,
   CreditCard,
   HeartPulse,
@@ -30,8 +29,7 @@ function ParentLayout() {
     { to: "/parent", label: t("parent.home"), icon: LayoutDashboard },
     { to: "/parent/assistant", label: t("parent.assistant"), icon: Sparkles },
     { to: "/parent/children", label: t("parent.children"), icon: Baby },
-    { to: "/parent/drawings", label: t("parent.drawings"), icon: Palette },
-    { to: "/parent/stories", label: t("parent.stories"), icon: BookOpen },
+    { to: "/parent/activity", label: t("parent.activity"), icon: Palette },
     { to: "/parent/moods", label: t("parent.moods"), icon: HeartPulse },
     { to: "/parent/notes", label: t("parent.notes"), icon: NotebookPen },
     { to: "/parent/conversations", label: t("parent.conversations"), icon: MessagesSquare },

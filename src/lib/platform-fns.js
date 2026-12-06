@@ -416,7 +416,7 @@ export const broadcastNotification = createServerFn({ method: "POST" })
       ids.map((user_id) => ({
         user_id,
         title: data.title,
-        body: data.body,
+        body: `${data.body}\n\nمن فريق لونُطق`,
         kind: "system",
         link: data.link || "",
       })),

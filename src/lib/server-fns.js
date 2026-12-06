@@ -894,3 +894,84 @@ export const syncAppointmentToGoogle = createServerFn({ method: "POST" })
 
     return { ok: true, event_id: event.id || "" };
   });
+
+/* ------------------------------------------------------------------ */
+/* Per-drawing descriptive analysis — no diagnosis, ever               */
+/* ------------------------------------------------------------------ */
+
+export const analyzeDrawing = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(
+    z.object({
+      drawing_id: z.string().min(1),
+      lang: z.enum(["ar", "en"]).optional().default("ar"),
+    }),
+  )
+  .handler(async ({ context, data }) => {
+    const base44 = context.getBase44();
+    const service = base44.asServiceRole;
+
+    const drawing = await base44.entities.Drawing.get(data.drawing_id).catch(() => null);
+    if (!drawing) return { ok: false, reason: "drawing_not_found" };
+    const child = drawing.child_id
+      ? await base44.entities.Child.get(drawing.child_id).catch(() => null)
+      : null;
+
+    let fileUrls = [];
+    if (drawing.image_url) {
+      if (/^https?:\/\//.test(drawing.image_url)) {
+        fileUrls = [drawing.image_url];
+      } else {
+        try {
+          const signed = await service.integrations.Core.CreateFileSignedUrl({
+            file_uri: drawing.image_url,
+            expires_in: 600,
+          });
+          if (signed?.signed_url) fileUrls = [signed.signed_url];
+        } catch {
+          // analysis continues from the child's own words without the image
+        }
+      }
+    }
+
+    const language = data.lang === "ar" ? "Arabic" : "English";
+    const prompt = `You describe a child's drawing for their parent inside LAWNATQ, a creative expression platform for children aged 5-10.
+Write in ${language}. This is a description of what is on the page, never an assessment.
+
+Child: ${child?.name || "(unknown)"}, age ${child?.age || "(unknown)"}
+Drawing title: ${drawing.title || "(no title)"}
+The child's own words about the drawing: ${drawing.description || "(none)"}
+
+Look at the attached drawing and describe only what is visible: objects, figures, shapes, colours, layout, setting.
+Rules:
+- summary: 2-4 short sentences, warm and neutral, describing the content.
+- themes: 2-5 short topic labels taken from what is drawn (e.g. "sea", "family", "space").
+- words: up to 6 words the child actually used in their own description; empty if they wrote nothing.
+- NEVER diagnose, classify, assess the child, or interpret colours, emotions or personality.
+- Do not mention that an AI wrote this.
+Return JSON only.`;
+
+    const result = await service.integrations.Core.InvokeLLM({
+      prompt,
+      ...(fileUrls.length ? { file_urls: fileUrls } : {}),
+      response_json_schema: {
+        type: "object",
+        properties: {
+          summary: { type: "string" },
+          themes: { type: "array", items: { type: "string" } },
+          words: { type: "array", items: { type: "string" } },
+        },
+        required: ["summary", "themes", "words"],
+      },
+    });
+
+    const summary = String(result?.summary || "").slice(0, 2000);
+    if (!summary) return { ok: false, reason: "empty_analysis" };
+
+    return {
+      ok: true,
+      summary,
+      themes: Array.isArray(result?.themes) ? result.themes.slice(0, 5).map((item) => String(item).slice(0, 40)) : [],
+      words: Array.isArray(result?.words) ? result.words.slice(0, 6).map((item) => String(item).slice(0, 40)) : [],
+    };
+  });

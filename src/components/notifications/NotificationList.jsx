@@ -41,7 +41,7 @@ export default function NotificationList() {
                   <Badge className="rounded-full bg-grape text-[10px] font-black text-white">{t("common.notifications")}</Badge>
                 )}
               </div>
-              <p className="mt-1 text-xs leading-relaxed text-ink/65">{notification.body}</p>
+              <p className="mt-1 whitespace-pre-line text-xs leading-relaxed text-ink/65">{notification.body}</p>
               <p className="mt-1 text-[10px] font-bold text-ink/40">{formatDateTime(notification.created_date, lang)}</p>
             </li>
           ))}

@@ -45,7 +45,7 @@ function ParentOverview() {
         <Panel
           title={t("parent.latestDrawings")}
           action={
-            <Link to="/parent/drawings" className="text-xs font-black text-grape hover:underline">
+            <Link to="/parent/activity" className="text-xs font-black text-grape hover:underline">
               {t("parent.view")}
             </Link>
           }
@@ -55,7 +55,7 @@ function ParentOverview() {
           ) : (
             <div className="grid grid-cols-2 gap-3">
               {drawings.items.map((drawing) => (
-                <Link key={drawing.id} to="/parent/drawings" className="group overflow-hidden rounded-2xl border border-border">
+                <Link key={drawing.id} to="/parent/activity" className="group overflow-hidden rounded-2xl border border-border">
                   <PrivateImage fileUri={drawing.image_url} alt={drawing.title || ""} className="h-24 w-full" />
                   <p className="truncate px-2 py-1.5 text-xs font-bold text-ink/70">{drawing.title || "—"}</p>
                 </Link>
@@ -67,7 +67,7 @@ function ParentOverview() {
         <Panel
           title={t("parent.latestStories")}
           action={
-            <Link to="/parent/stories" className="text-xs font-black text-grape hover:underline">
+            <Link to="/parent/activity" className="text-xs font-black text-grape hover:underline">
               {t("parent.view")}
             </Link>
           }

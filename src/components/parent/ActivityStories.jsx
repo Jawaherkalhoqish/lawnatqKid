@@ -1,23 +1,16 @@
-import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { Star } from "lucide-react";
 import { base44 } from "@/api/base44Client";
 import { useRecords } from "@/hooks/useRecords";
 import { useI18n, formatDate } from "@/lib/i18n";
-import { ChildSelect } from "@/components/parent/ChildSelect";
 import { EmptyState } from "@/components/dashboard/Panels";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
-export const Route = createFileRoute("/_authed/parent/stories")({
-  component: StoriesPage,
-});
-
-function StoriesPage() {
+export function ActivityStories({ childId }) {
   const { t, lang } = useI18n();
-  const [childId, setChildId] = useState("all");
   const query = childId === "all" ? {} : { child_id: childId };
-  const { items, reload } = useRecords("Story", query, { sort: "-created_date" });
+  const { items, reload } = useRecords("Story", query, { sort: "-created_date", limit: 60 });
   const [active, setActive] = useState(null);
   const [page, setPage] = useState(0);
 
@@ -27,8 +20,8 @@ function StoriesPage() {
   }
 
   return (
-    <div className="space-y-5">
-      <ChildSelect value={childId} onChange={setChildId} allowAll />
+    <section className="space-y-4">
+      <h3 className="text-base font-black text-ink">{t("parent.stories")}</h3>
 
       {items.length === 0 ? (
         <EmptyState text={t("parent.empty")} />
@@ -49,7 +42,7 @@ function StoriesPage() {
                   <Star className={`h-4 w-4 ${story.favorite ? "fill-current" : ""}`} />
                 </button>
               </div>
-              <h3 className="text-base font-black text-ink">{story.title}</h3>
+              <h4 className="text-base font-black text-ink">{story.title}</h4>
               <p className="mt-1 text-[11px] font-bold text-ink/45">
                 {formatDate(story.created_date, lang)} · {(story.pages || []).length} {t("kid.page")}
               </p>
@@ -98,6 +91,6 @@ function StoriesPage() {
           )}
         </DialogContent>
       </Dialog>
-    </div>
+    </section>
   );
 }
