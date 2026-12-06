@@ -1,5 +1,5 @@
 import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
-import { ClipboardList, LayoutDashboard, Loader2, ShieldAlert, Users } from "lucide-react";
+import { ClipboardList, LayoutDashboard, Loader2, ShieldAlert, UserCheck, Users } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { useI18n } from "@/lib/i18n";
 import { ADMIN_ONLY_MESSAGE, isPrimaryAdmin } from "@/lib/adminAccess";
@@ -58,6 +58,7 @@ function AdminLayout() {
     { to: "/admin", label: lang === "ar" ? "نظرة عامة" : "Overview", icon: LayoutDashboard },
     { to: "/admin/requests", label: lang === "ar" ? "طلبات المختصين" : "Specialist requests", icon: ClipboardList },
     { to: "/admin/specialists", label: lang === "ar" ? "المختصون المعتمدون" : "Approved specialists", icon: Users },
+    { to: "/admin/team", label: lang === "ar" ? "طلبات الفريق" : "Team requests", icon: UserCheck },
   ];
 
   const current = [...nav].reverse().find((item) => pathname === item.to || pathname.startsWith(`${item.to}/`));
@@ -66,7 +67,7 @@ function AdminLayout() {
     <DashboardShell
       nav={nav}
       title={current?.label || (lang === "ar" ? "لوحة الإدارة" : "Admin dashboard")}
-      subtitle={lang === "ar" ? "مراجعة واعتماد حسابات المختصين" : "Review and approve specialist accounts"}
+      subtitle={lang === "ar" ? "مراجعة واعتماد حسابات المختصين وأعضاء الفريق" : "Review and approve specialist and team accounts"}
       roleLabel={lang === "ar" ? "إدارة لونُطق" : "LAWNATQ admin"}
     >
       <Outlet />

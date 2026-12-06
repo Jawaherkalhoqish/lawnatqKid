@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, Check, Loader2, ShieldCheck, Stethoscope, UserRound } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Loader2, ShieldCheck, Stethoscope, UserRound, Users } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import { submitSpecialistApplication } from "@/lib/server-fns";
+import { submitTeamApplication } from "@/lib/team-fns";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { PasswordField } from "@/components/auth/PasswordField";
 import { PasswordRules } from "@/components/auth/PasswordRules";
@@ -15,6 +16,7 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useI18n } from "@/lib/i18n";
 import { SPECIALIST_FIELDS } from "@/lib/specialistFields";
+import { TEAM_AREAS } from "@/lib/teamFields";
 import { isStrongPassword, isValidEmail } from "@/lib/validation";
 
 const EMPTY = {
@@ -28,6 +30,10 @@ const EMPTY = {
   workplace: "",
   years_experience: "",
   bio: "",
+  area: "",
+  skills: "",
+  motivation: "",
+  portfolio_url: "",
   terms: false,
 };
 
@@ -58,6 +64,16 @@ export function LawnatqRegister({ returnTo = "/portal", initialType = null }) {
     if (!form.terms) return t("auth.needTerms");
     if (type === "specialist" && (!form.specialty || !form.qualification)) {
       return lang === "ar" ? "يرجى إكمال التخصص والمؤهل العلمي." : "Please complete specialty and qualification.";
+    }
+    if (type === "team") {
+      if (!form.area) {
+        return lang === "ar" ? "يرجى اختيار مجال المساهمة." : "Please choose a contribution area.";
+      }
+      if (form.motivation.trim().length < 10) {
+        return lang === "ar"
+          ? "يرجى كتابة سبب الانضمام (١٠ أحرف على الأقل)."
+          : "Please write why you want to join (at least 10 characters).";
+      }
     }
     return "";
   }
@@ -118,6 +134,24 @@ export function LawnatqRegister({ returnTo = "/portal", initialType = null }) {
           language: lang,
         });
         window.location.href = "/parent";
+      } else if (type === "team") {
+        const teamResult = await submitTeamApplication({
+          data: {
+            full_name: form.full_name,
+            phone: form.phone,
+            area: form.area,
+            skills: form.skills,
+            motivation: form.motivation,
+            portfolio_url: form.portfolio_url,
+          },
+        });
+        if (!teamResult?.ok && teamResult?.reason !== "already_applied") {
+          setError(t("common.error"));
+          setBusy(false);
+          return;
+        }
+        setStep("team_pending");
+        setBusy(false);
       } else {
         const result = await submitSpecialistApplication({
           data: {
@@ -158,6 +192,21 @@ export function LawnatqRegister({ returnTo = "/portal", initialType = null }) {
     return (
       <AuthShell title={t("auth.pendingTitle")} subtitle={t("auth.pendingText")}>
         <div className="rounded-2xl bg-sun/15 p-4 text-sm font-bold leading-relaxed text-ink/75">{t("spec.pendingNotice")}</div>
+        <Link to="/login" className="mt-5 block">
+          <Button className="h-12 w-full rounded-full font-black">{t("auth.signIn")}</Button>
+        </Link>
+      </AuthShell>
+    );
+  }
+
+  if (step === "team_pending") {
+    return (
+      <AuthShell title={t("auth.teamPendingTitle")} subtitle={t("auth.teamPendingText")}>
+        <div className="rounded-2xl bg-sun/15 p-4 text-sm font-bold leading-relaxed text-ink/75">
+          {lang === "ar"
+            ? "يمكنك متابعة حالة طلبك من مساحة الفريق بعد تسجيل الدخول."
+            : "You can follow your request status from the team space after signing in."}
+        </div>
         <Link to="/login" className="mt-5 block">
           <Button className="h-12 w-full rounded-full font-black">{t("auth.signIn")}</Button>
         </Link>
@@ -209,6 +258,7 @@ export function LawnatqRegister({ returnTo = "/portal", initialType = null }) {
           {[
             { key: "parent", icon: UserRound, title: t("auth.parent"), desc: t("auth.parentDesc"), tone: "from-[#F3E9FF] to-[#FFF0F4]" },
             { key: "specialist", icon: Stethoscope, title: t("auth.specialist"), desc: t("auth.specialistDesc"), tone: "from-[#EAF6FF] to-[#EAFBF6]" },
+            { key: "team", icon: Users, title: t("auth.team"), desc: t("auth.teamDesc"), tone: "from-[#EAFBF6] to-[#FFF7E6]" },
           ].map((option) => (
             <button
               key={option.key}
@@ -235,11 +285,12 @@ export function LawnatqRegister({ returnTo = "/portal", initialType = null }) {
   }
 
   const isSpecialist = type === "specialist";
+  const isTeam = type === "team";
 
   return (
     <AuthShell
       wide
-      title={isSpecialist ? t("auth.specialist") : t("auth.parent")}
+      title={isSpecialist ? t("auth.specialist") : isTeam ? t("auth.team") : t("auth.parent")}
       subtitle={t("auth.registerTitle")}
       footer={
         <>
@@ -300,6 +351,37 @@ export function LawnatqRegister({ returnTo = "/portal", initialType = null }) {
             autoComplete="tel"
           />
         </Field>
+
+        {isTeam && (
+          <>
+            <Field label={t("auth.teamArea")}>
+              <Select
+                value={form.area}
+                onValueChange={(value) => setForm((prev) => ({ ...prev, area: value }))}
+              >
+                <SelectTrigger className="lq-input">
+                  <SelectValue placeholder={t("auth.teamArea")} />
+                </SelectTrigger>
+                <SelectContent>
+                  {TEAM_AREAS.map((area) => (
+                    <SelectItem key={area.key} value={area.key}>
+                      {lang === "ar" ? area.ar : area.en}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Field>
+            <Field label={`${t("auth.teamSkills")} · ${t("common.optional")}`}>
+              <Textarea value={form.skills} onChange={set("skills")} rows={2} className="rounded-2xl" />
+            </Field>
+            <Field label={t("auth.teamMotivation")}>
+              <Textarea value={form.motivation} onChange={set("motivation")} rows={3} className="rounded-2xl" required />
+            </Field>
+            <Field label={t("auth.teamPortfolio")}>
+              <Input value={form.portfolio_url} onChange={set("portfolio_url")} dir="ltr" className="lq-input" />
+            </Field>
+          </>
+        )}
 
         {isSpecialist && (
           <>
@@ -385,7 +467,7 @@ export function LawnatqRegister({ returnTo = "/portal", initialType = null }) {
             className="mt-1 h-4 w-4 shrink-0 rounded border-input accent-[#8A4FFF]"
           />
           <span className="text-xs font-bold leading-relaxed text-ink/65">
-            {isSpecialist ? t("auth.termsSpecialist") : t("auth.terms")}{" "}
+            {isSpecialist ? t("auth.termsSpecialist") : isTeam ? t("auth.termsTeam") : t("auth.terms")}{" "}
             <Link to="/terms" className="text-grape underline">
               {t("footer.terms")}
             </Link>

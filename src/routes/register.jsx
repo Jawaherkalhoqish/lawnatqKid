@@ -6,7 +6,7 @@ export const Route = createFileRoute("/register")({
   ssr: false,
   validateSearch: (search) => ({
     returnTo: typeof search?.returnTo === "string" ? search.returnTo : undefined,
-    type: search?.type === "specialist" || search?.type === "parent" ? search.type : undefined,
+    type: ["parent", "specialist", "team"].includes(search?.type) ? search.type : undefined,
   }),
   head: () => ({ meta: [{ title: "إنشاء حساب | لونُطق" }] }),
   component: RegisterRoute,
