@@ -16,7 +16,7 @@ import { isValidEmail } from "@/lib/validation";
 import { resolveHomePath } from "@/lib/roleHome";
 
 export function LawnatqLogin() {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const navigate = useNavigate();
   const [accountType, setAccountType] = useState("parent");
   const [email, setEmail] = useState("");
@@ -62,18 +62,21 @@ export function LawnatqLogin() {
       title={t("auth.loginTitle")}
       subtitle={t("brand.tagline")}
       footer={
-        <>
-          {t("auth.noAccount")}{" "}
-          <Link to="/register" search={{ type: accountType }} className="font-black text-grape hover:underline">
-            {accountType === "specialist" ? t("spec.join") : t("auth.createAccount")}
-          </Link>
-        </>
+        accountType === "admin" ? null : (
+          <>
+            {t("auth.noAccount")}{" "}
+            <Link to="/register" search={{ type: accountType }} className="font-black text-grape hover:underline">
+              {accountType === "specialist" ? t("spec.join") : t("auth.createAccount")}
+            </Link>
+          </>
+        )
       }
     >
-      <div className="mb-5 grid grid-cols-2 gap-2 rounded-full bg-muted p-1">
+      <div className="mb-5 grid grid-cols-3 gap-2 rounded-full bg-muted p-1">
         {[
           { key: "parent", label: t("auth.parent") },
           { key: "specialist", label: t("auth.specialist") },
+          { key: "admin", label: lang === "ar" ? "الإدارة" : "Admin" },
         ].map((tab) => (
           <button
             key={tab.key}
@@ -137,7 +140,13 @@ export function LawnatqLogin() {
       </form>
 
       <p className="mt-4 text-center text-xs font-bold text-ink/40">
-        {accountType === "specialist" ? t("auth.specialistDesc") : t("auth.parentDesc")}
+        {accountType === "specialist"
+          ? t("auth.specialistDesc")
+          : accountType === "admin"
+            ? lang === "ar"
+              ? "دخول مخصص لحساب إدارة لونُطق الأساسي فقط."
+              : "Reserved for the primary LAWNATQ admin account only."
+            : t("auth.parentDesc")}
       </p>
       <button
         type="button"
