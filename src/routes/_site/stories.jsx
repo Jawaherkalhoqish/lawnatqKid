@@ -18,7 +18,7 @@ function StoriesPage() {
     <div className="lq-section py-10">
       <div className="mb-8 flex flex-col items-center gap-4 text-center">
         <Image src={ASSETS.stories} alt={t("act.stories")} fittingType="fit" className="h-28 w-28" />
-        <SectionHeading eyebrow={t("act.stories")} title={t("act.stories")} subtitle={t("act.storiesDesc")} />
+        <SectionHeading eyebrow="LAWNATQ" title={t("act.stories")} subtitle={t("act.storiesDesc")} />
       </div>
 
       <div className="grid gap-5 md:grid-cols-2">

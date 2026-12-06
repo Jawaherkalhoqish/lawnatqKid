@@ -53,6 +53,7 @@ const T = {
   "act.library": ["مكتبتي", "My library"],
   "act.libraryDesc": ["كل رسوماتك وقصصك محفوظة في مكان واحد.", "All your drawings and stories kept in one place."],
   "act.open": ["افتح العالم", "Open world"],
+  "act.startHint": ["أنشئ حساب ولي أمر لتبدأ رحلة طفلك في هذا العالم.", "Create a parent account to start your child's journey in this world."],
 
   "sec.parentsTitle": ["مساحة الوالدين", "Parents' space"],
   "sec.parentsText": ["لأن أجمل ما في رحلة طفلك، أن تكون حاضرًا فيها.", "Because the most beautiful part of your child's journey is being present in it."],

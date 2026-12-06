@@ -37,7 +37,7 @@ function ActivitiesPage() {
     <div className="lq-section py-10">
       <div className="mb-8 flex flex-col items-center gap-4 text-center">
         <Image src={ASSETS.drawing} alt={t("act.draw")} fittingType="fit" className="h-28 w-28" />
-        <SectionHeading eyebrow={t("act.draw")} title={t("act.draw")} subtitle={t("act.drawDesc")} />
+        <SectionHeading eyebrow="LAWNATQ" title={t("act.draw")} subtitle={t("act.drawDesc")} />
       </div>
 
       <div className="grid gap-5 md:grid-cols-2">
@@ -58,7 +58,7 @@ function ActivitiesPage() {
       </div>
 
       <div className="mt-8 flex flex-col items-center gap-3 text-center">
-        <p className="text-sm font-bold text-ink/60">{t("kid.pinSub")}</p>
+        <p className="text-sm font-bold text-ink/60">{t("act.startHint")}</p>
         <PillLink to="/register">{t("hero.ctaStart")}</PillLink>
       </div>
 

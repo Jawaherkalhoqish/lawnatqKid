@@ -121,7 +121,7 @@ export function LawnatqLogin({ returnTo = "/portal" }) {
               type="checkbox"
               checked={remember}
               onChange={(e) => setRemember(e.target.checked)}
-              className="h-4 w-4 rounded border-input accent-[#8A4FFF]"
+              className="h-4 w-4 rounded border-input accent-[#94749D]"
             />
             {t("auth.remember")}
           </label>

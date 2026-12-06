@@ -36,6 +36,8 @@ export function LawnatqRegister({ returnTo = "/portal", initialType = null }) {
   const [step, setStep] = useState(initialType ? "form" : "type");
   const [form, setForm] = useState(EMPTY);
   const [documents, setDocuments] = useState([]);
+  const [slots, setSlots] = useState([]);
+  const [slot, setSlot] = useState({ weekday: "0", start_time: "16:00", end_time: "18:00" });
   const [uploading, setUploading] = useState(false);
   const [otp, setOtp] = useState("");
   const [error, setError] = useState("");
@@ -132,6 +134,22 @@ export function LawnatqRegister({ returnTo = "/portal", initialType = null }) {
           setBusy(false);
           return;
         }
+        if (result?.ok && result?.id && slots.length > 0) {
+          try {
+            await Promise.all(
+              slots.map((item) =>
+                base44.entities.Availability.create({
+                  specialist_id: result.id,
+                  weekday: Number(item.weekday),
+                  start_time: item.start_time,
+                  end_time: item.end_time,
+                }),
+              ),
+            );
+          } catch {
+            // availability can be completed later from the specialist dashboard
+          }
+        }
         setStep("pending");
         setBusy(false);
       }
@@ -203,8 +221,8 @@ export function LawnatqRegister({ returnTo = "/portal", initialType = null }) {
       >
         <div className="grid gap-3">
           {[
-            { key: "parent", icon: UserRound, title: t("auth.parent"), desc: t("auth.parentDesc"), tone: "from-[#F3E9FF] to-[#FFF0F4]" },
-            { key: "specialist", icon: Stethoscope, title: t("auth.specialist"), desc: t("auth.specialistDesc"), tone: "from-[#EAF6FF] to-[#EAFBF6]" },
+            { key: "parent", icon: UserRound, title: t("auth.parent"), desc: t("auth.parentDesc"), tone: "from-[#F7F1F8] to-[#FBF1EF]" },
+            { key: "specialist", icon: Stethoscope, title: t("auth.specialist"), desc: t("auth.specialistDesc"), tone: "from-[#EFF5F4] to-[#F7F1F8]" },
           ].map((option) => (
             <button
               key={option.key}
@@ -326,6 +344,79 @@ export function LawnatqRegister({ returnTo = "/portal", initialType = null }) {
               />
               {documents.length > 0 && <p className="mt-1 text-xs font-bold text-mint">{documents.length} ✓</p>}
             </Field>
+
+            <Field label={t("spec.availability")}>
+              <div className="mt-1 grid gap-2 sm:grid-cols-[1fr_auto_auto_auto]">
+                <select
+                  value={slot.weekday}
+                  onChange={(event) => setSlot((prev) => ({ ...prev, weekday: event.target.value }))}
+                  className="lq-input h-11 px-3"
+                >
+                  {(lang === "ar"
+                    ? ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"]
+                    : ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+                  ).map((day, index) => (
+                    <option key={day} value={String(index)}>
+                      {day}
+                    </option>
+                  ))}
+                </select>
+                <Input
+                  type="time"
+                  value={slot.start_time}
+                  onChange={(event) => setSlot((prev) => ({ ...prev, start_time: event.target.value }))}
+                  dir="ltr"
+                  className="lq-input h-11"
+                />
+                <Input
+                  type="time"
+                  value={slot.end_time}
+                  onChange={(event) => setSlot((prev) => ({ ...prev, end_time: event.target.value }))}
+                  dir="ltr"
+                  className="lq-input h-11"
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="h-11 rounded-full px-5 font-black"
+                  onClick={() => {
+                    if (!slot.start_time || !slot.end_time || slot.start_time >= slot.end_time) return;
+                    setSlots((prev) => [...prev, slot]);
+                  }}
+                >
+                  {t("common.add")}
+                </Button>
+              </div>
+              {slots.length > 0 && (
+                <ul className="mt-2 space-y-1">
+                  {slots.map((item, index) => (
+                    <li
+                      key={`${item.weekday}-${item.start_time}-${index}`}
+                      className="flex items-center justify-between rounded-xl bg-muted px-3 py-2 text-xs font-bold text-ink/65"
+                    >
+                      <span>
+                        {
+                          (lang === "ar"
+                            ? ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"]
+                            : ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+                          )[Number(item.weekday)]
+                        }{" "}
+                        <span dir="ltr">
+                          {item.start_time} – {item.end_time}
+                        </span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setSlots((prev) => prev.filter((_, i) => i !== index))}
+                        className="text-destructive hover:underline"
+                      >
+                        {t("common.delete")}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </Field>
           </>
         )}
 
@@ -344,7 +435,7 @@ export function LawnatqRegister({ returnTo = "/portal", initialType = null }) {
             type="checkbox"
             checked={form.terms}
             onChange={(e) => setForm((p) => ({ ...p, terms: e.target.checked }))}
-            className="mt-1 h-4 w-4 shrink-0 rounded border-input accent-[#8A4FFF]"
+            className="mt-1 h-4 w-4 shrink-0 rounded border-input accent-[#94749D]"
           />
           <span className="text-xs font-bold leading-relaxed text-ink/65">
             {isSpecialist ? t("auth.termsSpecialist") : t("auth.terms")}{" "}

@@ -26,7 +26,7 @@ export function PillLink({ to, children, variant = "primary", className }) {
       className={cn(
         "group inline-flex h-13 min-h-[52px] items-center justify-center gap-2 rounded-full px-7 text-base font-black transition",
         variant === "primary" &&
-          "bg-grape text-white shadow-[0_18px_34px_-16px_rgba(138,79,255,0.95)] hover:bg-[#7a3ef0]",
+          "bg-grape text-white shadow-[0_18px_34px_-16px_rgba(148,116,157,0.85)] hover:bg-grape/90",
         variant === "outline" && "border-2 border-grape/25 bg-white text-grape hover:border-grape/50",
         variant === "warm" && "bg-coral text-white shadow-[0_18px_34px_-16px_rgba(255,107,139,0.95)]",
         className,
