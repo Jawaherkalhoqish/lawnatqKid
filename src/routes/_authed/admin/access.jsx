@@ -1,20 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useCallback, useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Loader2, UserPlus } from "lucide-react";
-import { toast } from "sonner";
-import { base44 } from "@/api/base44Client";
-import { listAccessUsers, setUserRole } from "@/lib/platform-fns";
-import { useI18n } from "@/lib/i18n";
+import { History, Lock, ShieldCheck, UserCog } from "lucide-react";
+import { listAccessUsers } from "@/lib/platform-fns";
+import { recentAdminAudit } from "@/lib/admin-fns";
+import { useAuth } from "@/lib/AuthContext";
+import { useI18n, formatDate } from "@/lib/i18n";
 import { AdminTable, AdminToolbar, LoadingRow } from "@/components/admin/AdminTable";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export const Route = createFileRoute("/_authed/admin/access")({
   ssr: false,
-  component: AdminAccess,
+  component: AdminSecurity,
 });
 
 const KIND_LABEL = {
@@ -24,27 +20,41 @@ const KIND_LABEL = {
   other: ["حساب جديد", "New account"],
 };
 
-function AdminAccess() {
+const ACTION_LABEL = {
+  approve: ["قبول طلب", "Approved a request", "bg-mint/15 text-[#0d7a5c]"],
+  reject: ["رفض طلب", "Rejected a request", "bg-destructive/10 text-destructive"],
+  request_information: ["طلب معلومات", "Requested information", "bg-grape/10 text-grape"],
+  suspend: ["إيقاف حساب", "Suspended an account", "bg-destructive/10 text-destructive"],
+  reactivate: ["إعادة تفعيل", "Reactivated an account", "bg-mint/15 text-[#0d7a5c]"],
+  visibility: ["تغيير الظهور", "Changed visibility", "bg-sky/15 text-sky"],
+  update: ["تحديث بيانات", "Updated data", "bg-muted text-ink/60"],
+  resubmit: ["إعادة إرسال", "Resubmitted", "bg-muted text-ink/60"],
+};
+
+function AdminSecurity() {
+  const { user } = useAuth();
   const { lang } = useI18n();
   const fetchUsers = useServerFn(listAccessUsers);
-  const changeRole = useServerFn(setUserRole);
+  const fetchAudit = useServerFn(recentAdminAudit);
   const [users, setUsers] = useState(null);
+  const [audit, setAudit] = useState([]);
   const [search, setSearch] = useState("");
-  const [inviteEmail, setInviteEmail] = useState("");
-  const [busy, setBusy] = useState(false);
   const L = (ar, en) => (lang === "ar" ? ar : en);
 
   const load = useCallback(async () => {
     setUsers(null);
     try {
-      setUsers(await fetchUsers());
+      const [accounts, log] = await Promise.all([fetchUsers(), fetchAudit()]);
+      setUsers(accounts);
+      setAudit(log);
     } catch {
       setUsers([]);
+      setAudit([]);
     }
-  }, [fetchUsers]);
+  }, [fetchUsers, fetchAudit]);
 
   useEffect(() => {
-    load();
+    load().catch(() => null);
   }, [load]);
 
   const filtered = (users || []).filter((row) => {
@@ -52,39 +62,7 @@ function AdminAccess() {
     return !q || `${row.email} ${row.full_name}`.toLowerCase().includes(q);
   });
 
-  async function invite(event) {
-    event.preventDefault();
-    if (!inviteEmail.trim()) return;
-    setBusy(true);
-    try {
-      await base44.users.inviteUser(inviteEmail.trim(), "user");
-      toast.success(L("تم إرسال الدعوة", "Invitation sent"));
-      setInviteEmail("");
-      await load();
-    } catch (err) {
-      toast.error(err?.message || L("تعذّر إرسال الدعوة", "Could not send the invitation"));
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function applyRole(user, role) {
-    try {
-      const result = await changeRole({ data: { id: user.id, role } });
-      if (!result?.ok) {
-        toast.error(
-          result?.reason === "primary_admin"
-            ? L("لا يمكن تغيير دور حساب الإدارة الأساسي", "The primary admin role cannot be changed")
-            : L("تعذّر تحديث الدور", "Could not update the role"),
-        );
-        return;
-      }
-      toast.success(L("تم تحديث الدور", "Role updated"));
-      await load();
-    } catch (err) {
-      toast.error(err?.message || L("تعذّر تحديث الدور", "Could not update the role"));
-    }
-  }
+  const admins = (users || []).filter((row) => row.role === "admin");
 
   const columns = [
     {
@@ -110,38 +88,75 @@ function AdminAccess() {
       key: "role",
       label: L("الدور", "Role"),
       render: (row) => (
-        <Select value={row.role} onValueChange={(value) => applyRole(row, value)}>
-          <SelectTrigger className="h-9 w-[130px] rounded-xl text-xs font-black">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="user">{L("مستخدم", "User")}</SelectItem>
-            <SelectItem value="admin">{L("مسؤول", "Admin")}</SelectItem>
-          </SelectContent>
-        </Select>
+        <span
+          className={`rounded-full px-2.5 py-1 text-[11px] font-black ${
+            row.role === "admin" ? "bg-mint/15 text-[#0d7a5c]" : "bg-muted text-ink/60"
+          }`}
+        >
+          {row.role === "admin" ? L("مسؤول", "Admin") : L("مستخدم", "User")}
+        </span>
       ),
     },
   ];
 
   return (
     <div className="space-y-4">
-      <form onSubmit={invite} className="lq-card flex flex-wrap items-end gap-3 p-4">
-        <div className="min-w-[220px] flex-1">
-          <Label className="mb-1.5 block text-sm font-bold text-ink/70">{L("دعوة حساب جديد", "Invite a new account")}</Label>
-          <Input
-            type="email"
-            value={inviteEmail}
-            onChange={(event) => setInviteEmail(event.target.value)}
-            dir="ltr"
-            placeholder="name@example.com"
-            className="lq-input"
-          />
+      <div className="grid gap-3 sm:grid-cols-3">
+        <div className="lq-card flex items-center gap-3 p-4">
+          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-grape/10 text-grape">
+            <UserCog className="h-5 w-5" />
+          </span>
+          <div className="min-w-0">
+            <p className="text-[10px] font-black text-ink/45">{L("حسابك الإداري", "Your admin account")}</p>
+            <p dir="ltr" className="truncate text-xs font-black text-ink">{user?.email || "—"}</p>
+          </div>
         </div>
-        <Button type="submit" disabled={busy} className="h-12 rounded-full px-6 font-black">
-          {busy ? <Loader2 className="me-2 h-4 w-4 animate-spin" /> : <UserPlus className="me-2 h-4 w-4" />}
-          {L("إرسال الدعوة", "Invite")}
-        </Button>
-      </form>
+        <div className="lq-card flex items-center gap-3 p-4">
+          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-mint/15 text-[#0d7a5c]">
+            <ShieldCheck className="h-5 w-5" />
+          </span>
+          <div>
+            <p className="text-[10px] font-black text-ink/45">{L("حسابات الإدارة", "Admin accounts")}</p>
+            <p className="text-lg font-black text-ink">{admins.length}</p>
+          </div>
+        </div>
+        <div className="lq-card flex items-center gap-3 p-4">
+          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-sky/15 text-sky">
+            <Lock className="h-5 w-5" />
+          </span>
+          <div>
+            <p className="text-[10px] font-black text-ink/45">{L("حماية الخادم", "Server-side protection")}</p>
+            <p className="text-sm font-black text-[#0d7a5c]">{L("مفعّلة", "Active")}</p>
+          </div>
+        </div>
+      </div>
+
+      <div className="lq-card p-4">
+        <p className="text-sm font-black text-ink">{L("كيف تُحمى لوحة الإدارة", "How the admin dashboard is protected")}</p>
+        <ul className="mt-2 space-y-1.5 text-xs font-bold leading-relaxed text-ink/60">
+          <li>
+            •{" "}
+            {L(
+              "كل عملية إدارية تتحقق من دور الحساب (Admin) في الخادم قبل تنفيذها، ولا يكفي إخفاء الأزرار في الواجهة.",
+              "Every admin operation verifies the account role (Admin) on the server before running; hiding buttons is never the protection.",
+            )}
+          </li>
+          <li>
+            •{" "}
+            {L(
+              "الحسابات العادية لا تستطيع فتح أي قسم من أقسام لوحة الإدارة أو قراءة بيانات أولياء الأمور والأطفال.",
+              "Regular accounts cannot open any admin section or read parents' and children's data.",
+            )}
+          </li>
+          <li>
+            •{" "}
+            {L(
+              "لا يوجد نظام لفريق إداري أو دعوة مساعدين: الإدارة مسؤولية الحساب المسجّل بدور Admin فقط.",
+              "There is no team or assistant-invite system: administration belongs only to the account registered with the Admin role.",
+            )}
+          </li>
+        </ul>
+      </div>
 
       <AdminToolbar
         search={search}
@@ -156,6 +171,37 @@ function AdminAccess() {
       ) : (
         <AdminTable columns={columns} rows={filtered} empty={L("لا توجد حسابات.", "No accounts.")} />
       )}
+
+      <div className="lq-card p-4">
+        <div className="mb-3 flex items-center gap-2">
+          <History className="h-4 w-4 text-grape" />
+          <p className="text-sm font-black text-ink">{L("آخر القرارات الإدارية", "Recent admin decisions")}</p>
+        </div>
+        {audit.length === 0 ? (
+          <p className="rounded-2xl bg-muted/60 px-3 py-6 text-center text-xs font-bold text-ink/50">
+            {L("لا توجد قرارات مسجلة بعد.", "No decisions recorded yet.")}
+          </p>
+        ) : (
+          <ul className="divide-y divide-border/70">
+            {audit.map((row) => {
+              const meta = ACTION_LABEL[row.action] || ["إجراء", "Action", "bg-muted text-ink/60"];
+              return (
+                <li key={row.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+                  <div className="min-w-0">
+                    <p className="text-xs font-black text-ink">{row.target_name || row.target_id}</p>
+                    <p className="text-[10px] font-bold text-ink/45">
+                      {row.admin_name || "—"} · {formatDate(row.created_date, lang)}
+                    </p>
+                  </div>
+                  <span className={`rounded-full px-2.5 py-1 text-[10px] font-black ${meta[2]}`}>
+                    {lang === "ar" ? meta[0] : meta[1]}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
     </div>
   );
 }

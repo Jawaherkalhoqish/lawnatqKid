@@ -189,6 +189,15 @@ export const listManagedSpecialists = createServerFn({ method: "POST" })
     });
   });
 
+export const recentAdminAudit = createServerFn({ method: "GET" })
+  .middleware([requireAdmin])
+  .handler(async ({ context }) => {
+    const page = await context
+      .getBase44()
+      .asServiceRole.entities.AdminAuditLog.filter({}, { sort: "-created_date", limit: 40 });
+    return Array.isArray(page) ? page : page?.items ?? [];
+  });
+
 export const listSpecialistAudit = createServerFn({ method: "POST" })
   .middleware([requireAdmin])
   .validator(z.object({ target_id: z.string().min(1) }))

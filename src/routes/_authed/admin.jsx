@@ -1,5 +1,17 @@
 import { createFileRoute, Link, Outlet, useRouterState } from "@tanstack/react-router";
-import { BarChart3, ClipboardList, Loader2, ShieldAlert, Users, UsersRound } from "lucide-react";
+import {
+  BarChart3,
+  Bell,
+  ClipboardList,
+  LayoutDashboard,
+  Loader2,
+  MessageSquare,
+  Settings,
+  ShieldAlert,
+  ShieldCheck,
+  Users,
+  UsersRound,
+} from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { useI18n } from "@/lib/i18n";
 import { ADMIN_ONLY_MESSAGE, isAdminUser } from "@/lib/adminAccess";
@@ -56,13 +68,20 @@ function AdminLayout() {
   }
 
   const nav = [
+    { to: "/admin", label: lang === "ar" ? "نظرة عامة" : "Overview", icon: LayoutDashboard },
     { to: "/admin/reports", label: lang === "ar" ? "التقارير والإحصائيات" : "Reports & statistics", icon: BarChart3 },
     { to: "/admin/requests", label: lang === "ar" ? "طلبات المختصين" : "Specialist requests", icon: ClipboardList },
+    { to: "/admin/specialists", label: lang === "ar" ? "إدارة المختصين المعتمدين" : "Approved specialists", icon: Users },
     { to: "/admin/parents", label: lang === "ar" ? "أولياء الأمور والأطفال" : "Parents & children", icon: UsersRound },
-    { to: "/admin/specialists", label: lang === "ar" ? "المختصون المعتمدون" : "Approved specialists", icon: Users },
+    { to: "/admin/messages", label: lang === "ar" ? "الرسائل والتواصل" : "Messages & contact", icon: MessageSquare },
+    { to: "/admin/notifications", label: lang === "ar" ? "الإشعارات الإدارية" : "Admin notifications", icon: Bell },
+    { to: "/admin/site", label: lang === "ar" ? "إعدادات المنصة" : "Platform settings", icon: Settings },
+    { to: "/admin/access", label: lang === "ar" ? "الأمان والصلاحيات" : "Security & permissions", icon: ShieldCheck },
   ];
 
-  const current = [...nav].reverse().find((item) => pathname === item.to || pathname.startsWith(`${item.to}/`));
+  const current = [...nav]
+    .sort((a, b) => b.to.length - a.to.length)
+    .find((item) => pathname === item.to || pathname.startsWith(`${item.to}/`));
 
   return (
     <DashboardShell

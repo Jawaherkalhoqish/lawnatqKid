@@ -514,47 +514,155 @@ export const setUserRole = createServerFn({ method: "POST" })
   });
 
 /* ------------------------------------------------------------------ */
-/* Admin reports: real totals + user growth                             */
+/* Admin reports: real, filterable statistics                           */
 /* ------------------------------------------------------------------ */
 
-export const platformStats = createServerFn({ method: "GET" })
+export const platformStats = createServerFn({ method: "POST" })
   .middleware([requireAdmin])
-  .handler(async ({ context }) => {
+  .validator(z.object({ days: z.number().int().min(7).max(365).optional().default(30) }))
+  .handler(async ({ context, data }) => {
     const s = context.getBase44().asServiceRole;
     const P = s.entities.SpecialistProfile;
+    const since = new Date(Date.now() - data.days * DAY).toISOString();
+    const unit = data.days <= 31 ? "day" : "week";
     const count = (query, entity) => s.entities[entity].count(query).catch(() => 0);
+    const series = (entity) =>
+      s.entities[entity]
+        .aggregate({ query: { created_date: { $gte: since } }, dateBucket: { field: "created_date", unit } })
+        .then((result) => result?.rows ?? [])
+        .catch(() => []);
 
-    const now = new Date();
-    const months = Array.from({ length: 6 }, (_, index) => {
-      const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - (5 - index), 1));
-      const end = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 1));
-      return { key: start.toISOString().slice(0, 7), from: start.toISOString(), to: end.toISOString() };
-    });
-
-    const [parents, children, specialists, pending, approved, rejected] = await Promise.all([
+    const [
+      parents,
+      children,
+      specialists,
+      pending,
+      needs,
+      approved,
+      rejected,
+      suspended,
+      messageNew,
+      messageRead,
+      messageReplied,
+      messageArchived,
+      newParents,
+      newChildren,
+      newSpecialists,
+      activities,
+      drawings,
+      stories,
+      parentsSeries,
+      childrenSeries,
+      specialistsSeries,
+      activitySeries,
+      requestsPage,
+      messagesPage,
+    ] = await Promise.all([
       count({}, "ParentProfile"),
       count({}, "Child"),
       P.count({}).catch(() => 0),
       P.count({ status: "pending" }).catch(() => 0),
+      P.count({ status: "needs_information" }).catch(() => 0),
       P.count({ status: "approved" }).catch(() => 0),
       P.count({ status: "rejected" }).catch(() => 0),
+      P.count({ status: "suspended" }).catch(() => 0),
+      count({ status: "new" }, "ContactMessage"),
+      count({ status: "read" }, "ContactMessage"),
+      count({ status: "replied" }, "ContactMessage"),
+      count({ status: "archived" }, "ContactMessage"),
+      count({ created_date: { $gte: since } }, "ParentProfile"),
+      count({ created_date: { $gte: since } }, "Child"),
+      P.count({ created_date: { $gte: since } }).catch(() => 0),
+      count({ created_date: { $gte: since } }, "ActivityLog"),
+      count({ created_date: { $gte: since } }, "Drawing"),
+      count({ created_date: { $gte: since } }, "Story"),
+      series("ParentProfile"),
+      series("Child"),
+      series("SpecialistProfile"),
+      series("ActivityLog"),
+      P.filter({ status: { $in: ["pending", "needs_information"] } }, { sort: "-created_date", limit: 6 }),
+      s.entities.ContactMessage.filter({ status: "new" }, { sort: "-created_date", limit: 6 }),
     ]);
 
-    const growth = await Promise.all(
-      months.map(async (month) => {
-        const [monthParents, monthChildren, monthSpecialists] = await Promise.all([
-          count({ created_date: { $gte: month.from, $lt: month.to } }, "ParentProfile"),
-          count({ created_date: { $gte: month.from, $lt: month.to } }, "Child"),
-          P.count({ created_date: { $gte: month.from, $lt: month.to } }).catch(() => 0),
-        ]);
-        return {
-          key: month.key,
-          parents: monthParents,
-          children: monthChildren,
-          specialists: monthSpecialists,
-        };
-      }),
-    );
+    const merged = new Map();
+    const addSeries = (rows, key) => {
+      rows.forEach((row) => {
+        const label = String(row.created_date || "").slice(0, 10);
+        if (!label) return;
+        const entry = merged.get(label) || { key: label, parents: 0, children: 0, specialists: 0 };
+        entry[key] += row.count ?? 0;
+        merged.set(label, entry);
+      });
+    };
+    addSeries(parentsSeries, "parents");
+    addSeries(childrenSeries, "children");
+    addSeries(specialistsSeries, "specialists");
 
-    return { parents, children, specialists, pending, approved, rejected, months: growth };
+    return {
+      days: data.days,
+      totals: { parents, children, specialists },
+      statuses: { pending, needs_information: needs, approved, rejected, suspended },
+      messages: { new: messageNew, read: messageRead, replied: messageReplied, archived: messageArchived },
+      window: {
+        parents: newParents,
+        children: newChildren,
+        specialists: newSpecialists,
+        activities,
+        drawings,
+        stories,
+      },
+      growth: [...merged.values()].sort((a, b) => a.key.localeCompare(b.key)),
+      activity: activitySeries
+        .map((row) => ({ key: String(row.created_date || "").slice(0, 10), count: row.count ?? 0 }))
+        .sort((a, b) => a.key.localeCompare(b.key)),
+      recentRequests: list(requestsPage).map((row) => ({
+        id: row.id,
+        full_name: row.full_name || row.email || "",
+        specialty: row.specialty || "",
+        status: row.status,
+        created_date: row.created_date,
+      })),
+      recentMessages: list(messagesPage).map((row) => ({
+        id: row.id,
+        name: row.name || "",
+        subject: row.subject || "",
+        email: row.email || "",
+        created_date: row.created_date,
+      })),
+    };
+  });
+
+export const adminAlerts = createServerFn({ method: "GET" })
+  .middleware([requireAdmin])
+  .handler(async ({ context }) => {
+    const s = context.getBase44().asServiceRole;
+    const P = s.entities.SpecialistProfile;
+    const [pending, needs, newMessages, requestsPage, messagesPage] = await Promise.all([
+      P.count({ status: "pending" }).catch(() => 0),
+      P.count({ status: "needs_information" }).catch(() => 0),
+      s.entities.ContactMessage.count({ status: "new" }).catch(() => 0),
+      P.filter({ status: { $in: ["pending", "needs_information"] } }, { sort: "-created_date", limit: 5 }),
+      s.entities.ContactMessage.filter({ status: "new" }, { sort: "-created_date", limit: 5 }),
+    ]);
+
+    const items = [
+      ...list(requestsPage).map((row) => ({
+        id: `request-${row.id}`,
+        kind: "request",
+        title: row.full_name || row.email,
+        subtitle: row.specialty || "",
+        date: row.created_date,
+        link: "/admin/requests",
+      })),
+      ...list(messagesPage).map((row) => ({
+        id: `message-${row.id}`,
+        kind: "message",
+        title: row.subject || row.name,
+        subtitle: row.email || "",
+        date: row.created_date,
+        link: "/admin/messages",
+      })),
+    ].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+
+    return { pending, needs_information: needs, newMessages, items: items.slice(0, 8) };
   });

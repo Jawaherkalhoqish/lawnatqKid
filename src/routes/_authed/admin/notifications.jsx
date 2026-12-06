@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import AdminAlertsPanel from "@/components/admin/AdminAlertsPanel";
 
 export const Route = createFileRoute("/_authed/admin/notifications")({
   ssr: false,
@@ -57,7 +58,9 @@ function AdminNotifications() {
   }
 
   return (
-    <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
+    <div className="space-y-4">
+      <AdminAlertsPanel />
+      <div className="grid gap-4 lg:grid-cols-[1.2fr_1fr]">
       <form onSubmit={submit} className="lq-card space-y-4 p-5">
         <div>
           <Label className="mb-1.5 block text-sm font-bold text-ink/70">{L("الجمهور", "Audience")}</Label>
@@ -107,6 +110,7 @@ function AdminNotifications() {
             {L(`آخر إرسال: ${sent} مستخدم`, `Last send: ${sent} users`)}
           </p>
         )}
+      </div>
       </div>
     </div>
   );
