@@ -392,8 +392,13 @@ export const getSharedChildReport = createServerFn({ method: "POST" })
     const child = await service.entities.Child.get(share.child_id).catch(() => null);
     const scope = Array.isArray(share.scope) ? share.scope : [];
 
+    // The drawing analysis belongs to the parent only: never hand it to a specialist.
     const drawings = scope.includes("drawings")
-      ? await service.entities.Drawing.filter({ child_id: share.child_id })
+      ? (await service.entities.Drawing.filter({ child_id: share.child_id })).map((drawing) => {
+          const copy = { ...drawing };
+          delete copy.analysis;
+          return copy;
+        })
       : [];
     const stories = scope.includes("stories")
       ? await service.entities.Story.filter({ child_id: share.child_id })
@@ -943,14 +948,16 @@ export const analyzeDrawing = createServerFn({ method: "POST" })
 How to work:
 1. Scan the whole page: corners, edges, centre, background.
 2. List EVERY separate element you can actually see: each object, person, animal, tree, sun, house, vehicle, shape, line, scribble, letter, number, symbol or text.
-   For each element give "name" (2-5 words) and "detail": a warm, vivid description of that one part in 2 short sentences - what it is, its colours, where it sits on the page (top / bottom / left / right / centre), its size compared to the page, and the most charming thing about the way it is drawn. Stay faithful to the picture while making the wording lively and creative.
+   For each element give "name" (2-5 words) and "detail": 2 short sentences describing that part visually - what it is, its exact colours, where it sits on the page (top / bottom / left / right / centre), its size compared to the page, and the shapes, lines or strokes it is drawn with.
 3. Note the colours actually used.
 4. Write "summary": 3-5 sentences that walk through the whole drawing - the main subject first, then what surrounds it, then the background, then the general style (crayon, marker, pencil, digital brush, flat fills, outlines).
 
-Hard rules:
-- Describe ONLY what is really visible in THIS image. Never invent elements, never fill the answer with generic sentences about children's drawings.
+Hard rules — visual description only:
+- Describe ONLY what is really visible in THIS image: colours, shapes, elements and the details the child drew. Never invent elements, never use generic filler.
 - If an area is empty or unclear, say so plainly instead of guessing.
-- NEVER diagnose, assess or interpret the child, their feelings, personality, or the meaning of colours.
+- This is a description, never an interpretation: do not mention or infer the child's feelings, emotions, personality, character, mood, behaviour or mental state, and never explain what a colour or shape "means". No diagnosis of any kind.
+- "themes" = short labels of the subjects actually drawn (e.g. sea, house, family), never psychological themes.
+- "words" = only words or letters actually written in the drawing, or words the child said about it in the context below; never invented.
 - Do not mention that an AI wrote this.
 
 Context only (never copy it as picture content):

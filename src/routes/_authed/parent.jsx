@@ -33,6 +33,7 @@ function ParentLayout() {
     { to: "/parent/moods", label: t("parent.moods"), icon: HeartPulse },
     { to: "/parent/notes", label: t("parent.notes"), icon: NotebookPen },
     { to: "/parent/conversations", label: t("parent.conversations"), icon: MessagesSquare },
+    { to: "/parent/messages", label: t("chat.parentNav"), icon: MessagesSquare },
     { to: "/parent/suggestions", label: t("parent.suggestions"), icon: Lightbulb },
     { to: "/parent/specialists", label: t("parent.specialists"), icon: Stethoscope },
     { to: "/parent/appointments", label: t("parent.appointments"), icon: CalendarDays },

@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { useServerFn } from "@tanstack/react-start";
 import { listMyAppointments, syncAppointmentToGoogle, updateMyAppointment } from "@/lib/server-fns";
 import { useI18n, formatDate } from "@/lib/i18n";
+import { googleCalendarUrl } from "@/lib/calendar";
 import { EmptyState } from "@/components/dashboard/Panels";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -160,6 +161,17 @@ function SpecialistAppointments() {
                 </span>
                 {appointment.session_mode !== "online" && appointment.location && <span>· {appointment.location}</span>}
               </div>
+              {appointment.status !== "cancelled" && (
+                <a
+                  href={googleCalendarUrl(appointment, lang)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="mt-2 inline-flex h-10 items-center rounded-full border border-input px-4 text-xs font-black text-ink/70"
+                >
+                  <CalendarPlus className="me-1.5 h-3.5 w-3.5" />
+                  {t("spec.addToGoogle")}
+                </a>
+              )}
 
               {appointment.notes && (
                 <p className="mt-2 rounded-2xl bg-muted/60 px-3 py-2 text-xs leading-relaxed text-ink/65">{appointment.notes}</p>
