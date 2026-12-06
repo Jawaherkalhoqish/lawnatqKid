@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import { Check, Crown, Loader2, Lock, Sparkles, Sun } from "lucide-react";
+import { Check, Crown, Sparkles, Sun } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import { useRecords } from "@/hooks/useRecords";
@@ -26,7 +26,6 @@ function SubscriptionPage() {
   const current = items[0];
   const [pendingPlan, setPendingPlan] = useState(null);
   const [busy, setBusy] = useState(false);
-  const [paypalPending, setPaypalPending] = useState(false);
 
   const expired = current?.end_date ? new Date(current.end_date).getTime() < Date.now() : false;
 
@@ -85,14 +84,7 @@ function SubscriptionPage() {
       startTrial();
       return;
     }
-    setPaypalPending(false);
     setPendingPlan(plan);
-  }
-
-  async function payWithPaypal() {
-    // The PayPal checkout is connected from the payment setup; until that
-    // connection is active the plan is not activated and nothing is charged.
-    setPaypalPending(true);
   }
 
   return (
@@ -165,19 +157,13 @@ function SubscriptionPage() {
             <p className="mt-1 text-sm font-black text-[#003087]">PayPal</p>
           </div>
 
-          {paypalPending && (
-            <p className="rounded-2xl bg-sun/15 px-4 py-3 text-xs font-bold leading-relaxed text-ink/70">
-              {t("plan.paypalSoon")}
-            </p>
-          )}
+          <p className="rounded-2xl bg-sun/15 px-4 py-3 text-xs font-bold leading-relaxed text-ink/70">
+            {t("plan.paypalSoon")}
+          </p>
 
-          <DialogFooter className="gap-2">
-            <Button variant="outline" className="h-11 rounded-full font-bold" onClick={() => setPendingPlan(null)}>
-              {t("common.cancel")}
-            </Button>
-            <Button className="h-11 rounded-full font-black" onClick={payWithPaypal} disabled={busy}>
-              {busy ? <Loader2 className="me-2 h-4 w-4 animate-spin" /> : <Lock className="me-2 h-4 w-4" />}
-              {t("plan.payWithPaypal")}
+          <DialogFooter>
+            <Button className="h-11 w-full rounded-full font-black" onClick={() => setPendingPlan(null)}>
+              {t("plan.gotIt")}
             </Button>
           </DialogFooter>
         </DialogContent>
