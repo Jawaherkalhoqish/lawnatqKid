@@ -1,0 +1,79 @@
+{
+  "name": "AdminAuditLog",
+  "type": "object",
+  "description": "Record of every administrative decision taken on a specialist account.",
+  "properties": {
+    "admin_id": {
+      "type": "string"
+    },
+    "admin_name": {
+      "type": "string"
+    },
+    "action": {
+      "type": "string",
+      "enum": [
+        "approve",
+        "reject",
+        "request_information",
+        "suspend",
+        "reactivate",
+        "visibility",
+        "update",
+        "resubmit"
+      ],
+      "enumColors": [
+        "green",
+        "red",
+        "purple",
+        "gray",
+        "blue",
+        "sky",
+        "yellow",
+        "pink"
+      ]
+    },
+    "target_id": {
+      "type": "string"
+    },
+    "target_name": {
+      "type": "string"
+    },
+    "from_status": {
+      "type": "string"
+    },
+    "to_status": {
+      "type": "string"
+    },
+    "detail": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "admin_id",
+    "admin_name",
+    "action",
+    "target_id"
+  ],
+  "rls": {
+    "read": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "create": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

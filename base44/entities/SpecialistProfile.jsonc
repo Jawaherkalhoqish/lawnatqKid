@@ -28,6 +28,10 @@
     "bio": {
       "type": "string"
     },
+    "avatar": {
+      "type": "string",
+      "description": "Public profile photo URL"
+    },
     "documents": {
       "type": "array",
       "items": {
@@ -41,17 +45,65 @@
         "pending",
         "approved",
         "rejected",
+        "needs_information",
         "suspended"
       ],
       "enumColors": [
         "yellow",
         "green",
         "red",
+        "purple",
         "gray"
       ],
       "default": "pending"
     },
+    "visible": {
+      "type": "boolean",
+      "default": true,
+      "description": "Admin control: show this approved profile in the parents directory"
+    },
     "review_note": {
+      "type": "string"
+    },
+    "rejection_reason": {
+      "type": "string"
+    },
+    "info_request": {
+      "type": "string",
+      "description": "What the admin asked the specialist to complete"
+    },
+    "reviewed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "reviewed_by": {
+      "type": "string"
+    },
+    "reviewed_by_id": {
+      "type": "string"
+    },
+    "submitted_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "email_status": {
+      "type": "string",
+      "enum": [
+        "sent",
+        "failed",
+        "not_sent"
+      ],
+      "enumColors": [
+        "green",
+        "red",
+        "gray"
+      ]
+    },
+    "email_sent_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "email_error": {
       "type": "string"
     }
   },

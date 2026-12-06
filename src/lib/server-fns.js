@@ -68,6 +68,8 @@ export const updateSpecialistProfile = createServerFn({ method: "POST" })
       workplace: z.string().max(160).optional(),
       years_experience: z.number().min(0).max(60).optional(),
       bio: z.string().max(1500).optional(),
+      avatar: z.string().max(700).optional(),
+      documents: z.array(z.string().max(700)).max(8).optional(),
     }),
   )
   .handler(async ({ context, data }) => {
@@ -107,7 +109,9 @@ export const bookAppointment = createServerFn({ method: "POST" })
     if (!child) return { ok: false, reason: "child_not_found" };
 
     const specialist = await service.entities.SpecialistProfile.get(data.specialist_id).catch(() => null);
-    if (!specialist || specialist.status !== "approved") return { ok: false, reason: "specialist_unavailable" };
+    if (!specialist || specialist.status !== "approved" || specialist.visible === false) {
+      return { ok: false, reason: "specialist_unavailable" };
+    }
 
     const taken = await service.entities.Appointment.filter({
       specialist_id: data.specialist_id,

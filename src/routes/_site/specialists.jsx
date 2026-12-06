@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { SpecialistCalendar } from "@/components/specialists/SpecialistCalendar";
+import { Image } from "@/components/ui/image";
 import { useAuth } from "@/lib/AuthContext";
 
 export const Route = createFileRoute("/_site/specialists")({
@@ -56,12 +57,15 @@ function SpecialistsPage() {
     };
   }, []);
 
-  const fields = useMemo(() => {
-    const values = (items ?? []).map((item) => item.specialty).filter(Boolean);
-    return Array.from(new Set(values));
-  }, [items]);
+  // Only approved accounts the admin left visible ever reach this page.
+  const listed = useMemo(() => (items ?? []).filter((item) => item.status === "approved" && item.visible !== false), [items]);
 
-  const shown = field === "all" ? items ?? [] : (items ?? []).filter((item) => item.specialty === field);
+  const fields = useMemo(() => {
+    const values = listed.map((item) => item.specialty).filter(Boolean);
+    return Array.from(new Set(values));
+  }, [listed]);
+
+  const shown = field === "all" ? listed : listed.filter((item) => item.specialty === field);
 
   return (
     <section className="lq-section py-12">
@@ -82,13 +86,15 @@ function SpecialistsPage() {
           <Loader2 className="h-4 w-4 animate-spin" />
           {t("spec.loading")}
         </p>
-      ) : items.length === 0 ? (
+      ) : listed.length === 0 ? (
         <div className="lq-card mx-auto max-w-xl p-8 text-center">
           <span className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-grape/10 text-grape">
             <Stethoscope className="h-7 w-7" />
           </span>
           <h3 className="text-xl font-black text-ink">{t("spec.emptyTitle")}</h3>
-          <p className="mt-2 text-sm leading-relaxed text-ink/60">{t("spec.emptyText")}</p>
+          <p className="mt-2 text-sm leading-relaxed text-ink/60">
+            {t("spec.emptyText")} {t("spec.emptySoon")}
+          </p>
           <Button asChild className="mt-6 h-12 rounded-full px-6 font-black">
             <Link to="/register" search={{ type: "specialist" }}>
               <UserRound className="me-2 h-4 w-4" />
@@ -121,9 +127,17 @@ function SpecialistsPage() {
             {shown.map((specialist) => (
               <article key={specialist.id} className="lq-card lq-card-hover p-6">
                 <div className="mb-3 flex items-center gap-3">
-                  <span className="grid h-11 w-11 place-items-center rounded-2xl bg-grape/10 text-grape">
-                    <UserRound className="h-5 w-5" />
-                  </span>
+                  {specialist.avatar ? (
+                    <Image
+                      src={specialist.avatar}
+                      alt={specialist.full_name}
+                      className="h-12 w-12 shrink-0 rounded-2xl object-cover"
+                    />
+                  ) : (
+                    <span className="grid h-11 w-11 place-items-center rounded-2xl bg-grape/10 text-grape">
+                      <UserRound className="h-5 w-5" />
+                    </span>
+                  )}
                   <div>
                     <h3 className="text-lg font-black text-ink">{specialist.full_name}</h3>
                     {specialist.specialty && (

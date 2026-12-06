@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Bell, LogOut, Menu } from "lucide-react";
+import { Bell, LogOut, Menu, ShieldCheck } from "lucide-react";
 import { useAuth } from "@/lib/AuthContext";
 import { useI18n } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 export function DashboardShell({ nav, title, subtitle, roleLabel, actions, children }) {
   const { user, logout } = useAuth();
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const [open, setOpen] = useState(false);
 
   const NavList = ({ onNavigate }) => (
@@ -81,6 +81,14 @@ export function DashboardShell({ nav, title, subtitle, roleLabel, actions, child
 
             <div className="flex items-center gap-2">
               {actions}
+              {user?.role === "admin" && (
+                <Link to="/admin" className="hidden sm:block">
+                  <Button variant="outline" className="h-11 rounded-2xl px-3 text-xs font-black text-grape">
+                    <ShieldCheck className="me-1.5 h-4 w-4" />
+                    {lang === "ar" ? "لوحة الإدارة" : "Admin"}
+                  </Button>
+                </Link>
+              )}
               <Link to="/parent/notifications" className="hidden sm:block">
                 <Button variant="ghost" size="icon" className="h-11 w-11 rounded-2xl" aria-label={t("common.notifications")}>
                   <Bell className="h-[18px] w-[18px]" />

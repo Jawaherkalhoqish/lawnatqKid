@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { Menu, X } from "lucide-react";
+import { Menu, ShieldCheck, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useAuth } from "@/lib/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -11,8 +11,9 @@ import { AudioControls } from "@/components/site/AudioControls";
 import { MENU_LINKS } from "@/components/site/navLinks";
 
 export function SideMenu() {
-  const { t } = useI18n();
-  const { isAuthenticated } = useAuth();
+  const { t, lang } = useI18n();
+  const { isAuthenticated, user } = useAuth();
+  const isAdmin = user?.role === "admin";
   const [open, setOpen] = useState(false);
 
   return (
@@ -47,6 +48,16 @@ export function SideMenu() {
             <p className="px-3 pb-2 text-[11px] font-black tracking-wide text-ink/40">
               {t("menu.pages")}
             </p>
+            {isAdmin && (
+              <Link
+                to="/admin"
+                onClick={() => setOpen(false)}
+                className="mb-1 flex items-center gap-2 rounded-2xl bg-grape/10 px-4 py-3 text-base font-black text-grape transition hover:bg-grape/15"
+              >
+                <ShieldCheck className="h-4 w-4" />
+                {lang === "ar" ? "لوحة الإدارة" : "Admin dashboard"}
+              </Link>
+            )}
             {MENU_LINKS.map((link) => (
               <Link
                 key={`${link.to}${link.hash ? `#${link.hash}` : ""}`}

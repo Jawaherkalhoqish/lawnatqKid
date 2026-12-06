@@ -7,6 +7,7 @@ import { WEEKDAYS } from "@/lib/kidData";
 import { SpecialistCalendar } from "@/components/specialists/SpecialistCalendar";
 import { EmptyState } from "@/components/dashboard/Panels";
 import { Button } from "@/components/ui/button";
+import { Image } from "@/components/ui/image";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
@@ -16,7 +17,8 @@ export const Route = createFileRoute("/_authed/parent/specialists")({
 
 function SpecialistsDirectory() {
   const { t, lang } = useI18n();
-  const { items } = useRecords("SpecialistProfile", { status: "approved" }, { sort: "-created_date" });
+  const { items: records } = useRecords("SpecialistProfile", { status: "approved" }, { sort: "-created_date" });
+  const items = records.filter((row) => row.status === "approved" && row.visible !== false);
   const { items: availability } = useRecords("Availability", {}, {});
   const [active, setActive] = useState(null);
   const [booking, setBooking] = useState(null);
@@ -41,9 +43,17 @@ function SpecialistsDirectory() {
           {items.map((specialist) => (
             <div key={specialist.id} className="lq-card flex flex-col p-5">
               <div className="mb-3 flex items-start justify-between">
-                <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-grape to-coral text-lg font-black text-white">
-                  {(specialist.full_name || "?").slice(0, 1)}
-                </span>
+                {specialist.avatar ? (
+                  <Image
+                    src={specialist.avatar}
+                    alt={specialist.full_name}
+                    className="h-12 w-12 shrink-0 rounded-2xl object-cover"
+                  />
+                ) : (
+                  <span className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-grape to-coral text-lg font-black text-white">
+                    {(specialist.full_name || "?").slice(0, 1)}
+                  </span>
+                )}
                 <Badge className="rounded-full bg-mint/15 text-[10px] font-black text-mint">{t("spec.approved")}</Badge>
               </div>
               <h3 className="text-base font-black text-ink">{specialist.full_name}</h3>
