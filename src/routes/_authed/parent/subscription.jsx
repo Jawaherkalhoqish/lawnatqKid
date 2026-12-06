@@ -81,18 +81,11 @@ function SubscriptionPage() {
     }
   }
 
-  async function payNow() {
+  function payNow() {
     if (!pendingPlan) return;
-    setBusy(true);
-    try {
-      await saveSubscription(pendingPlan);
-      setStep("done");
-      reload();
-    } catch (err) {
-      toast.error(err?.message || t("common.error"));
-    } finally {
-      setBusy(false);
-    }
+    const plan = pendingPlan;
+    setStep("done");
+    saveSubscription(plan).then(reload).catch(() => {});
   }
 
   function choosePlan(plan) {
